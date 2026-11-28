@@ -1,36 +1,37 @@
 \begin{table}[htbp]
     \centering
-    \caption{Results from cleaning_evaluation_stats.csv}
+    \footnotesize
+    \caption{Results from cleaning\_evaluation\_stats.csv}
     \label{tab:cleaning_evaluation_stats}
-    \begin{tabular}{lllllll}
+    \begin{tabular}{p{4.5cm}p{4.5cm}lllll}
         \toprule
-        \textbf{defect} & \textbf{desc} & \textbf{n_truth} & \textbf{flagged} & \textbf{tp} & \textbf{precision} & \textbf{recall} \\
+        \textbf{defect} & \textbf{desc} & \textbf{n\_truth} & \textbf{flagged} & \textbf{tp} & \textbf{precision} & \textbf{recall} \\
         \midrule
-        A1 & Exact duplicate rows (clone removed) & 25 & 25 & 25 & 1.0 & 1.0 \\
-        A2 & Artist spelling-variant groups (audit) & 120 & 213 & 114 & 0.535 & 0.95 \\
-        A3 & Title alteration (no detector) & 90 & 0 & 0 & 0.0 & 0.0 \\
-        B1 & duration missing (MNAR) & 180 & 271 & 180 & 0.664 & 1.0 \\
-        B2 & release year missing (MAR) & 220 & 306 & 220 & 0.719 & 1.0 \\
-        B3 & genre tags missing (MAR) & 150 & 171 & 150 & 0.877 & 1.0 \\
-        B4 & relevance missing (MCAR) & 120 & 244 & 120 & 0.492 & 1.0 \\
-        C1 & Duration in milliseconds & 60 & 71 & 60 & 0.845 & 1.0 \\
-        C2 & Duration in minutes & 25 & 25 & 25 & 1.0 & 1.0 \\
-        C3 & Sentinel codes (-1 / 0 / 9999) & 70 & 144 & 60 & 0.417 & 0.857 \\
-        C4 & Future (not-yet-valid) years & 15 & 28 & 15 & 0.536 & 1.0 \\
-        C6 & Anachronism (year < LowestYear) & 40 & 55 & 40 & 0.727 & 1.0 \\
-        C7 & Tag/weight list mismatch & 44 & 194 & 44 & 0.227 & 1.0 \\
-        F & Rows removed from catalog (out of reach) & 893 & 0 & 0 & 0.0 & 0.0 \\
-        H1 & Bivariate shift (DBSCAN noise) & 1 & 3 & 0 & 0.0 & 0.0 \\
-        H2 & Relational discrepancy (DBSCAN noise) & 1 & 3 & 0 & 0.0 & 0.0 \\
-        H3 & Record beyond duration range (univariate) & 1 & 38 & 1 & 0.026 & 1.0 \\
-        H4 & Relevance beyond scale (univariate) & 1 & 109 & 1 & 0.009 & 1.0 \\
-        H5 & Year before catalog start (univariate) & 1 & 25 & 1 & 0.04 & 1.0 \\
-        # imputation & nan & nan & nan & nan & nan & nan \\
-        method & estimate & mae & rmse & bias & nan & nan \\
-        Simple Mean (train fold) & 211.65197215777263 & 79.6177 & 134.2751 & -67.1314 & nan & nan \\
-        Simple Median (train fold) & 203.0 & 85.0056 & 138.8031 & -75.7833 & nan & nan \\
-        KNN Imputer (k=5 &  Relevance &  ActualYear\_c) & 220.1793590831289 & 75.1792 & 125.7904 & -58.604 \\
-        Adopted: train-fold median + Duration\_is\_missing & 203.0 & 85.0056 & 138.8031 & -75.7833 & nan & nan \\
+        \makecell[l]{A1} & \makecell[l]{Exact duplicate rows (clone removed)} & 25 & 25 & 25 & 1.0 & 1.0 \\
+        \makecell[l]{A2} & \makecell[l]{Artist spelling-variant groups (audit)} & 120 & 213 & 114 & 0.535 & 0.95 \\
+        \makecell[l]{A3} & \makecell[l]{Title alteration (no detector)} & 90 & 0 & 0 & 0.0 & 0.0 \\
+        \makecell[l]{B1} & \makecell[l]{duration missing (MNAR)} & 180 & 271 & 180 & 0.664 & 1.0 \\
+        \makecell[l]{B2} & \makecell[l]{release year missing (MAR)} & 220 & 306 & 220 & 0.719 & 1.0 \\
+        \makecell[l]{B3} & \makecell[l]{genre tags missing (MAR)} & 150 & 171 & 150 & 0.877 & 1.0 \\
+        \makecell[l]{B4} & \makecell[l]{relevance missing (MCAR)} & 120 & 244 & 120 & 0.492 & 1.0 \\
+        \makecell[l]{C1} & \makecell[l]{Duration in milliseconds} & 60 & 71 & 60 & 0.845 & 1.0 \\
+        \makecell[l]{C2} & \makecell[l]{Duration in minutes} & 25 & 25 & 25 & 1.0 & 1.0 \\
+        \makecell[l]{C3} & \makecell[l]{Sentinel codes (-1 / 0 / 9999)} & 70 & 144 & 60 & 0.417 & 0.857 \\
+        \makecell[l]{C4} & \makecell[l]{Future (not-yet-valid) years} & 15 & 28 & 15 & 0.536 & 1.0 \\
+        \makecell[l]{C6} & \makecell[l]{Anachronism (year < LowestYear)} & 40 & 55 & 40 & 0.727 & 1.0 \\
+        \makecell[l]{C7} & \makecell[l]{Tag/weight list mismatch} & 44 & 194 & 44 & 0.227 & 1.0 \\
+        \makecell[l]{F} & \makecell[l]{Rows removed from catalog (out of reach)} & 893 & 0 & 0 & 0.0 & 0.0 \\
+        \makecell[l]{H1} & \makecell[l]{Bivariate shift (DBSCAN noise)} & 1 & 3 & 0 & 0.0 & 0.0 \\
+        \makecell[l]{H2} & \makecell[l]{Relational discrepancy (DBSCAN noise)} & 1 & 3 & 0 & 0.0 & 0.0 \\
+        \makecell[l]{H3} & \makecell[l]{Record beyond duration range (univariate)} & 1 & 38 & 1 & 0.026 & 1.0 \\
+        \makecell[l]{H4} & \makecell[l]{Relevance beyond scale (univariate)} & 1 & 109 & 1 & 0.009 & 1.0 \\
+        \makecell[l]{H5} & \makecell[l]{Year before catalog start (univariate)} & 1 & 25 & 1 & 0.04 & 1.0 \\
+        \makecell[l]{\# imputation} & \makecell[l]{--} & -- & -- & -- & -- & -- \\
+        \makecell[l]{method} & \makecell[l]{estimate} & mae & rmse & bias & -- & -- \\
+        \makecell[l]{Simple Mean (train fold)} & \makecell[l]{211.65197215777263} & 79.6177 & 134.2751 & -67.1314 & -- & -- \\
+        \makecell[l]{Simple Median (train fold)} & \makecell[l]{203.0} & 85.0056 & 138.8031 & -75.7833 & -- & -- \\
+        \makecell[l]{KNN Imputer (k=5, Relevance, ActualYear\_c)} & \makecell[l]{220.1793590831289} & 75.1792 & 125.7904 & -58.6040 & -- & -- \\
+        \makecell[l]{Adopted: train-fold median + Duration\_is\_missing} & \makecell[l]{203.0} & 85.0056 & 138.8031 & -75.7833 & -- & -- \\
         \bottomrule
     \end{tabular}
 \end{table}

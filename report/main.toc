@@ -1,58 +1,67 @@
 \babel@toc {english}{}\relax 
-\contentsline {section}{\numberline {1}The Dataset}{2}{section.1}%
-\contentsline {section}{\numberline {2}Data Understanding}{2}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Column Content, Role, and Typology}{2}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Relational Integrity of the Four Sources}{2}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Prior Suspicion of Target Leakage via Documentation}{2}{subsection.2.3}%
-\contentsline {section}{\numberline {3}Exploratory Analysis}{2}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Descriptive Statistics and Column Distributions}{2}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Near-Empty, Constant, or Misleading Columns}{2}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}Individual Association with the Target (Mutual Information)}{2}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}Comparison between Prior Reading and Empirical Measurement}{2}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}Artist Concentration and Train/Test Split}{2}{subsection.3.5}%
-\contentsline {section}{\numberline {4}Cleaning}{2}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Duplicates}{2}{subsection.4.1}%
-\contentsline {subsubsection}{\numberline {4.1.1}Identification of Identical Rows}{2}{subsubsection.4.1.1}%
-\contentsline {subsubsection}{\numberline {4.1.2}Same Recording vs. Same Song}{2}{subsubsection.4.1.2}%
-\contentsline {subsubsection}{\numberline {4.1.3}Remixes, Editions, and Live Recordings}{3}{subsubsection.4.1.3}%
-\contentsline {subsubsection}{\numberline {4.1.4}Cross-Boundary Sharing with Test Partition}{3}{subsubsection.4.1.4}%
-\contentsline {subsubsection}{\numberline {4.1.5}Graphophonetic Artist Variants}{3}{subsubsection.4.1.5}%
-\contentsline {subsubsection}{\numberline {4.1.6}Adopted Decisions and Justification}{3}{subsubsection.4.1.6}%
-\contentsline {subsection}{\numberline {4.2}Missing Values}{3}{subsection.4.2}%
-\contentsline {subsubsection}{\numberline {4.2.1}Omission Mechanisms}{3}{subsubsection.4.2.1}%
-\contentsline {subsubsection}{\numberline {4.2.2}Justification of Imputation Methods}{3}{subsubsection.4.2.2}%
-\contentsline {subsubsection}{\numberline {4.2.3}The Tempting but Incorrect Imputation}{3}{subsubsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.3}Numerical Errors and Inconsistencies}{3}{subsection.4.3}%
-\contentsline {subsubsection}{\numberline {4.3.1}Impossible Values}{3}{subsubsection.4.3.1}%
-\contentsline {subsubsection}{\numberline {4.3.2}Inter-Column Relational Errors}{3}{subsubsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.4}Outlier Detection and Audit}{3}{subsection.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.1}Univariate Methods}{3}{subsubsection.4.4.1}%
-\contentsline {subsubsection}{\numberline {4.4.2}Multivariate Methods}{3}{subsubsection.4.4.2}%
-\contentsline {subsubsection}{\numberline {4.4.3}Separation of Isolated Point vs. Small Group}{3}{subsubsection.4.4.3}%
-\contentsline {subsubsection}{\numberline {4.4.4}The Isolated Record without Rule Violation}{3}{subsubsection.4.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.5}Legitimate Extremes vs. Classifier Degradation}{3}{subsubsection.4.4.5}%
-\contentsline {subsubsection}{\numberline {4.4.6}Conceptual Distinction}{4}{subsubsection.4.4.6}%
-\contentsline {subsection}{\numberline {4.5}Inspection of Multimedia Files}{4}{subsection.4.5}%
-\contentsline {subsubsection}{\numberline {4.5.1}Audio and Cover Verification}{4}{subsubsection.4.5.1}%
-\contentsline {subsection}{\numberline {4.6}The Clean Dataset and Costs}{4}{subsection.4.6}%
-\contentsline {subsubsection}{\numberline {4.6.1}Application of Decisions}{4}{subsubsection.4.6.1}%
-\contentsline {subsubsection}{\numberline {4.6.2}Cost Audit}{4}{subsubsection.4.6.2}%
-\contentsline {section}{\numberline {5}Class Distribution}{4}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Class Distribution and Imbalance Ratio}{4}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Failure of Conventional Metrics}{4}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Performance of the Blind Majority Classifier}{4}{subsection.5.3}%
-\contentsline {section}{\numberline {6}Cleaning Evaluation}{4}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Per-Family Precision and Recall}{4}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Alarms Absent from the Record}{4}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Duration Imputation Error}{4}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}Generalization and Limitations}{5}{subsection.6.4}%
-\contentsline {section}{\numberline {7}The Classifier}{5}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Simplest Possible Pipeline}{5}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Performance with $k=5$ and Grid-Optimized $k$}{5}{subsection.7.2}%
-\contentsline {subsection}{\numberline {7.3}Risk of Choosing $k$ on the Reported Folds Themselves}{5}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Shift of the Optimal $k$ and Space Topology}{5}{subsection.7.4}%
-\contentsline {section}{\numberline {8}Validation Protocol}{5}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Estimates of Both Protocols and Gap}{5}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}The Two Distinct Questions Answered by Each Estimate}{5}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Reproduction of the Test Partition vs. \ref {subsec:3_5}}{5}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}Protocol Required by the Application and Final Decision}{5}{subsection.8.4}%
+\contentsline {section}{\numberline {1}The Dataset}{3}{section.1}%
+\contentsline {section}{\numberline {2}Data Understanding}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Column Content, Role, and Typology}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Relational Integrity of the Four Sources}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Prior Suspicion of Target Leakage via Documentation}{3}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Exploratory Analysis}{3}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Descriptive Statistics and Column Distributions}{3}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Near-Empty, Constant, or Misleading Columns}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Individual Association with the Target (Mutual Information)}{4}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Comparison between Prior Reading and Empirical Measurement}{4}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Artist Concentration and Train/Test Split}{4}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Cleaning}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Duplicates}{4}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}Identification of Identical Rows}{4}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}Same Recording vs. Same Song}{4}{subsubsection.4.1.2}%
+\contentsline {subsubsection}{\numberline {4.1.3}Remixes, Editions, and Live Recordings}{4}{subsubsection.4.1.3}%
+\contentsline {subsubsection}{\numberline {4.1.4}Cross-Boundary Sharing with Test Partition}{4}{subsubsection.4.1.4}%
+\contentsline {subsubsection}{\numberline {4.1.5}Graphophonetic Artist Variants}{4}{subsubsection.4.1.5}%
+\contentsline {subsubsection}{\numberline {4.1.6}Adopted Decisions and Justification}{4}{subsubsection.4.1.6}%
+\contentsline {subsection}{\numberline {4.2}Missing Values}{4}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Omission Mechanisms}{4}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Justification of Imputation Methods}{4}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}The Tempting but Incorrect Imputation}{5}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}Numerical Errors and Inconsistencies}{5}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Impossible Values}{5}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Inter-Column Relational Errors}{5}{subsubsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.4}Outlier Detection and Audit}{5}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Univariate Methods}{5}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Multivariate Methods}{5}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Separation of Isolated Point vs. Small Group}{5}{subsubsection.4.4.3}%
+\contentsline {subsubsection}{\numberline {4.4.4}The Isolated Record without Rule Violation}{5}{subsubsection.4.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.5}Legitimate Extremes vs. Classifier Degradation}{5}{subsubsection.4.4.5}%
+\contentsline {subsubsection}{\numberline {4.4.6}Conceptual Distinction}{5}{subsubsection.4.4.6}%
+\contentsline {subsection}{\numberline {4.5}Inspection of Multimedia Files}{5}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Audio and Cover Verification}{5}{subsubsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.6}The Clean Dataset and Costs}{5}{subsection.4.6}%
+\contentsline {subsubsection}{\numberline {4.6.1}Application of Decisions}{5}{subsubsection.4.6.1}%
+\contentsline {subsubsection}{\numberline {4.6.2}Cost Audit}{5}{subsubsection.4.6.2}%
+\contentsline {section}{\numberline {5}Class Distribution}{5}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Class Distribution and Imbalance Ratio}{5}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Failure of Conventional Metrics}{5}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Performance of the Blind Majority Classifier}{6}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Cleaning Evaluation}{6}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Per-Family Precision and Recall}{6}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Alarms Absent from the Record}{6}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Duration Imputation Error}{7}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Generalization and Limitations}{7}{subsection.6.4}%
+\contentsline {section}{\numberline {7}The Classifier}{8}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Simplest Possible Pipeline}{8}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Performance with $k=5$ and Grid-Optimized $k$}{8}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Risk of Choosing $k$ on the Reported Folds Themselves}{8}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Shift of the Optimal $k$ and Space Topology}{8}{subsection.7.4}%
+\contentsline {section}{\numberline {8}Validation Protocol}{8}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Estimates of Both Protocols and Gap}{8}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}The Two Distinct Questions Answered by Each Estimate}{8}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Reproduction of the Test Partition vs. \ref {subsec:3_5}}{8}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Protocol Required by the Application and Final Decision}{8}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Effect of Preprocessing}{8}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Impact on Absent Alarms}{8}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Preprocessing Evaluation Statistics}{9}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Learned Representations}{9}{section.10}%
+\contentsline {subsection}{\numberline {10.1}The Pre-trained Extractors}{9}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}What Each Model Was Trained to Do}{9}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Expected Input Forms, and What Was Lost}{9}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Compositions, Dimensional Treatments, and the External Test}{10}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}Guaranteeing that Nothing Was Fit on the Test Partition}{10}{subsection.10.5}%

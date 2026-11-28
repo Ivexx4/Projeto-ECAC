@@ -7,7 +7,7 @@ In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classi
     Macro-$F_1 = \mathbf{0.3075} \pm 0.0626$ (Accuracy of $0.4355 \pm 0.0328$);
     \item \textbf{5-Fold GroupKFold (Grouped by Normalized Artist)}:
     Macro-$F_1 = \mathbf{0.3054} \pm 0.0379$ (Accuracy of $0.4299 \pm 0.0336$ under the unscaled baseline);
-    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.21\%}$ in Macro-$F_1$. This initial near-coincidence occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:representations}), the gap widens substantially ($> 4.5\%$).
+    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.21\%}$ in Macro-$F_1$. This initial near-coincidence occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:the_classifier}), the gap widens substantially ($> 4.5\%$).
 \end{enumerate}
 
 \input{tables/tab_experiment1_cv.tex}
@@ -19,4 +19,4 @@ In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classi
 The published test partition (\texttt{test\_songs.csv}) was selected by random stratified sampling, \textbf{not by artist}. As shown in Section~\ref{subsec:3_5}, \textbf{$53.55\%$ of test tracks share an artist with training} ($54.52\%$ after normalization). It therefore reproduces the \textbf{StratifiedKFold} regime, and evaluating solely on it would yield a performance illusion that does not survive unseen artists.
 
 \subsection{Protocol Required by the Application and Final Decision}\label{subsec:8_4}
-The interactive application (Section~16 of the \textit{Brief}) receives tracks by arbitrary independent creators and will face the \textbf{GroupKFold} question. We therefore adopt \textbf{5-fold GroupKFold by normalized artist} as the sole inviolable protocol for Experiments 2--4 (Sections~\ref{sec:effect_of_preprocessing}--\ref{sec:representation_against_treatment}).
+The interactive application (Section~16 of the \textit{Brief}) receives tracks by arbitrary independent creators and will face the \textbf{GroupKFold} question. We therefore adopt \textbf{5-fold GroupKFold by normalized artist} as the sole inviolable protocol for Experiments 2--4 (Section~\ref{sec:learned_representations}).

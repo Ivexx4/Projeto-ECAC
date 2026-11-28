@@ -1,0 +1,22 @@
+\begin{table*}[t]
+    \centering
+    \footnotesize
+    \caption{Per-column descriptive statistics for the ECAC corpus,}
+    \label{tab:column_summary}
+    \begin{tabular}{l l r r r r r r}
+        \toprule
+        \textbf{Column} & \textbf{Type} & \multicolumn{3}{c}{\textbf{Train} ($N=914$)} & \multicolumn{3}{c}{\textbf{Full clean} ($N=1323$)} \\
+        & & Min & Median & IQR & Min & Median & IQR \\
+        \midrule
+        Relevance & raw & 1.0 & 1.0 & 0.0 & 1.0 & 1.0 & 0.0 \\
+        Duration & raw & -1 & 197 & 94.5 & -1 & 200 & 96 \\
+        Sample & other & 0 & 1 & 0 & 0 & 1 & 0 \\
+        num\_Genres & other & 0 & 1 & 0.8 & 0 & 1 & 0.8 \\
+        num\_MoodsAll & other & 0 & 12.5 & 3.5 & 0 & 12.5 & 3.5 \\
+        Arousal & derived & 0.1 & 0.5 & 0.2 & 0.1 & 0.5 & 0.2 \\
+        Valence & derived & 0.1 & 0.5 & 0.5 & 0.1 & 0.5 & 0.5 \\
+        Duration\_Clean & cleaned & 0 & 193 & 80 & 0 & 196 & 83.2 \\
+        ActualYear\_Clean & cleaned & 0 & 1997 & 21 & 0 & 1996 & 23 \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

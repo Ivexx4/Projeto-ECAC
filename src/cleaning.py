@@ -537,6 +537,15 @@ def emit_cleaning_audit_tex(audit: Dict, out_path: Path) -> None:
         v = g(key, default=default)
         return str(v) if v is not None and v != default else '--'
 
+    def esc(v):
+        """Escape TeX special characters in emitted values (a bare %
+        would start a comment and swallow the trailing \\ of the row)."""
+        s = str(v)
+        for k, rep in {'&': r'\&', '%': r'\%', '$': r'\$', '#': r'\#',
+                       '_': r'\_', '{': r'\{', '}': r'\}'}.items():
+            s = s.replace(k, rep)
+        return s
+
     # ---- extract values from the audit ------------------------------------
     rows = []  # (intervention, train, test/full)
 
@@ -565,8 +574,8 @@ def emit_cleaning_audit_tex(audit: Dict, out_path: Path) -> None:
     rel_m = num('missing_full_relevance')
     rel_p = g('missing_full_relevance_pct')
     yr_m = num('missing_full_actualyear')
-    rows.append(('Duration missing (B1, MNAR)', ('--', f'{dur_m} ({dur_p}%)' if dur_m != '--' else '--')))
-    rows.append(('Relevance missing (B4, MCAR)', ('--', f'{rel_m} ({rel_p}%)' if rel_m != '--' else '--')))
+    rows.append(('Duration missing (B1, MNAR)', ('--', esc(f'{dur_m} ({dur_p}%)') if dur_m != '--' else '--')))
+    rows.append(('Relevance missing (B4, MCAR)', ('--', esc(f'{rel_m} ({rel_p}%)') if rel_m != '--' else '--')))
     rows.append(('Release year missing (B2, MAR)', ('--', yr_m)))
 
     # tag/weight mismatches

@@ -1,21 +1,22 @@
 \begin{table}[htbp]
     \centering
-    \caption{Results from cleaning_absent_alarms.csv}
+    \footnotesize
+    \caption{Results from cleaning\_absent\_alarms.csv}
     \label{tab:cleaning_absent_alarms}
-    \begin{tabular}{lllll}
+    \begin{tabular}{lp{4.5cm}p{4.5cm}ll}
         \toprule
         \textbf{track} & \textbf{song} & \textbf{flag} & \textbf{value} & \textbf{category} \\
         \midrule
-        MT0001435061 & Michael Bloomfield --- ``It's My Own Fault'' & Tukey flag on Duration & 656 s & Legitimate domain extreme \\
-        MT0008493270 & Laurie Anderson --- ``O Superman (For Massenet)'' & Tukey flag on Duration & 507 s & Legitimate domain extreme \\
-        MT0000603187 & Peter Gabriel --- ``I Grieve'' & Tukey flag on Duration & 444 s & Legitimate domain extreme \\
-        MT0007795217 & Bob Dylan --- ``I Want You'' & Outlier flag on Relevance & 1.501 & Legitimate domain extreme \\
-        MT0028116568 & Frank Sinatra --- ``Strangers in the Night'' & Outlier flag on Relevance & 1.501 & Legitimate domain extreme \\
-        MT0007071481 & Onyx --- ``Bacdafucup'' & Short-track subpopulation & 48 s & Specific subpopulation \\
-        MT0006434833 & Misconduct --- ``Shut the Fuck Up'' & Short-track subpopulation & 62 s & Specific subpopulation \\
-        MT0007081433 & Johnny Cash --- ``Run Softly, Blue River'' & num\\_Genres missing & --- & Genuine catalog error \\
-        MT0003300388 & Louis Armstrong --- ``Stormy Weather [Index0:breakdown/index1:complete Alternative Take'' & Non-standard date (``14/08/1957'') & 14/08/1957 & Genuine catalog error \\
-        MT0010100279 & The Beatles --- ``Lovely Rita'' & Non-standard date (``01/06/1967'') & 01/06/1967 & Genuine catalog error \\
+        MT0001435061 & \makecell[l]{Michael Bloomfield --- ``It's My Own Fault''} & \makecell[l]{Tukey flag on Duration} & 656 s & Legitimate domain extreme \\
+        MT0008493270 & \makecell[l]{Laurie Anderson --- ``O Superman (For Massenet)''} & \makecell[l]{Tukey flag on Duration} & 507 s & Legitimate domain extreme \\
+        MT0000603187 & \makecell[l]{Peter Gabriel --- ``I Grieve''} & \makecell[l]{Tukey flag on Duration} & 444 s & Legitimate domain extreme \\
+        MT0007795217 & \makecell[l]{Bob Dylan --- ``I Want You''} & \makecell[l]{Outlier flag on Relevance} & 1.501 & Legitimate domain extreme \\
+        MT0028116568 & \makecell[l]{Frank Sinatra --- ``Strangers in the Night''} & \makecell[l]{Outlier flag on Relevance} & 1.501 & Legitimate domain extreme \\
+        MT0007071481 & \makecell[l]{Onyx --- ``Bacdafucup''} & \makecell[l]{Short-track subpopulation} & 48 s & Specific subpopulation \\
+        MT0006434833 & \makecell[l]{Misconduct --- ``Shut the Fuck Up''} & \makecell[l]{Short-track subpopulation} & 62 s & Specific subpopulation \\
+        MT0007081433 & \makecell[l]{Johnny Cash --- ``Run Softly, Blue River''} & \makecell[l]{num\textbackslash\{\}\_Genres missing} & --- & Genuine catalog error \\
+        MT0003300388 & \makecell[l]{Louis Armstrong --- ``Stormy Weather [Index0:breakdown/index1:complete Alternative Take''} & \makecell[l]{Non-standard date (``14/08/1957'')} & 14/08/1957 & Genuine catalog error \\
+        MT0010100279 & \makecell[l]{The Beatles --- ``Lovely Rita''} & \makecell[l]{Non-standard date (``01/06/1967'')} & 01/06/1967 & Genuine catalog error \\
         \bottomrule
     \end{tabular}
 \end{table}

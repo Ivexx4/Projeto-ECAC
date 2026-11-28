@@ -600,8 +600,10 @@ def main():
     with open(RESULTS_DIR / "cleaning_evaluation_stats.csv", 'a') as fh:
         fh.write('\n# imputation\nmethod,estimate,mae,rmse,bias\n')
         for r in imp:
-            fh.write(f"{r['method']},{r['estimate']},{r['mae']:.4f},"
-                     f"{r['rmse']:.4f},{r['bias']:.4f}\n")
+            # Quote the method name: it may contain commas
+            # (e.g. "KNN Imputer (k=5, Relevance, ActualYear_c)").
+            fh.write(f'"{r["method"]}",{r["estimate"]},{r["mae"]:.4f},'
+                     f'{r["rmse"]:.4f},{r["bias"]:.4f}\n')
     sel.to_csv(RESULTS_DIR / "cleaning_absent_alarms.csv", index=False)
 
     make_benchmark_table(fam)
