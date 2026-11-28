@@ -1,0 +1,76 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Results from experiment2\_4\_test.csv}
+    \label{tab:experiment2_4_test}
+    \begin{tabular}{lllp{4.5cm}lll}
+        \toprule
+        \textbf{feature\_set} & \textbf{treatment} & \textbf{k} & \textbf{dims\_out} & \textbf{n\_test\_used} & \textbf{test\_macro\_f1} & \textbf{test\_accuracy} \\
+        \midrule
+        FS0 metadata & raw & 3 & \makecell[l]{raw (median-imputed) -> 3 dims} & 409 & 0.2771 & 0.3888 \\
+        FS0 metadata & raw & 5 & \makecell[l]{raw (median-imputed) -> 3 dims} & 409 & 0.2654 & 0.4059 \\
+        FS0 metadata & raw & 7 & \makecell[l]{raw (median-imputed) -> 3 dims} & 409 & 0.2445 & 0.3765 \\
+        FS0 metadata & raw & 15 & \makecell[l]{raw (median-imputed) -> 3 dims} & 409 & 0.2131 & 0.379 \\
+        FS0 metadata & scaled & 3 & \makecell[l]{imputed + StandardScaler -> 3 dims} & 409 & 0.2732 & 0.3961 \\
+        FS0 metadata & scaled & 5 & \makecell[l]{imputed + StandardScaler -> 3 dims} & 409 & 0.2791 & 0.4181 \\
+        FS0 metadata & scaled & 7 & \makecell[l]{imputed + StandardScaler -> 3 dims} & 409 & 0.2659 & 0.4108 \\
+        FS0 metadata & scaled & 15 & \makecell[l]{imputed + StandardScaler -> 3 dims} & 409 & 0.23 & 0.401 \\
+        FS0 metadata & pca & 3 & \makecell[l]{PCA(95\%) -> 3 dims} & 409 & 0.2714 & 0.3936 \\
+        FS0 metadata & pca & 5 & \makecell[l]{PCA(95\%) -> 3 dims} & 409 & 0.2808 & 0.4205 \\
+        FS0 metadata & pca & 7 & \makecell[l]{PCA(95\%) -> 3 dims} & 409 & 0.2659 & 0.4108 \\
+        FS0 metadata & pca & 15 & \makecell[l]{PCA(95\%) -> 3 dims} & 409 & 0.23 & 0.401 \\
+        FS0 metadata & lda & 3 & \makecell[l]{LDA -> 3 dims} & 409 & 0.2732 & 0.3961 \\
+        FS0 metadata & lda & 5 & \makecell[l]{LDA -> 3 dims} & 409 & 0.2803 & 0.4205 \\
+        FS0 metadata & lda & 7 & \makecell[l]{LDA -> 3 dims} & 409 & 0.2553 & 0.401 \\
+        FS0 metadata & lda & 15 & \makecell[l]{LDA -> 3 dims} & 409 & 0.2346 & 0.4083 \\
+        FS1 +audio & raw & 3 & \makecell[l]{raw (median-imputed) -> 2051 dims} & 409 & 0.5591 & 0.6822 \\
+        FS1 +audio & raw & 5 & \makecell[l]{raw (median-imputed) -> 2051 dims} & 409 & 0.5643 & 0.6944 \\
+        FS1 +audio & raw & 7 & \makecell[l]{raw (median-imputed) -> 2051 dims} & 409 & 0.5177 & 0.6699 \\
+        FS1 +audio & raw & 15 & \makecell[l]{raw (median-imputed) -> 2051 dims} & 409 & 0.4965 & 0.6577 \\
+        FS1 +audio & scaled & 3 & \makecell[l]{imputed + StandardScaler -> 2051 dims} & 409 & 0.5889 & 0.7017 \\
+        FS1 +audio & scaled & 5 & \makecell[l]{imputed + StandardScaler -> 2051 dims} & 409 & 0.6056 & 0.7433 \\
+        FS1 +audio & scaled & 7 & \makecell[l]{imputed + StandardScaler -> 2051 dims} & 409 & 0.6059 & 0.7604 \\
+        FS1 +audio & scaled & 15 & \makecell[l]{imputed + StandardScaler -> 2051 dims} & 409 & 0.6155 & 0.7775 \\
+        FS1 +audio & pca & 3 & \makecell[l]{PCA(95\%) -> 248 dims} & 409 & 0.6068 & 0.7188 \\
+        FS1 +audio & pca & 5 & \makecell[l]{PCA(95\%) -> 248 dims} & 409 & 0.619 & 0.7531 \\
+        FS1 +audio & pca & 7 & \makecell[l]{PCA(95\%) -> 248 dims} & 409 & 0.6094 & 0.7677 \\
+        FS1 +audio & pca & 15 & \makecell[l]{PCA(95\%) -> 248 dims} & 409 & 0.6044 & 0.7653 \\
+        FS1 +audio & lda & 3 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4967 & 0.5501 \\
+        FS1 +audio & lda & 5 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4944 & 0.5452 \\
+        FS1 +audio & lda & 7 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4987 & 0.5501 \\
+        FS1 +audio & lda & 15 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4999 & 0.5575 \\
+        FS2 +lyrics & raw & 3 & \makecell[l]{raw (median-imputed) -> 2435 dims} & 409 & 0.5588 & 0.6822 \\
+        FS2 +lyrics & raw & 5 & \makecell[l]{raw (median-imputed) -> 2435 dims} & 409 & 0.5643 & 0.6944 \\
+        FS2 +lyrics & raw & 7 & \makecell[l]{raw (median-imputed) -> 2435 dims} & 409 & 0.5205 & 0.6748 \\
+        FS2 +lyrics & raw & 15 & \makecell[l]{raw (median-imputed) -> 2435 dims} & 409 & 0.4951 & 0.6553 \\
+        FS2 +lyrics & scaled & 3 & \makecell[l]{imputed + StandardScaler -> 2435 dims} & 409 & 0.6777 & 0.7775 \\
+        FS2 +lyrics & scaled & 5 & \makecell[l]{imputed + StandardScaler -> 2435 dims} & 409 & 0.6653 & 0.7946 \\
+        FS2 +lyrics & scaled & 7 & \makecell[l]{imputed + StandardScaler -> 2435 dims} & 409 & 0.673 & 0.802 \\
+        FS2 +lyrics & scaled & 15 & \makecell[l]{imputed + StandardScaler -> 2435 dims} & 409 & 0.6583 & 0.8117 \\
+        FS2 +lyrics & pca & 3 & \makecell[l]{PCA(95\%) -> 377 dims} & 409 & 0.6621 & 0.7653 \\
+        FS2 +lyrics & pca & 5 & \makecell[l]{PCA(95\%) -> 377 dims} & 409 & 0.6911 & 0.8117 \\
+        FS2 +lyrics & pca & 7 & \makecell[l]{PCA(95\%) -> 377 dims} & 409 & 0.6597 & 0.7946 \\
+        FS2 +lyrics & pca & 15 & \makecell[l]{PCA(95\%) -> 377 dims} & 409 & 0.6618 & 0.8142 \\
+        FS2 +lyrics & lda & 3 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4311 & 0.4572 \\
+        FS2 +lyrics & lda & 5 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4281 & 0.4523 \\
+        FS2 +lyrics & lda & 7 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4274 & 0.4597 \\
+        FS2 +lyrics & lda & 15 & \makecell[l]{LDA -> 3 dims} & 409 & 0.4256 & 0.4572 \\
+        FS3 +covers & raw & 3 & \makecell[l]{raw (median-imputed) -> 4483 dims} & 389 & 0.4428 & 0.5681 \\
+        FS3 +covers & raw & 5 & \makecell[l]{raw (median-imputed) -> 4483 dims} & 389 & 0.4935 & 0.6067 \\
+        FS3 +covers & raw & 7 & \makecell[l]{raw (median-imputed) -> 4483 dims} & 389 & 0.473 & 0.6015 \\
+        FS3 +covers & raw & 15 & \makecell[l]{raw (median-imputed) -> 4483 dims} & 389 & 0.4549 & 0.6118 \\
+        FS3 +covers & scaled & 3 & \makecell[l]{imputed + StandardScaler -> 4483 dims} & 389 & 0.5557 & 0.6761 \\
+        FS3 +covers & scaled & 5 & \makecell[l]{imputed + StandardScaler -> 4483 dims} & 389 & 0.5323 & 0.6735 \\
+        FS3 +covers & scaled & 7 & \makecell[l]{imputed + StandardScaler -> 4483 dims} & 389 & 0.5156 & 0.6735 \\
+        FS3 +covers & scaled & 15 & \makecell[l]{imputed + StandardScaler -> 4483 dims} & 389 & 0.5191 & 0.6889 \\
+        FS3 +covers & pca & 3 & \makecell[l]{PCA(95\%) -> 565 dims} & 389 & 0.5701 & 0.7018 \\
+        FS3 +covers & pca & 5 & \makecell[l]{PCA(95\%) -> 565 dims} & 389 & 0.5647 & 0.7147 \\
+        FS3 +covers & pca & 7 & \makecell[l]{PCA(95\%) -> 565 dims} & 389 & 0.5385 & 0.6992 \\
+        FS3 +covers & pca & 15 & \makecell[l]{PCA(95\%) -> 565 dims} & 389 & 0.5174 & 0.6915 \\
+        FS3 +covers & lda & 3 & \makecell[l]{LDA -> 3 dims} & 389 & 0.6813 & 0.7661 \\
+        FS3 +covers & lda & 5 & \makecell[l]{LDA -> 3 dims} & 389 & 0.6794 & 0.7738 \\
+        FS3 +covers & lda & 7 & \makecell[l]{LDA -> 3 dims} & 389 & 0.6578 & 0.7584 \\
+        FS3 +covers & lda & 15 & \makecell[l]{LDA -> 3 dims} & 389 & 0.6605 & 0.7609 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
