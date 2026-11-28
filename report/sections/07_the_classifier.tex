@@ -1,0 +1,25 @@
+\section{The Classifier}\label{sec:the_classifier}
+
+\subsection{Simplest Possible Pipeline}\label{subsec:7_1}
+As prescribed by the \textit{Project Brief}, the elemental end-to-end pipeline was constructed without scaling or engineering:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{Features Used}: Numerical columns from \textit{metadata.csv} as read (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance});
+    \item \textbf{Imputation}: Simple median calculated strictly within the training fold of each split (leak-free);
+    \item \textbf{Scaling}: None (preserving raw physical quantities in seconds, years, and scores);
+    \item \textbf{Algorithm and Protocol}: $k$-Nearest Neighbors ($k\text{NN}$), evaluated via 5-fold stratified cross-validation by class (\texttt{StratifiedKFold}, compared against artist grouping in Section~\ref{sec:validation_protocol}) on the 914 tracks outside the test partition.
+\end{enumerate}
+
+\subsection{Performance with $k=5$ and Grid-Optimized $k$}\label{subsec:7_2}
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{Fixed Configuration $k=5$ (Euclidean, Uniform)}:
+    $\text{Accuracy} = \mathbf{43.55\%} \pm 3.28\%$, $\text{Macro-}F_1 = \mathbf{0.3075} \pm 0.0626$;
+    \item \textbf{Correctly Chosen Hyperparameters} (nested grid $k \in \{1, 3, \dots, 31\}$, Euclidean/Manhattan metrics, uniform/distance weights):
+    $\text{Accuracy} = \mathbf{42.02\%} \pm 4.72\%$, $\text{Macro-}F_1 = \mathbf{0.3279} \pm 0.0480$ (selecting $k=3$, Euclidean metric, and distance weighting);
+    \item \textbf{Reason for Divergence between Accuracy and Macro-$F_1$}: Accuracy remains stagnant because it is dominated by the voluminous classes ($Q_1$ and $Q_3$, which concentrate $78\%$ of the corpus). The refined tuning with $k=3$ and distance weighting improves sensitivity in minority quadrants ($Q_2$ and $Q_4$), raising Macro-$F_1$ by $+2.04\%$ without altering the gross hit rate.
+\end{enumerate}
+
+\subsection{Risk of Choosing $k$ on the Reported Folds Themselves}\label{subsec:7_3}
+Choosing $k$ on the same folds that are reported introduces an \textbf{optimistic selection bias}: $k$ memorizes the idiosyncrasy of those five splits and does not survive the independent test partition. It must therefore be chosen strictly via nested cross-validation or on the internal training partition of each fold.
+
+\subsection{Shift of the Optimal $k$ and Space Topology}\label{subsec:7_4}
+When a methodological intervention (sentinel cleaning in Section~\ref{sec:cleaning} or scaling in Section~\ref{sec:effect_of_preprocessing}) shifts the optimal $k$, a shift toward a \textbf{smaller $k$} ($k=3$) indicates a metrically purer neighborhood enabling fine boundaries, whereas a shift toward a \textbf{larger $k$} ($k \ge 11$) signals noisy class overlap requiring stronger stochastic aggregation.

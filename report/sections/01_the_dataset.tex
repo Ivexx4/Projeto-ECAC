@@ -1,0 +1,5 @@
+\section{The Dataset}\label{sec:dataset}
+
+Derived from the \textit{MERGE Bimodal Complete Dataset} ($N=2\,216$)~\cite{louro2026}, this corpus maps tracks to Russell's circumplex model~\cite{russell1980} ($Q_1 \dots Q_4$) using audio (2\,216 MP3s), lyrics (2\,216 text files), and 2\,019 JPEG album covers, with corrupted tables provided in \texttt{merge\_ecac/}~\cite{louro2026}. Ground-truth tables (\texttt{merge\_original/}) and historical injection logs (\texttt{truth/}) are reserved exclusively for the blind cleaning audit in Section~\ref{sec:cleaning_evaluation}~\cite{louro2026}.
+
+\textbf{Test Partition Segregation}: Right at the start of computation (\texttt{main.py}), 409 tracks ($30.91\%$ of the 1\,323 unique tracks in \texttt{test\_songs.csv}) were isolated \textit{a priori}~\cite{louro2026}. To prevent data/target leakage, no scaler, imputer, vocabulary, or hyperparameter was fitted on this test set~\cite{louro2026}. The remaining 914 tracks form the exclusive training universe for modeling and cross-validation~\cite{louro2026}.

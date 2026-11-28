@@ -1,0 +1,65 @@
+\section{Exploratory Analysis}\label{sec:exploratory_analysis}
+
+\subsection{Descriptive Statistics and Column Distributions}\label{subsec:3_1}
+Table~\ref{tab:column_summary} summarizes the descriptive metrics for the 30 columns (27 original + 3 derived) calculated strictly on the training partition ($N=914$ tracks) and the clean corpus ($N=1\,323$ tracks):
+\begin{enumerate}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{\texttt{Duration}}: Aberrant raw mean of $13\,233.9\text{ s}$ resulting from sentinel values ($-1$) and milliseconds ($> 5\,000\text{ s}$). Following sanitization (\texttt{Duration\_Clean}), it shows a median of $193.0\text{ s}$ ($\text{IQR} = 72.0\text{ s}$) in the training set and $208.0\text{ s}$ ($\text{IQR} = 78.0\text{ s}$) globally;
+    \item \textbf{\texttt{ActualYear}}: Corrupted range from $0$ to $9\,999$; when cleaned (\texttt{ActualYear\_Clean}, replacing 9999 with NaN), the median is $1997$ ($\text{IQR} = 20\text{ years}$);
+    \item \textbf{\texttt{Relevance}}: Median of $1.039$, with $75\%$ of values $\le 1.056$ and an isolated synthetic outlier of $1.84$ ($\text{Skewness} = 3.717$).
+\end{enumerate}
+
+\input{tables/tab_column_summary.tex}
+
+\begin{figure*}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[height=3.7cm,width=\linewidth,keepaspectratio]{figures/correlation_matrix.png}
+        \caption{Pearson linear correlation matrix.}
+        \label{fig:corr_matrix}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.60\textwidth}
+        \centering
+        \includegraphics[height=3.7cm,width=\linewidth,keepaspectratio]{figures/pairwise_scatter_matrix.png}
+        \caption{Bivariate scatter with marginal density per quadrant.}
+        \label{fig:pairwise_scatter}
+    \end{subfigure}
+    \caption{Linear correlations and bivariate scatter matrix of clean continuous variables by affective quadrant.}
+    \label{fig:correlations_and_scatter}
+\end{figure*}
+
+\subsection{Near-Empty, Constant, or Misleading Columns}\label{subsec:3_2}
+\begin{enumerate}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Near-Empty}: \texttt{num\_MoodsAll} and \texttt{num\_Genres} record $904$ missing values across the 914 training tracks ($98.91\%$), lacking informative variance and thus requiring removal;
+    \item \textbf{Near-Constant}: \texttt{Sample} is $1.0$ for $99.4\%$ of non-null rows (zero MI with Quadrant); \texttt{AllMusic Extraction Date} has two values (\texttt{Old}/\texttt{New}, zero MI);
+    \item \textbf{Misleading}: The \texttt{Year} column reflects the reissue date of the commercial phonographic medium (CD/reissue), diverging from the original composition year (\texttt{ActualYear}). Mixed formats (\texttt{DD/MM/YYYY} and \texttt{YYYY-??-??}) impede parsing. \texttt{Duration} mixes seconds and milliseconds with sentinel $-1$. A total of 43 anachronisms were registered where $\texttt{ActualYear} < \texttt{LowestYear}$.
+\end{enumerate}
+
+\subsection{Individual Association with the Target (Mutual Information)}\label{subsec:3_3}
+The measurement of Mutual Information $I(X; Y)$ with the affective quadrant (computed on comma-separated tag strings as single categorical values) revealed:
+\begin{enumerate}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Target entropy}: $H(Y) \approx 1.218\text{ nats}$ (training, $N=914$);
+    \item \textbf{Massive Leakage in \texttt{MoodsAll}}: $I = 1.190\text{ nats}$ ($\mathbf{97.7\%}$ of $H(Y)$). This contamination stems from being the list of emotional lemmas that served as the basis for the MERGE annotation~\cite{louro2026};
+    \item \textbf{Strong Leakage in \texttt{Moods}}: $I = 1.126\text{ nats}$ ($\mathbf{92.4\%}$ of $H(Y)$) — the reduced vocabulary retains near-complete target information;
+    \item \textbf{Artist as proxy}: \texttt{Artist} shares $I = 1.126\text{ nats}$ ($92.4\%$), acting as a high-cardinality identifier;
+    \item \textbf{Definitional Leakage}: \texttt{Arousal} ($I = 0.931\text{ nats}$, $76.4\%$) and \texttt{Valence} ($I = 0.911\text{ nats}$, $74.8\%$) — Quadrant is derived from these via thresholding;
+    \item \textbf{Physical Metadata (weak)}: \texttt{Duration\_Clean} ($I = 0.041\text{ nats}$, $3.4\%$), \texttt{ActualYear\_Clean} ($I = 0.051\text{ nats}$, $4.2\%$), \texttt{Relevance} ($I = 0.218\text{ nats}$, $17.9\%$). Continuous axes show $|r| < 0.08$ with Arousal/Valence (Figure~\ref{fig:correlations_and_scatter}), confirming isolated physical quantities have minimal predictive power for emotion.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=5.2cm,keepaspectratio]{figures/mi_bar_chart_train.png}
+    \caption{Mutual Information $I(X;Y)$ of exploratory features against the affective quadrant on the training set ($N=914$).}
+    \label{fig:mi_bar_chart}
+\end{figure}
+
+\subsection{Comparison between Prior Reading and Empirical Measurement}\label{subsec:3_4}
+The \textit{a priori} suspicion from Section~\ref{subsec:2_3} was fully confirmed: the two critical leakage sources (\texttt{MoodsAll} and \texttt{Moods}) were identified by documentation reading alone, with computation quantifying the magnitude ($97.7\%$ and $92.4\%$ of $H(Y)$) and validating their preventive removal. The definitional leakage of \texttt{Arousal}/\texttt{Valence} ($76.4\%$/$74.8\%$) is inherent to the quadrant construction, not documentation-derived.
+
+\subsection{Artist Concentration and Train/Test Split}\label{subsec:3_5}
+The audit of the phonographic catalog establishes:
+\begin{enumerate}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Catalog Distribution}: A total of 835 unique artists were identified; 637 have only 1 track ($76.3\%$) and 198 have $\ge 2$ tracks ($23.7\%$). The top is led by Billie Holiday (22 tracks), Ella Fitzgerald (14), and The Beatles (13);
+    \item \textbf{Train/Test Split}: The training partition comprises 655 artists and the test partition 284, with \textbf{104 shared artists} (109 after orthographic normalization). Exactly \textbf{200 test songs} ($48.9\%$ of 409) share an artist with the training set (\textbf{219 songs / $53.55\%$} under orthographic normalization);
+    \item \textbf{Consequence for Model Validation}: Since performers share an acoustic chain and timbre (\textit{artist leakage})~\cite{flexer2007}, standard cross-validation evaluation would inflate metrics via vocal memorization, dictating the mandatory adoption of \texttt{GroupKFold} by artist.
+\end{enumerate}

@@ -1,0 +1,23 @@
+\begin{thebibliography}{1}
+
+\bibitem{flexer2007}
+A.~Flexer.
+\newblock {A closer look on artist filters for musical genre classification}.
+\newblock In {\em Proceedings of the 8th International Conference on Music
+  Information Retrieval (ISMIR)}, pages 341--344, 2007.
+
+\bibitem{louro2026}
+P.~L. Louro, H.~Redinho, T.~F.~R. Ribeiro, R.~Santos, R.~Malheiro, R.~Panda,
+  and R.~P. Paiva.
+\newblock {MERGE: A Bimodal Audio-Lyrics Dataset for Static Music Emotion
+  Recognition}.
+\newblock {\em IEEE Transactions on Affective Computing}, 17(2):2058--2075,
+  2026.
+
+\bibitem{russell1980}
+J.~A. Russell.
+\newblock {A circumplex model of affect}.
+\newblock {\em Journal of Personality and Social Psychology}, 39(6):1161--1178,
+  1980.
+
+\end{thebibliography}

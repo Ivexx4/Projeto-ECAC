@@ -1,0 +1,82 @@
+\section{Cleaning}\label{sec:cleaning}
+
+\subsection{Duplicates}\label{subsec:4_1_duplicados}
+
+\subsubsection{Identification of Identical Rows}
+Row-by-row comparison across all 27 columns of \texttt{metadata.csv} identified exactly \textbf{25 perfect clones} (\texttt{A1}), deterministically removed by retaining the first occurrence ($1\,348 \to 1\,323$ records).
+
+\subsubsection{Same Recording vs. Same Song}
+Four evidence sources were cross-examined: fiduciary identifiers (\texttt{Audio\_Song}, \texttt{SampleURL}), metadata (\texttt{Artist}, \texttt{Title}), lyrics, and acoustic signatures. Simultaneous coincidence of an acoustic identifier and audio excerpt proves the \textit{same recording}; matching title and lyrics with a different signal represents the \textit{same composition} under another interpretation.
+
+\subsubsection{Remixes, Editions, and Live Recordings}
+The 90 tracks with qualifiers (\texttt{remastered}, \texttt{live}, \texttt{acoustic}, \texttt{deluxe}) were \textbf{preserved as legitimate independent instances}, since each has its own dynamics, crowd noise, and tempo.
+
+\subsubsection{Cross-Boundary Sharing with Test Partition}
+No clone crosses the test boundary, but 219 test tracks share an artist with training (Section~\ref{subsec:3_5}), mandating artist-aware \texttt{GroupKFold}.
+
+\subsubsection{Graphophonetic Artist Variants}
+We detected \textbf{43 spelling variants} and 120 capitalization inconsistencies. The canonical \texttt{normalize\_text} function (lowercase, whitespace and punctuation removal) keeps each artist within a single fold.
+
+\subsubsection{Adopted Decisions and Justification}
+(i) Removal of the 25 exact clones; (ii) systematic artist normalization; (iii) preservation of legitimate rerecordings and live versions.
+
+\subsection{Missing Values}\label{subsec:4_2_missing}
+
+\subsubsection{Omission Mechanisms}
+(i) \textbf{MNAR in \texttt{Duration}}: 271 missing values ($20.48\%$), with long tracks disproportionately truncated (real mean of missing entries $278.8\text{ s}$ vs. observed median $208.0\text{ s}$); (ii) \textbf{MCAR in \texttt{Relevance}}: 244 missing values ($18.44\%$) from stochastic extraction failure; (iii) \textbf{MAR in \texttt{ActualYear}}: omissions correlated with historical artists.
+
+\subsubsection{Justification of Imputation Methods}
+Median imputation fitted strictly on the training fold was used for \texttt{Relevance} and \texttt{ActualYear}; \texttt{num\_Genres} and \texttt{num\_MoodsAll} were dropped due to $98.91\%$ incompleteness.
+
+\subsubsection{The Tempting but Incorrect Imputation}
+Imputing \texttt{Duration} by mean or median alone induces a \textbf{negative bias of $-70.78\text{ s}$} under MNAR, flattening long tracks. The implemented solution combines training-median imputation with a Boolean indicator $\texttt{Duration\_is\_missing} \in \{0, 1\}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=5.5cm,keepaspectratio]{figures/histograms_numeric.png}
+    \caption{Distribution of numeric features before (raw) and after cleaning/sanitization on the training set ($N=914$).}
+    \label{fig:histograms_numeric}
+\end{figure}
+
+\subsection{Numerical Errors and Inconsistencies}\label{subsec:4_3_erros}
+
+\subsubsection{Impossible Values}
+A total of 109 legacy sentinels ($-1.0$, $0$, $9999$) were converted to \texttt{NaN} for statistical imputation; 71 durations in milliseconds ($> 5\,000\text{ s}$) and 36 in minutes ($< 15\text{ s}$) were converted to seconds; and 28 future years ($> 2026$) were eliminated.
+
+\subsubsection{Inter-Column Relational Errors}
+We identified \textbf{47 anachronisms} where $\texttt{ActualYear} < \texttt{LowestYear}$; the rule $\texttt{ActualYear} \ge \texttt{LowestYear}$ aligned the release date to the oldest record.
+
+\subsection{Outlier Detection and Audit}\label{subsec:4_4_outliers}
+
+\subsubsection{Univariate Methods}
+Tukey fences ($1.5 \times \text{IQR}$), Z-Score ($|Z|>3.0$), and Modified Z-Score MAD ($|M|>3.5$) were compared on the training partition ($N=914$): \texttt{Relevance} had 94/70/33 candidates (Tukey/MAD/Z), with Tukey inflating alerts on normal catalog variation; \texttt{Duration} had 34/17/9, the Z-score suffering from \textit{masking} as heavy tails inflate $\bar{x}$ and $s$.
+
+\subsubsection{Multivariate Methods}
+K-Means ($k=4$, elbow in WCSS inertia) forces observations into convex partitions, whereas DBSCAN ($\text{MinPts}=5$, $\epsilon=1.35$ from the sorted $k$-NN distance inflection) isolates dense cores and assigns label $-1$ to peripheral noise.
+
+\subsubsection{Separation of Isolated Point vs. Small Group}
+DBSCAN separates isolated instances by assigning label $-1$, whereas K-Means aggregates anomalies to the nearest centroids.
+
+\subsubsection{The Isolated Record without Rule Violation}
+Record \texttt{MT0033459750} (\texttt{H2}) is irreproachable in every individual column yet has an artificial 5-year lag ($\texttt{Actual}=1967$, $\texttt{Lowest}=1962$); \texttt{MT0002604697} (\texttt{H1}) combines $\text{Relevance}=1.088$ with standard duration.
+
+\subsubsection{Legitimate Extremes vs. Classifier Degradation}
+8--9-minute jazz recordings (Miles Davis's \textit{So What}, 562\,s; John Coltrane's \textit{A Love Supreme}, 468\,s) and pioneering 1920s recordings (Mamie Smith's \textit{Crazy Blues}, 1921) are authentic fiduciary extremes whose removal would destroy stylistic diversity. They were fully preserved.
+
+\subsubsection{Conceptual Distinction}
+A \textit{non-outlier error} is $\texttt{Duration}=3.5\text{ s}$ from raw minutes; a \textit{non-error outlier} is Miles Davis's authentic 562\,s track.
+
+\subsection{Inspection of Multimedia Files}\label{subsec:4_5_media}
+
+\subsubsection{Audio and Cover Verification}
+All 2\,216 MP3 files were decoded via \textit{mutagen} without bitstream errors ($30.0 \pm 0.8\text{ s}$). Among covers, 104 non-square images were found ($5.15\%$, aspect ratios 0.67--1.50); non-square covers were center-cropped before any visual encoding. No multimedia anomaly threatens modeling validity.
+
+\subsection{The Clean Dataset and Costs}\label{subsec:4_6_clean_dataset}
+
+\subsubsection{Application of Decisions}
+\texttt{clean\_dataset.csv} ($N=1\,323$) was generated by applying the decisions of Sections~\ref{subsec:4_1_duplicados}--\ref{subsec:4_5_media}; the test partition was cleaned with the same deterministic rules fitted on training.
+
+\subsubsection{Cost Audit}
+Table~\ref{tab:cleaning_audit} audits the cost of each intervention: 25 clones removed, sentinels sanitized, and no loss of fiduciary information.
+
+\input{tables/tab_cleaning_audit.tex}

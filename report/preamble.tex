@@ -1,0 +1,111 @@
+\documentclass[9pt,a4paper,twocolumn]{extarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+
+% Optimized geometry: tight margins while preserving footskip for page numbers
+\usepackage[top=0.8cm,bottom=0.9cm,left=0.8cm,right=0.8cm,columnsep=0.35cm,footskip=0.4cm]{geometry}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[htt]{hyphenat}
+\usepackage[font=footnotesize,labelfont=bf,skip=2pt]{caption}
+\usepackage[font=scriptsize,skip=1pt]{subcaption}
+\usepackage{float}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{placeins}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% High tolerance for narrow columns in twocolumn layout (prevents underfull / overfull hboxes)
+\emergencystretch=1.5em
+
+% Float fraction optimization to maximize page content density
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\setcounter{dbltopnumber}{3}
+
+% Compact float spacing parameters
+\setlength{\textfloatsep}{3pt plus 1pt minus 1pt}
+\setlength{\floatsep}{2.5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{2.5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{3pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{2.5pt plus 1pt minus 1pt}
+
+% Table padding and row height compaction
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{2.5pt}
+
+% Path to graphics
+\graphicspath{{figures/}{../results/}{report/}{reports/figures/}{../reports/figures/}{../../reports/figures/}{report/figures/}{./}}
+
+% 1. Ultra-compact section heading spacing
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{2.5pt plus 1pt minus 1pt}{1.0pt plus 0.5pt minus 0.5pt}
+\titlespacing*{\subsection}{0pt}{2.0pt plus 1pt minus 1pt}{0.8pt plus 0.5pt minus 0.5pt}
+\titlespacing*{\subsubsection}{0pt}{1.2pt plus 0.5pt minus 0.5pt}{0.5pt plus 0.5pt minus 0.5pt}
+
+% 2. Compact itemize and enumerate lists
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=*, itemsep=0.5pt, parsep=0pt, topsep=0.8pt}
+
+% 3. Tight math equation spacing
+\setlength{\abovedisplayskip}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\belowdisplayskip}{1.5pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayshortskip}{0.5pt plus 0.5pt minus 0.5pt}
+\setlength{\belowdisplayshortskip}{0.5pt plus 0.5pt minus 0.5pt}
+
+% 4. Compact callout boxes
+\usepackage[skins]{tcolorbox}
+\newtcolorbox{takeawaybox}[1]{
+    title={#1},
+    colback=blue!3!white,
+    colframe=blue!65!black,
+    fonttitle=\bfseries\footnotesize,
+    arc=0.6mm,
+    boxrule=0.35pt,
+    left=2.0pt, right=2.0pt, top=1.0pt, bottom=1.0pt,
+    boxsep=1pt,
+    fontupper=\footnotesize
+}
+
+% Safe microtype tracking configuration
+\microtypesetup{activate={true,nocompatibility},final,tracking=true,kerning=true,spacing=true}
+\SetTracking{encoding={T1}, shape={n}}{-6}
+
+% 5. Compact footer and page numbering
+\pagestyle{plain}
+\makeatletter
+\renewcommand{\@oddfoot}{\hfil\scriptsize\thepage\hfil}
+\renewcommand{\@evenfoot}{\hfil\scriptsize\thepage\hfil}
+\makeatother
+
+% 6. Ultra-compact bibliography
+\let\oldbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+    \oldbibliography{#1}%
+    \setlength{\itemsep}{0pt}%
+    \setlength{\parskip}{0pt}%
+    \footnotesize
+}

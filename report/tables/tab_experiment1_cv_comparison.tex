@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Results from experiment1_cv_comparison.csv}
+    \label{tab:experiment1_cv_comparison}
+    \begin{tabular}{lllll}
+        \toprule
+        \textbf{Protocol} & \textbf{Accuracy_Mean_Pct} & \textbf{Accuracy_Std_Pct} & \textbf{MacroF1_Mean} & \textbf{MacroF1_Std} \\
+        \midrule
+        StratifiedKFold (Class-Stratified) & 43.55 & 3.28 & 0.3075 & 0.0626 \\
+        GroupKFold (Artist-Grouped) & 42.99 & 3.36 & 0.3054 & 0.0379 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
