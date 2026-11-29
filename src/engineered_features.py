@@ -29,7 +29,7 @@ OUTPUT_CSV = Path("data/processed/engineered_features.csv")
 def get_audio_features(path):
     if not path or not path.exists(): return [np.nan] * 10
     try:
-        y, sr = librosa.load(path, sr=22050, duration=30)
+        y, sr = librosa.load(path, sr=22050, duration=10) # 10s for speed
         rms = np.mean(librosa.feature.rms(y=y))
         zcr = np.mean(librosa.feature.zero_crossing_rate(y=y))
         cent = np.mean(librosa.feature.spectral_centroid(y=y, sr=sr))
@@ -39,11 +39,16 @@ def get_audio_features(path):
         energy = librosa.feature.rms(y=y)[0]
         ler = np.mean(energy < np.mean(energy))
         bw = np.mean(librosa.feature.spectral_bandwidth(y=y, sr=sr))
-        tempo, _ = librosa.beat.beat_track(y=y, sr=sr)
+        tempo_res = librosa.beat.beat_track(y=y, sr=sr)
+        tempo = tempo_res[0]
+        if hasattr(tempo, '__len__'):
+            tempo = tempo[0]
+        tempo = float(tempo)
         contrast = np.mean(librosa.feature.spectral_contrast(y=y, sr=sr), axis=1)
-        feats = [rms, zcr, cent, rolloff, flux, flatness, ler, bw, float(tempo), np.mean(contrast)]
+        feats = [float(rms), float(zcr), float(cent), float(rolloff), float(flux), float(flatness), float(ler), float(bw), tempo, float(np.mean(contrast))]
         return [f if np.isfinite(f) else np.nan for f in feats]
-    except: return [np.nan] * 10
+    except Exception as e:
+        return [np.nan] * 10
 
 def get_lyrics_features(paths):
     if not paths: return [np.nan] * 11
@@ -80,28 +85,44 @@ def get_cover_features(path):
 
 def main():
     print("Building indices...")
-    bridge = pd.read_csv(METADATA_CSV)[["Audio_Song", "AllMusic Id"]].set_index("AllMusic Id")["Audio_Song"].to_dict()
+    bridge_df = pd.read_csv(METADATA_CSV)
+    mt_to_a = bridge_df.set_index("AllMusic Id")["Audio_Song"].to_dict()
+    mt_to_l = bridge_df.set_index("AllMusic Id")["Lyric_Song"].to_dict()
+    a_to_l = bridge_df.set_index("Audio_Song")["Lyric_Song"].to_dict()
 
     audio_idx, lyrics_idx, covers_idx = {}, {}, {}
     for q in ['Q1', 'Q2', 'Q3', 'Q4']:
-        audio_idx.update({p.stem: p for p in (DATA_ROOT / "audio" / q).glob("*.mp3")})
-        covers_idx.update({p.stem: p for p in (DATA_ROOT / "album_covers" / q).iterdir()})
+        for p in (DATA_ROOT / "audio" / q).glob("*.mp3"):
+            audio_idx[p.stem] = p
+            audio_idx[p.stem.split('-')[0]] = p
+
+        for p in (DATA_ROOT / "album_covers" / q).iterdir():
+            covers_idx[p.stem] = p
+            covers_idx[p.stem.split('-')[0]] = p
+
         for p in (DATA_ROOT / "lyrics" / q).glob("*.txt"):
-            stem = re.match(r"(L\d+)", p.name)
-            if stem: lyrics_idx.setdefault(stem.group(1), []).append(p)
+            # Match both L-format (L001-141) and MT-format (MT0002007417)
+            stem = re.match(r"(L\d+(?:-\d+)?|MT\d+)", p.name)
+            if stem:
+                lyrics_idx[stem.group(1)] = [p]
 
     df = pd.read_csv(CLEAN_DATASET_CSV)
     results = []
     print("Generating features...")
     for _, row in tqdm(df.iterrows(), total=len(df)):
         mt_id = row['Audio_Song']
-        a_id = bridge.get(mt_id, mt_id)
-        l_id = row['Lyric_Song']
+        a_id = mt_to_a.get(mt_id, mt_id)
+        audio_path = audio_idx.get(a_id) or audio_idx.get(mt_id)
+        cover_path = covers_idx.get(a_id) or covers_idx.get(mt_id)
 
-        results.append([row['Audio_Song'], l_id, row['Quadrant']] +
-                       get_audio_features(audio_idx.get(a_id)) +
-                       get_lyrics_features(lyrics_idx.get(l_id)) +
-                       get_cover_features(covers_idx.get(a_id)))
+        # Lyric_Song in clean_dataset.csv is already MT-format and matches lyrics file stems
+        l_id = row.get('Lyric_Song')
+        lyric_paths = lyrics_idx.get(l_id)
+
+        results.append([row['Audio_Song'], row.get('Lyric_Song', l_id), row['Quadrant']] +
+                       get_audio_features(audio_path) +
+                       get_lyrics_features(lyric_paths) +
+                       get_cover_features(cover_path))
 
     cols = (['Audio_Song', 'Lyric_Song', 'Quadrant'] +
             ['audio_rms_energy','audio_zcr','audio_spectral_centroid','audio_spectral_rolloff_85','audio_spectral_flux','audio_spectral_flatness','audio_low_energy_ratio','audio_spectral_bandwidth','audio_tempo_bpm_est','audio_spectral_contrast'] +
