@@ -75,6 +75,17 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
     y = np.asarray(y)
     groups = np.asarray(groups)
 
+    # Centralized target encoding
+    if y.dtype.kind in ('S', 'U', 'O'):
+        # Only encode if string labels detected
+        mapping = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+        y = np.array([mapping.get(q, -1) for q in y])
+        # Filter out any unmapped quadrants
+        valid_idx = y != -1
+        X = X[valid_idx]
+        y = y[valid_idx]
+        groups = groups[valid_idx]
+
     # Build param grid with optional overrides
     if k_grid is not None: K_GRID_local = k_grid
     else: K_GRID_local = K_GRID

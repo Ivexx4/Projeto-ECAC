@@ -73,7 +73,16 @@ def load_training_data():
                       on='Audio_Song', how='left')
 
     X = merged[feature_cols].apply(pd.to_numeric, errors='coerce').to_numpy(dtype=float)
-    y = merged['Quadrant'].to_numpy()
+    y_raw = merged['Quadrant'].to_numpy()
+
+    # Map quadrant labels to integers to avoid metric coercion errors
+    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    y = np.array([quadrant_map.get(q, -1) for q in y_raw])
+
+    # Filter out any unmapped quadrants
+    valid_idx = y != -1
+    X = X[valid_idx]
+    y = y[valid_idx]
 
     return X, y, feature_cols
 

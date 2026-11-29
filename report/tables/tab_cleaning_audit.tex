@@ -9,12 +9,10 @@
         \textbf{Intervention} & \textbf{Train} & \textbf{Test / full} \\
         \midrule
         Exact duplicate rows (A1 clones) & 25 & -- \\
-        Sentinel codes sanitized (C1) & 88 & 32 / 120 \\
-        Duration in milliseconds (C2) & 46 & 14 / 60 \\
-        Duration in minutes (C3) & 18 & 7 / 25 \\
-        Future years (C4) & 18 & 10 / 28 \\
-        9999 years (C4) & 7 & 6 / 13 \\
-        Anachronism year < LowestYear (C6) & 43 & 12 / 55 \\
+        Sentinel codes sanitized (full) & -- & 120 \\
+        Duration in milliseconds (C1) & -- & 60 ms / 25 min \\
+        Future / not-yet-valid years (C4) & -- & 28 future / 13 9999 \\
+        Anachronism year < LowestYear (C6) & -- & 55 \\
         Duration missing (B1, MNAR) & -- & 271 (20.48\%) \\
         Relevance missing (B4, MCAR) & -- & 244 (18.44\%) \\
         Release year missing (B2, MAR) & -- & 306 \\

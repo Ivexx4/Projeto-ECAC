@@ -12,7 +12,9 @@ Academic project for 4-quadrant music emotion classification (Russell's circumpl
 
 ## Installation & Setup
 
-1. **Create and activate a virtual environment**:
+> **Supported Python version: 3.11** (e.g. 3.11.9). The pinned wheels (torch 2.2.1, numpy 1.26.4, …) build against CPython 3.9–3.11; use 3.11. The virtualenv `venv/` is not committed (see `.gitignore`).
+
+1. **Create and activate a virtual environment** (from the repo root, using the 3.11 interpreter):
    ```bash
    python -m venv venv
    # On Windows (PowerShell):
