@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Transform Summary — Covers}
+    \label{tab:experiment5_transform_summary_covers}
+    \begin{tabular}{lllllllllllllll}
+        \toprule
+        \textbf{representation} & \textbf{treatment} & \textbf{k} & \textbf{best\_metric} & \textbf{best\_weights} & \textbf{dims\_out} & \textbf{n\_tracks\_used} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} & \textbf{recall\_Q1} & \textbf{recall\_Q2} & \textbf{recall\_Q3} & \textbf{recall\_Q4} \\
+        \midrule
+        covers & lda3 & 3 & manhattan & distance & 3 dims & 825 & 0.3217 & 0.047 & 0.3964 & 0.0461 & 0.4953 & 0.2604 & 0.3915 & 0.1473 \\
+        covers & pca10 & 3 & euclidean & distance & 10 dims & 825 & 0.325 & 0.0124 & 0.4339 & 0.0329 & 0.5691 & 0.2286 & 0.4602 & 0.0562 \\
+        covers & pca100 & 1 & euclidean & distance & 100 dims & 825 & 0.3081 & 0.0271 & 0.4036 & 0.0357 & 0.5045 & 0.1731 & 0.4488 & 0.1063 \\
+        covers & pca5 & 3 & euclidean & distance & 5 dims & 825 & 0.2918 & 0.0511 & 0.4 & 0.0541 & 0.5566 & 0.1949 & 0.3968 & 0.0269 \\
+        covers & pca50 & 1 & euclidean & distance & 50 dims & 825 & 0.2908 & 0.0474 & 0.4121 & 0.0691 & 0.5701 & 0.1517 & 0.4344 & 0.0372 \\
+        covers & raw & 3 & manhattan & distance & 2048 dims & 825 & 0.2998 & 0.0303 & 0.3867 & 0.0193 & 0.556 & 0.144 & 0.3417 & 0.1633 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

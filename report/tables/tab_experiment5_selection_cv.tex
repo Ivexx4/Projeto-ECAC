@@ -1,19 +1,16 @@
 \begin{table}[htbp]
     \centering
     \footnotesize
-    \caption{Selection methods on the 31 engineered features. $k$ is the mode of the
-    per-fold best-$k$; metric and weights are tuned by the inner grid over
-    $k\in\{1,3,\dots,31\}\times\{$euclidean, manhattan$\}\times\{$uniform, distance$\}$.
-    In-fold 5-fold \texttt{GroupKFold} mean$\pm$std.}
+    \caption{Selection Cv}
     \label{tab:experiment5_selection_cv}
-    \begin{tabular}{p{3.2cm}cccccc}
+    \begin{tabular}{lllllllllllll}
         \toprule
-        \textbf{method} & \textbf{k} & \textbf{metric} & \textbf{weights} & \textbf{n kept} & \textbf{macro F1 $\pm$ std} & \textbf{accuracy $\pm$ std} \\
+        \textbf{method} & \textbf{k} & \textbf{best\_metric} & \textbf{best\_weights} & \textbf{n\_features\_kept} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} & \textbf{recall\_Q1} & \textbf{recall\_Q2} & \textbf{recall\_Q3} & \textbf{recall\_Q4} \\
         \midrule
-        all features (31) & 5 & manhattan & distance & 31 & $0.5354\pm0.0346$ & $0.6606\pm0.0171$ \\
-        MI filter, top 10 & 5 & euclidean & distance & 10 & $0.5415\pm0.0380$ & $0.6691\pm0.0320$ \\
-        RFE(RandomForest), top 10 & 5 & euclidean & distance & 10 & $0.5362\pm0.0424$ & $0.6594\pm0.0185$ \\
-        L1-LogReg, top 10 & 7 & manhattan & distance & 10 & $0.5446\pm0.0507$ & $0.6764\pm0.0194$ \\
+        all features (31) & 5 & manhattan & distance & 31 & 0.5354 & 0.0346 & 0.6606 & 0.0171 & 0.7531 & 0.4227 & 0.768 & 0.1611 \\
+        MI filter, top 10 & 5 & euclidean & distance & 10 & 0.5415 & 0.038 & 0.6691 & 0.032 & 0.7825 & 0.4679 & 0.7413 & 0.1263 \\
+        RFE(RandomForest), top 10 & 5 & euclidean & distance & 10 & 0.5362 & 0.0424 & 0.6594 & 0.0185 & 0.7546 & 0.4623 & 0.7535 & 0.1447 \\
+        L1-LogReg, top 10 & 7 & manhattan & distance & 10 & 0.5446 & 0.0507 & 0.6764 & 0.0194 & 0.7649 & 0.493 & 0.7735 & 0.1136 \\
         \bottomrule
     \end{tabular}
 \end{table}

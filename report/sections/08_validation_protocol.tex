@@ -1,13 +1,13 @@
 \section{Validation Protocol}\label{sec:validation_protocol}
 
 \subsection{Estimates of Both Protocols and Gap}\label{subsec:8_1}
-In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classifier} was evaluated under two strict 5-fold protocols across the 914 training tracks (Table~\ref{tab:experiment1_cv}):
+In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classifier} was evaluated under two strict 5-fold protocols across the 914 training tracks (Table~\ref{tab:experiment1_cv}), with hyperparameters chosen via nested cross-validation inside each fold:
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
     \item \textbf{5-Fold StratifiedKFold (Class-Stratified)}:
-    Macro-$F_1 = \mathbf{0.3075} \pm 0.0626$ (Accuracy of $0.4355 \pm 0.0328$);
+    Macro-$F_1 = \mathbf{0.2896} \pm 0.0455$ (Accuracy of $37.85\% \pm 2.55\%$);
     \item \textbf{5-Fold GroupKFold (Grouped by Normalized Artist)}:
-    Macro-$F_1 = \mathbf{0.3054} \pm 0.0379$ (Accuracy of $0.4299 \pm 0.0336$ under the unscaled baseline);
-    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.21\%}$ in Macro-$F_1$. This initial near-coincidence occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:the_classifier}), the gap widens substantially ($> 4.5\%$).
+    Macro-$F_1 = \mathbf{0.2965} \pm 0.0340$ (Accuracy of $38.30\% \pm 3.52\%$);
+    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.69\%}$ in Macro-$F_1$ ($0.45\%$ in Accuracy). This small gap occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:learned_representations}), the gap widens substantially.
 \end{enumerate}
 
 \input{tables/tab_experiment1_cv.tex}

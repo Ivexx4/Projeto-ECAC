@@ -1,13 +1,13 @@
 \begin{table}[htbp]
     \centering
-    \caption{Results from experiment1\_cv\_comparison.csv}
+    \caption{Results from experiment1\_cv\_comparison.csv (nested CV with full hyperparameter grid)}
     \label{tab:experiment1_cv}
     \begin{tabular}{lllll}
         \toprule
         \textbf{Protocol} & \textbf{Accuracy\_Mean\_Pct} & \textbf{Accuracy\_Std\_Pct} & \textbf{MacroF1\_Mean} & \textbf{MacroF1\_Std} \\
         \midrule
-        StratifiedKFold (Class-Stratified) & 43.55 & 3.28 & 0.3075 & 0.0626 \\
-        GroupKFold (Artist-Grouped) & 42.99 & 3.36 & 0.3054 & 0.0379 \\
+        StratifiedKFold (Class-Stratified) & 37.85 & 2.55 & 0.2896 & 0.0455 \\
+        GroupKFold (Artist-Grouped) & 38.30 & 3.52 & 0.2965 & 0.0340 \\
         \bottomrule
     \end{tabular}
 \end{table}
