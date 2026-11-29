@@ -4,10 +4,10 @@
 In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classifier} was evaluated under two strict 5-fold protocols across the 914 training tracks (Table~\ref{tab:experiment1_cv}), with hyperparameters chosen via nested cross-validation inside each fold:
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
     \item \textbf{5-Fold StratifiedKFold (Class-Stratified)}:
-    Macro-$F_1 = \mathbf{0.2896} \pm 0.0455$ (Accuracy of $37.85\% \pm 2.55\%$);
+    Macro-$F_1 = \mathbf{0.3103} \pm 0.0380$ (Accuracy of $41.69\% \pm 4.61\%$);
     \item \textbf{5-Fold GroupKFold (Grouped by Normalized Artist)}:
-    Macro-$F_1 = \mathbf{0.2965} \pm 0.0340$ (Accuracy of $38.30\% \pm 3.52\%$);
-    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.69\%}$ in Macro-$F_1$ ($0.45\%$ in Accuracy). This small gap occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:learned_representations}), the gap widens substantially.
+    Macro-$F_1 = \mathbf{0.3043} \pm 0.0079$ (Accuracy of $38.95\% \pm 1.45\%$);
+    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.60\%}$ in Macro-$F_1$ ($2.74\%$ in Accuracy). This small gap occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:learned_representations}), the gap widens substantially.
 \end{enumerate}
 
 \input{tables/tab_experiment1_cv.tex}

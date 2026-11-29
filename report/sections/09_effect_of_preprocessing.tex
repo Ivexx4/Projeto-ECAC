@@ -20,7 +20,7 @@ Table~\ref{tab:preprocessing_impact_main} presents the four cumulative preproces
 \subsection{Which Step Moves Most and Why Decisive for kNN (9.2)}
 \label{sec:preprocessing_move}
 
-The largest single movement comes from \textbf{standardization (condition d)}, which yields a real improvement of $+0.0307 \pm 0.0281$ in macro-F1 and $+8.32 \pm 2.84$ percentage points in accuracy ($|\text{mean}| > \text{std}$, classified as \textbf{real}). By contrast, initial cleaning (b vs a) yields $+0.0043 \pm 0.0347$ (within noise), and adding the missingness indicators (c vs b) yields $-0.0077 \pm 0.0230$ (within noise).
+The largest single movement comes from \textbf{standardization (condition d)}, which yields a real improvement of $+0.0338 \pm 0.0320$ in macro-F1 and $+4.38 \pm 4.11$ percentage points in accuracy ($|\text{mean}| > \text{std}$, classified as \textbf{real}). By contrast, initial cleaning (b vs a) yields $-0.0082 \pm 0.0456$ (within noise), and adding the missingness indicators (c vs b) yields $+0.0008 \pm 0.0059$ (within noise).
 
 This is decisive for kNN because kNN relies on distance metrics (Manhattan/Euclidean). Features such as \texttt{ActualYear} (values around 2000) and \texttt{Relevance} (values between 0 and 1) operate on vastly different scales. Without scaling, features with larger numerical ranges completely dominate the distance calculation, regardless of \texttt{LowestYear} or \texttt{Relevance}. Standardization equalizes feature scales, allowing distance-based neighborhood queries to reflect true multi-attribute similarity.
 
@@ -38,23 +38,23 @@ Table~\ref{tab:preprocessing_impact_ordering} compares clean-then-impute vs impu
 
 Table~\ref{tab:preprocessing_impact_families} evaluates each defect family applied in isolation against the baseline feature set (using the identical 4 feature columns across all rows to maintain a fair comparison, per project rules):
 \begin{itemize}
-    \item \textbf{C1 (Duration Sentinels):} $+0.0091 \pm 0.0497$ (noise).
-    \item \textbf{C2 (Duration Milliseconds):} $+0.0211 \pm 0.0406$ (noise).
-    \item \textbf{C3 (Duration Minutes):} $-0.0007 \pm 0.0382$ (noise).
-    \item \textbf{C4 (Future Years / 9999):} $-0.0133 \pm 0.0454$ (noise).
-    \item \textbf{C5 (Year Parsing):} $+0.0300 \pm 0.0340$ (noise, largest positive shift among families).
-    \item \textbf{C6 (Anachronisms):} Identical to C4 ($\Delta = -0.0133$) because alignment rules were a no-op on the parsed numeric column.
-    \item \textbf{C7 (Tag/Weight), F (Drop Columns), H (Outliers):} Marked as \texttt{n/a (não afeta estas colunas)} as they affect other feature sets (genres/moods/metadata attributes) rather than the 4 core numeric columns.
+    \item \textbf{C1 (Duration Sentinels):} $+0.0200 \pm 0.0389$ (noise).
+    \item \textbf{C2 (Duration Milliseconds):} $+0.0168 \pm 0.0104$ (real).
+    \item \textbf{C3 (Duration Minutes):} $-0.0113 \pm 0.0247$ (noise).
+    \item \textbf{C4 (Future Years / 9999):} $-0.0098 \pm 0.0207$ (noise).
+    \item \textbf{C5 (Year Parsing):} $+0.0204 \pm 0.0341$ (noise).
+    \item \textbf{C6 (Anachronisms):} Identical to C4 ($\Delta = -0.0098$) because alignment rules were a no-op on the parsed numeric column.
+    \item \textbf{C7 (Tag/Weight), F (Drop Columns), H (Outliers):} Marked as \texttt{n/a (n\~ao afeta estas colunas)} as they affect other feature sets (genres/moods/metadata attributes) rather than the 4 core numeric columns.
 \end{itemize}
-While C5 yields the largest positive mean shift (+0.0300), all individual family shifts fall within their paired standard deviations and are classified as within noise.
+While C1 and C5 yield the largest positive mean shifts (+0.0200 and +0.0204), they fall within their paired standard deviations; however, C2 (Duration Milliseconds) yields a small but statistically real improvement ($+0.0168 \pm 0.0104$).
 
 \input{tables/tab_preprocessing_impact_families}
 
 \subsection{Decision on Steps That Lowered the Score (9.5)}
 \label{sec:preprocessing_decisions}
 
-Condition (c) shows a slightly negative paired difference ($\Delta = -0.0077 \pm 0.0230$, within noise) compared to condition (b): adding the four binary missingness indicator columns neither decisively hurts nor helps. The median imputation itself is present in every condition (pipeline step, fitted per fold), and no step of the sequence can be dropped in practice: \texttt{KNeighborsClassifier} and \texttt{StandardScaler} cannot operate on a matrix with missing entries.
+Condition (c) shows a near-zero paired difference ($\Delta = +0.0008 \pm 0.0059$, within noise) compared to condition (b): adding the four binary missingness indicator columns neither decisively hurts nor helps. The median imputation itself is present in every condition (pipeline step, fitted per fold), and no step of the sequence can be dropped in practice: \texttt{KNeighborsClassifier} and \texttt{StandardScaler} cannot operate on a matrix with missing entries.
 
 \paragraph{Correction on a previous claim:} An earlier version of this section attributed a $-0.0034$ drop to ``missing values introduced by cleaning without imputation''. That explanation is impossible: condition (b) already imputes missing values through the pipeline's \texttt{SimpleImputer(strategy=median)} fitted inside each fold, so no unimputed NaN ever reaches kNN. The (b) to (c) difference is due solely to the added indicator columns.
 
-\paragraph{Decision:} The negative (noise-level) shift of (c) therefore costs nothing: the final pipeline \textbf{retains Cleaning + Median Imputation + StandardScaler} (condition (d)), the only configuration with a \emph{real} improvement in this experiment, reaching macro-F1 $0.3263 \pm 0.0322$ and accuracy $47.05\%$.
+\paragraph{Decision:} The negative (noise-level) shift of (c) therefore costs nothing: the final pipeline \textbf{retains Cleaning + Median Imputation + StandardScaler} (condition (d)), the only configuration with a \emph{real} improvement in this experiment, reaching macro-F1 $0.3301 \pm 0.0271$ and accuracy $44.75\%$.

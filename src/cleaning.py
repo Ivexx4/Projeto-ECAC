@@ -40,42 +40,22 @@ from typing import Dict, List, Tuple
 import warnings
 warnings.filterwarnings('ignore')
 
-# ============================================================
-# PATHS & CONFIG
-# ============================================================
-ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "raw" / "merge_ecac"
-RESULTS_DIR = ROOT / "results"
-CLEAN_DIR = ROOT / "data" / "clean"
-MEDIA_BASE = ROOT / "dataset" / "dataset"      # audio/ lyrics/ album_covers/
-CLEAN_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-METADATA_CSV = RAW_DIR / "metadata.csv"
-AV_VALUES_CSV = RAW_DIR / "av_values.csv"
-TEST_SONGS_CSV = RAW_DIR / "test_songs.csv"
-
-AUDIO_DIR = MEDIA_BASE / "audio"
-LYRICS_DIR = MEDIA_BASE / "lyrics"
-COVERS_DIR = MEDIA_BASE / "album_covers"
-
-# --- Thresholds (mirroring the report's claims) ---------------
-MS_UPPER_BOUND = 5000      # duration > 5000 s is stored in milliseconds
-MINUTES_UPPER = 15         # 0 < duration < 15 s is stored in minutes
-FUTURE_YEAR_MAX = 2026     # release years above the current study window
-SENTINEL_VALUES = (-1.0, 0.0, 9999.0)
-COVER_SQUARE_TOL = 0.05    # aspect ratio within [0.95, 1.05] is treated as square
-KMEANS_K = 4
-DBSCAN_MINPTS = 5
-DBSCAN_EPS = 1.35          # from the sorted k-NN distance inflection
-TUKEY_IQR = 1.5
-ZSCORE_MAX = 3.0
-MODZ_MAX = 3.5
-
-# Column role classification (from Section 2.1)
-IDENTIFIER_COLS = ['Audio_Song', 'Lyric_Song', 'AllMusic Id', 'Title', 'Artist',
-                   'AppearancesTrackIDs', 'AppearancesAlbumIDs', 'SampleURL']
-LEAKAGE_COLS = ['Arousal', 'Valence', 'MoodsAll', 'Moods']
+# Import centralized config and utilities
+from config import (
+    ROOT, RAW_DIR, RESULTS_DIR, CLEAN_DIR, MEDIA_BASE,
+    AUDIO_DIR, LYRICS_DIR, COVERS_DIR,
+    METADATA_CSV, AV_VALUES_CSV, TEST_SONGS_CSV,
+    ORIGINAL_METADATA_CSV,
+    CLEAN_DATASET_CSV, TRAIN_CLEANED_PARQUET, TEST_CLEANED_PARQUET,
+    TRAIN_MODELING_PARQUET, TEST_MODELING_PARQUET,
+    CLEANING_REPORT_JSON, TAB_CLEANING_AUDIT_TEX,
+    MS_UPPER_BOUND, MINUTES_UPPER, FUTURE_YEAR_MAX, SENTINEL_VALUES,
+    COVER_SQUARE_TOL, KMEANS_K, DBSCAN_MINPTS, DBSCAN_EPS,
+    TUKEY_IQR, ZSCORE_MAX, MODZ_MAX,
+    IDENTIFIER_COLS, LEAKAGE_COLS, TARGET_COL, ARTIST_COL,
+    ensure_dirs,
+)
+from utils import normalize_artist
 
 # ============================================================
 # 4.1 LOADING, SPLIT, AND DUPLICATES
@@ -122,15 +102,17 @@ def split_train_test(meta: pd.DataFrame, av: pd.DataFrame,
     print(f"  Train: {len(train)} tracks, Test: {len(test)} tracks")
     return train, test
 
+# normalize_artist is now imported from utils.py
+# This function is kept for backward compatibility but delegates to the canonical version
 def normalize_text(s: str) -> str:
     """
     Canonical artist name for fold assignment (Section 4.1, Graphophonetic
     variants): lowercase, drop punctuation and internal whitespace.
+
+    DEPRECATED: Use utils.normalize_artist() instead. This wrapper is kept
+    for backward compatibility with existing code.
     """
-    import re
-    if not isinstance(s, str):
-        return ''
-    return re.sub(r'[^a-z0-9]+', '', s.lower())
+    return normalize_artist(s)
 
 def audit_artist_variants(train: pd.DataFrame, test: pd.DataFrame, audit: Dict) -> None:
     """
@@ -691,11 +673,11 @@ def save_outputs(clean_full: pd.DataFrame, train: pd.DataFrame, test: pd.DataFra
                  train_modeling: pd.DataFrame, test_modeling: pd.DataFrame,
                  audit: Dict) -> None:
     """Write the clean dataset, partition parquets, and the JSON audit."""
-    clean_full.to_csv(CLEAN_DIR / "clean_dataset.csv", index=False)
-    train.to_parquet(CLEAN_DIR / "train_cleaned.parquet", index=False)
-    test.to_parquet(CLEAN_DIR / "test_cleaned.parquet", index=False)
-    train_modeling.to_parquet(CLEAN_DIR / "train_modeling.parquet", index=False)
-    test_modeling.to_parquet(CLEAN_DIR / "test_modeling.parquet", index=False)
+    clean_full.to_csv(CLEAN_DATASET_CSV, index=False)
+    train.to_parquet(TRAIN_CLEANED_PARQUET, index=False)
+    test.to_parquet(TEST_CLEANED_PARQUET, index=False)
+    train_modeling.to_parquet(TRAIN_MODELING_PARQUET, index=False)
+    test_modeling.to_parquet(TEST_MODELING_PARQUET, index=False)
 
     audit['train_shape'] = list(train.shape)
     audit['test_shape'] = list(test.shape)
@@ -709,15 +691,14 @@ def save_outputs(clean_full: pd.DataFrame, train: pd.DataFrame, test: pd.DataFra
     audit['excluded_identifier_columns'] = IDENTIFIER_COLS
     audit['imputation_stats_train'] = audit.get('imputation_stats_train')
 
-    with open(RESULTS_DIR / "cleaning_report.json", 'w', encoding='utf-8') as f:
+    with open(CLEANING_REPORT_JSON, 'w', encoding='utf-8') as f:
         json.dump(audit, f, indent=2, default=str, ensure_ascii=False)
 
     # Generate the §4.6.2 audit table from the same dict
-    emit_cleaning_audit_tex(audit, Path(__file__).resolve().parent.parent /
-                            "report" / "tables" / "tab_cleaning_audit.tex")
+    emit_cleaning_audit_tex(audit, TAB_CLEANING_AUDIT_TEX)
 
     print(f"\nSaved clean_dataset.csv + parquets to {CLEAN_DIR}")
-    print(f"Saved audit to {RESULTS_DIR}/cleaning_report.json")
+    print(f"Saved audit to {CLEANING_REPORT_JSON}")
 
 # ============================================================
 # MAIN PIPELINE

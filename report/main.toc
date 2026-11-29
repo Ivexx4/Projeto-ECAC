@@ -69,7 +69,7 @@
 \contentsline {subsection}{\numberline {10.2}What Each Model Was Trained to Do}{9}{subsection.10.2}%
 \contentsline {subsection}{\numberline {10.3}Expected Input Forms, and What Was Lost}{9}{subsection.10.3}%
 \contentsline {subsection}{\numberline {10.4}Compositions, Dimensional Treatments, and the External Test}{9}{subsection.10.4}%
-\contentsline {subsection}{\numberline {10.5}Guaranteeing that Nothing Was Fit on the Test Partition}{9}{subsection.10.5}%
+\contentsline {subsection}{\numberline {10.5}Guaranteeing that Nothing Was Fit on the Test Partition}{10}{subsection.10.5}%
 \contentsline {section}{\numberline {11}Selection and Transformation}{10}{section.11}%
 \contentsline {subsection}{\numberline {11.1}11.1 --- Three Selection Methods on Engineered Features}{10}{subsection.11.1}%
 \contentsline {subsection}{\numberline {11.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{10}{subsection.11.2}%

@@ -7,17 +7,17 @@
         \toprule
         \textbf{Defect family} & \textbf{macro-F1} & \textbf{Acc. (\%)} & \textbf{k/metric/weights} & \textbf{F1 diff (paired)} & \textbf{Note} \\
         \midrule
-        Baseline (A1 only) & 0.2990 ± 0.0349 & 39.06 ± 1.44 & 23 manhattan dist. & — & — \\
-        C1: Duration Sentinels & 0.3081 ± 0.0226 & 40.59 ± 1.84 & 3 manhattan unif. & +0.0091 ± 0.0497 & — \\
-        C2: Duration Milliseconds & 0.3201 ± 0.0076 & 39.94 ± 2.99 & 3 manhattan unif. & +0.0211 ± 0.0406 & — \\
-        C3: Duration Minutes & 0.2983 ± 0.0066 & 37.31 ± 2.46 & 3 manhattan unif. & -0.0007 ± 0.0382 & — \\
-        C4: Future Years / 9999 & 0.2856 ± 0.0117 & 38.19 ± 1.57 & 1 manhattan unif. & -0.0133 ± 0.0454 & — \\
-        C5: Year Parsing & 0.3290 ± 0.0066 & 40.81 ± 2.52 & 3 manhattan dist. & +0.0300 ± 0.0340 & — \\
-        C6: Anachronisms & 0.2856 ± 0.0117 & 38.19 ± 1.57 & 1 manhattan unif. & -0.0133 ± 0.0454 & — \\
-        C7: Tag/Weight Mismatches & — & — & n/a & — & n/a (n\~ao afeta estas colunas) \\
-        F: Drop Low-Value Columns & — & — & n/a & — & n/a (n\~ao afeta estas colunas) \\
-        H: Outliers (Audit Only) & — & — & n/a & — & n/a (n\~ao afeta estas colunas) \\
-        Full Cleaning (All C* + F) & 0.3033 ± 0.0282 & 39.71 ± 2.40 & 3 manhattan dist. & +0.0043 ± 0.0347 & — \\
+        Baseline (A1 only) & 0.3037 $\pm$ 0.0184 & 38.52 $\pm$ 2.14 & 5 manhattan dist. & --- & --- \\
+        C1: Duration Sentinels & 0.3237 $\pm$ 0.0288 & 40.38 $\pm$ 4.21 & 3 manhattan unif. & +0.0200 $\pm$ 0.0389 & --- \\
+        C2: Duration Milliseconds & 0.3205 $\pm$ 0.0111 & 38.62 $\pm$ 2.34 & 5 manhattan dist. & +0.0168 $\pm$ 0.0104 & (real) \\
+        C3: Duration Minutes & 0.2925 $\pm$ 0.0208 & 39.18 $\pm$ 4.84 & 3 manhattan unif. & -0.0113 $\pm$ 0.0247 & --- \\
+        C4: Future Years / 9999 & 0.2939 $\pm$ 0.0188 & 38.96 $\pm$ 4.39 & 3 manhattan unif. & -0.0098 $\pm$ 0.0207 & --- \\
+        C5: Year Parsing & 0.3241 $\pm$ 0.0262 & 40.59 $\pm$ 3.00 & 3 euclidean dist. & +0.0204 $\pm$ 0.0341 & --- \\
+        C6: Anachronisms & 0.2939 $\pm$ 0.0188 & 38.96 $\pm$ 4.39 & 3 manhattan unif. & -0.0098 $\pm$ 0.0207 & --- \\
+        C7: Tag/Weight Mismatches & --- & --- & n/a & --- & n/a (n\~ao afeta estas colunas) \\
+        F: Drop Low-Value Columns & --- & --- & n/a & --- & n/a (n\~ao afeta estas colunas) \\
+        H: Outliers (Audit Only) & --- & --- & n/a & --- & n/a (n\~ao afeta estas colunas) \\
+        Full Cleaning (All C* + F) & 0.2955 $\pm$ 0.0330 & 40.80 $\pm$ 2.53 & 3 euclidean dist. & -0.0082 $\pm$ 0.0456 & --- \\
         \bottomrule
     \end{tabular}
 \end{table}

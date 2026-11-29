@@ -17,7 +17,7 @@ Project rules honored here:
   * The test partition (409 tracks) is never used: no fitting, tuning or
     imputation touches it.
   * Nested CV: outer 5-fold GroupKFold + inner 5-fold GroupKFold, groups =
-    normalize_text(Artist), seed 42. The grid is k odd 1..31 x
+    normalize_artist(Artist), seed 42. The grid is k odd 1..31 x
     {euclidean, manhattan} x {uniform, distance} (64 combinations).
   * Because GroupKFold is deterministic, the outer folds are aligned
     across all conditions (same row order + same groups), which makes
@@ -78,40 +78,24 @@ import json
 import numpy as np
 import pandas as pd
 
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from evaluation import (
-    build_treatment_pipeline,
-    nested_cv_evaluation,
-    K_GRID,
-    METRIC_GRID,
-    WEIGHT_GRID,
-    PARAM_GRID,
+# Import centralized config and utilities
+from config import (
+    ROOT, RAW_DIR, RESULTS_DIR, CLEAN_DIR,
+    METADATA_CSV, AV_VALUES_CSV, TEST_SONGS_CSV,
+    MS_UPPER_BOUND, MINUTES_UPPER, SENTINEL_VALUES,
+    RAW_FEATURES, CLEANED_FEATURES,
+    K_GRID, METRIC_GRID, WEIGHT_GRID, PARAM_GRID,
+    TARGET_COL, ARTIST_COL,
+    EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
 )
+from utils import normalize_artist
+from evaluation import build_treatment_pipeline, nested_cv_evaluation
 from cleaning import (
-    normalize_text,
     clean_duration,
     clean_actual_year,
     parse_mixed_dates,
     align_anachronisms,
-    MS_UPPER_BOUND,
-    MINUTES_UPPER,
-    SENTINEL_VALUES,
 )
-
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS_DIR = ROOT / "results"
-RAW_DIR = ROOT / "data" / "raw" / "merge_ecac"
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-METADATA_CSV = RAW_DIR / "metadata.csv"
-AV_VALUES_CSV = RAW_DIR / "av_values.csv"
-TEST_SONGS_CSV = RAW_DIR / "test_songs.csv"
-
-# The 4 logical numeric features that every family row is built from.
-RAW_FEATURES = ["Duration", "ActualYear", "LowestYear", "Relevance"]
-CLEANED_FEATURES = ["Duration_Clean", "ActualYear_Clean",
-                    "LowestYear_Parsed", "Relevance"]
 
 
 # ============================================================
@@ -263,7 +247,7 @@ def strip_arrays(r: dict) -> dict:
 
 def run_main_experiment(train: pd.DataFrame) -> list:
     y = train["Quadrant"].to_numpy()
-    groups = train["Artist"].apply(normalize_text).to_numpy()
+    groups = train["Artist"].apply(normalize_artist).to_numpy()
     base = build_cleaned_columns(train)
 
     results = []
@@ -383,7 +367,7 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
     columns; the CV run is identical for every row (same outer folds),
     so differences vs the baseline are paired fold-by-fold."""
     y = train["Quadrant"].to_numpy()
-    groups = train["Artist"].apply(normalize_text).to_numpy()
+    groups = train["Artist"].apply(normalize_artist).to_numpy()
     base = build_cleaned_columns(train)
 
     results = []
@@ -516,8 +500,8 @@ def main():
     train, test, full = load_raw_metadata()
     print(f"\nLoaded training data: {len(train)} tracks")
     print(f"Loaded test data: {len(test)} tracks (HELD OUT — never used)")
-    assert len(train) == 914, f"Expected 914 training tracks, got {len(train)}"
-    assert len(test) == 409, f"Expected 409 test tracks, got {len(test)}"
+    assert len(train) == EXPECTED_TRAIN_SIZE, f"Expected {EXPECTED_TRAIN_SIZE} training tracks, got {len(train)}"
+    assert len(test) == EXPECTED_TEST_SIZE, f"Expected {EXPECTED_TEST_SIZE} test tracks, got {len(test)}"
 
     # ---- Main experiment: 4 cumulative conditions (9.1) ----
     main_results = run_main_experiment(train)
@@ -531,7 +515,7 @@ def main():
     baseline_cv = run_cv(
         to_numeric_matrix(train, RAW_FEATURES),
         train["Quadrant"].to_numpy(),
-        train["Artist"].apply(normalize_text).to_numpy(),
+        train["Artist"].apply(normalize_artist).to_numpy(),
         "raw", "BASELINE (families reference)")
     family_results = run_per_defect_family_analysis(train, baseline_cv)
 
@@ -601,7 +585,7 @@ def main():
         "grid_size": len(K_GRID) * len(METRIC_GRID) * len(WEIGHT_GRID),
         "grid": {"k": K_GRID, "metric": METRIC_GRID, "weights": WEIGHT_GRID},
         "cv_strategy": "nested CV: outer 5-fold GroupKFold + inner 5-fold "
-                       "GroupKFold, groups = normalize_text(Artist), seed 42",
+                       "GroupKFold, groups = normalize_artist(Artist), seed 42",
         "random_state": 42,
         "primary_metric": "macro-F1",
         "secondary_metric": "accuracy",

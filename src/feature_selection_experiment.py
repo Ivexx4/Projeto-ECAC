@@ -73,14 +73,18 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS_DIR = ROOT / "results"
-FIG_DIR = ROOT / "report" / "figures"
-sys.path.insert(0, str(ROOT / "src"))
-from pretrained_features_experiment import load_blocks, normalize_text  # noqa: E402
-from evaluation import nested_cv_evaluation, build_treatment_pipeline  # noqa: E402
+# Import centralized config and utilities
+from config import (
+    ROOT, RESULTS_DIR, REPORT_DIR, REPORT_TABLES_DIR, REPORT_SECTIONS_DIR,
+    ENGINEERED_FEATURES_CSV, RANDOM_STATE, TARGET_COL, ARTIST_COL,
+    K_GRID, METRIC_GRID, WEIGHT_GRID, PARAM_GRID,
+)
+from utils import normalize_artist
+from evaluation import build_treatment_pipeline, nested_cv_evaluation
+from pretrained_features_experiment import load_blocks
 
-RANDOM_STATE = 42
+FIG_DIR = REPORT_DIR / "figures"
+
 TOP_N = 10          # kept-set size of every selection method
 PCA_DIMS = [5, 10, 50, 100]
 QUADRANT_COLORS = {"Q1": "#1f77b4", "Q2": "#ff7f0e", "Q3": "#2ca02c", "Q4": "#d62728"}
@@ -555,7 +559,7 @@ def main():
     print(f"  train rows: {len(train_df)}, test rows: {len(test_df)} "
           f"(test partition unused in this experiment)")
     y_full = train_df["Quadrant"].to_numpy()
-    groups_full = train_df["Artist"].apply(normalize_text).to_numpy()
+    groups_full = train_df["Artist"].apply(normalize_artist).to_numpy()
 
     mats, keepers, feat_cols, n_missing = build_representations(
         train_df, audio, lyrics, covers)

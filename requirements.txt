@@ -1,0 +1,35 @@
+# Core ML / Data Science
+numpy==1.26.4
+pandas==2.2.1
+scikit-learn==1.4.1
+scipy==1.13.0
+
+# Deep Learning
+torch==2.2.1
+torchvision==0.17.1
+torchaudio==2.2.1
+
+# Audio processing
+librosa==0.10.2
+soundfile==0.12.1
+soxr==0.4.2
+mutagen==1.47.0
+torchlibrosa==0.0.2
+
+# NLP / Transformers
+sentence-transformers==3.0.1
+transformers==4.38.2
+huggingface-hub==0.21.4
+tokenizers==0.15.2
+
+# Image / Plotting
+Pillow==10.2.0
+matplotlib==3.8.5
+
+# Utilities
+tqdm==4.66.2
+pyyaml==6.0.1
+
+# For development / testing
+pytest==8.0.2
+seaborn==0.13.2

@@ -20,46 +20,32 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, f1_score, make_scorer
 from sklearn.base import clone
 
-ROOT = Path(__file__).resolve().parents[1]
-CLEAN_DIR = ROOT / "data" / "clean"
-RESULTS_DIR = ROOT / "results"
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-# Full hyperparameter grid as required by the brief
-K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31 (16 values)
-METRIC_GRID = ["euclidean", "manhattan"]
-WEIGHT_GRID = ["uniform", "distance"]
-PARAM_GRID = {
-    "knn__n_neighbors": K_GRID,
-    "knn__metric": METRIC_GRID,
-    "knn__weights": WEIGHT_GRID,
-}
-
-def macro_f1_score(y_true, y_pred):
-    return f1_score(y_true, y_pred, average='macro', zero_division=0)
-
-def normalize_text(s: str) -> str:
-    if not isinstance(s, str):
-        return ""
-    import unicodedata, re
-    s_norm = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode('utf-8')
-    return re.sub(r'\s+', ' ', re.sub(r'[^\w\s]', '', s_norm)).strip().lower()
+# Import centralized config and utilities
+from config import (
+    ROOT, CLEAN_DIR, RESULTS_DIR, TRAIN_CLEANED_PARQUET,
+    K_GRID, METRIC_GRID, WEIGHT_GRID, PARAM_GRID,
+    TARGET_COL, ARTIST_COL, EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
+    BASE_FEATURE_COLS,
+)
+from utils import normalize_artist, macro_f1_score
 
 def load_training_data():
-    """Load the 914 training tracks with raw numerical features from metadata.csv."""
-    train_path = CLEAN_DIR / "train_cleaned.parquet"
+    """Load the 914 training tracks with cleaned modeling features (Section 4.6)."""
+    train_path = TRAIN_CLEANED_PARQUET
     train_df = pd.read_parquet(train_path)
 
-    # Raw numerical columns from metadata.csv as read
-    feature_cols = ['Duration', 'ActualYear', 'LowestYear', 'Relevance']
-    X = train_df[feature_cols].apply(pd.to_numeric, errors='coerce').to_numpy(dtype=float)
+    # Verify train size
+    assert len(train_df) == EXPECTED_TRAIN_SIZE, \
+        f"Expected {EXPECTED_TRAIN_SIZE} train tracks, got {len(train_df)}"
 
-    target_col = 'Quadrant'
-    y = train_df[target_col].to_numpy()
+    # Modeling features from cleaning pipeline (Section 4.6)
+    feature_cols = BASE_FEATURE_COLS + ['Duration_is_missing']
+    X = train_df[feature_cols].to_numpy(dtype=float)
 
-    # Artist column for GroupKFold
-    artist_col = 'Artist'
-    groups = train_df[artist_col].apply(normalize_text).to_numpy()
+    y = train_df[TARGET_COL].to_numpy()
+
+    # Artist column for GroupKFold (already normalized in cleaning)
+    groups = train_df[ARTIST_COL].to_numpy()
 
     return X, y, groups, feature_cols
 

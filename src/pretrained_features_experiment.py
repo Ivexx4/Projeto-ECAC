@@ -38,67 +38,69 @@ Outputs:
 from pathlib import Path
 import json
 import time
-import unicodedata
-import re
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-CLEAN_DIR = ROOT / "data" / "clean"
-RESULTS_DIR = ROOT / "results"
-FEATURES_DIR = RESULTS_DIR / "features"
-
-RANDOM_STATE = 42
-
-
-def normalize_text(s: str) -> str:
-    if not isinstance(s, str):
-        return ""
-    s_norm = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("utf-8")
-    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", s_norm)).strip().lower()
+# Import centralized config and utilities
+from config import (
+    ROOT, CLEAN_DIR, RESULTS_DIR, FEATURES_DIR,
+    CLEAN_DATASET_CSV, ORIGINAL_METADATA_CSV, TEST_SONGS_CSV,
+    AUDIO_FEATURES_CSV, LYRICS_FEATURES_CSV, COVERS_FEATURES_CSV,
+    RANDOM_STATE, TARGET_COL, ARTIST_COL, ALLMUSIC_ID_COL,
+    EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
+)
+from utils import normalize_artist
 
 
 def load_blocks():
     """Load the cleaned data and the frozen representation blocks, joined.
 
-    Returns dicts keyed by the media ids that index the extractor CSVs:
-      train/test frames carry the original clean columns plus Audio_Song
-      and Lyric_Song in media-id form (A.../L...), and the three
-      representation blocks are indexed by those media ids.
+    Returns:
+        train_df: 914 training tracks with modeling features
+        test_df: 409 test tracks (frozen until Section 14)
+        audio: DataFrame indexed by Audio_Song with PANNs features
+        lyrics: DataFrame indexed by Lyric_Song with MiniLM features
+        covers: DataFrame indexed by Audio_Song with ResNet features
 
-    IMPORTANT: The clean dataset (data/clean/clean_dataset.csv) already contains
-    the correct Audio_Song and Lyric_Song values (A-format for 87 tracks,
-    MT-format for the rest). We must NOT overwrite them via the bridge table,
-    because the bridge has duplicate 'not_found' AllMusic Id entries that would
-    mis-map 3 tracks (A170->A109-138, A179->A109-138, A165->A109-138).
+    The train/test split uses test_songs.csv (official 409 held-out tracks).
     """
-    clean = pd.read_csv(CLEAN_DIR / "clean_dataset.csv")
-    orig = pd.read_csv(ROOT / "data" / "raw" / "merge_original" / "metadata.csv")
+    clean = pd.read_csv(CLEAN_DATASET_CSV)
+    orig = pd.read_csv(ORIGINAL_METADATA_CSV)
 
-    # The clean dataset already has correct Audio_Song/Lyric_Song.
-    # We only need the bridge for the train/test split (MT_id column).
-    # test_songs.csv mixes MT- and A-format media ids; the 16 A-format entries
-    # resolve to MT through the raw-metadata bridge, so the split covers all 409
-    # test tracks (before this, they silently leaked into the training side).
-    a_to_mt = (orig[["Audio_Song", "AllMusic Id"]]
-               .dropna(subset=["AllMusic Id"])
+    # Build A-format -> MT mapping from original metadata (bridge table)
+    a_to_mt = (orig[["Audio_Song", ALLMUSIC_ID_COL]]
+               .dropna(subset=[ALLMUSIC_ID_COL])
                .drop_duplicates("Audio_Song")
-               .set_index("Audio_Song")["AllMusic Id"])
-    raw_test = pd.read_csv(
-        ROOT / "data" / "raw" / "merge_ecac" / "test_songs.csv")["Audio_Song"]
+               .set_index("Audio_Song")[ALLMUSIC_ID_COL])
+
+    # Load official test set (mixes A-format and MT-format IDs)
+    raw_test = pd.read_csv(TEST_SONGS_CSV)["Audio_Song"]
     test_ids = {str(v) for v in raw_test.map(
         lambda v: v if str(v).startswith("MT") else a_to_mt.get(v, v))}
     unresolved = [v for v in test_ids if str(v).startswith("A")]
     if unresolved:
         print(f"WARNING: {len(unresolved)} test ids unresolved to MT: {unresolved}")
-    clean["MT_id"] = clean["AllMusic Id"]
+
+    # Split using MT_id (AllMusic Id from cleaned data)
+    clean["MT_id"] = clean[ALLMUSIC_ID_COL]
     train = clean[~clean["MT_id"].isin(test_ids)].copy()
     test = clean[clean["MT_id"].isin(test_ids)].copy()
 
-    audio = pd.read_csv(FEATURES_DIR / "audio_panns.csv").set_index("Audio_Song")
-    lyrics = pd.read_csv(FEATURES_DIR / "lyrics_sbert.csv").set_index("Lyric_Song")
-    covers = pd.read_csv(FEATURES_DIR / "covers_resnet50.csv").set_index("Audio_Song")
+    # Verify train/test split
+    assert len(train) == EXPECTED_TRAIN_SIZE, \
+        f"Expected {EXPECTED_TRAIN_SIZE} train tracks, got {len(train)}"
+    assert len(test) == EXPECTED_TEST_SIZE, \
+        f"Expected {EXPECTED_TEST_SIZE} test tracks, got {len(test)}"
+    # Verify no overlap
+    train_ids = set(train["MT_id"])
+    test_ids_set = set(test["MT_id"])
+    intersection = train_ids & test_ids_set
+    assert len(intersection) == 0, f"Train/test overlap: {intersection}"
+
+    audio = pd.read_csv(AUDIO_FEATURES_CSV).set_index("Audio_Song")
+    lyrics = pd.read_csv(LYRICS_FEATURES_CSV).set_index("Lyric_Song")
+    covers = pd.read_csv(COVERS_FEATURES_CSV).set_index("Audio_Song")
     return train, test, audio, lyrics, covers
 
 
@@ -145,7 +147,7 @@ def main():
     print(f"  extractor blocks: audio={len(audio)}, lyrics={len(lyrics)}, covers={len(covers)}")
 
     fs_names = {0: "FS0 metadata", 1: "FS1 +audio", 2: "FS2 +lyrics", 3: "FS3 +covers"}
-    groups = train_df["Artist"].apply(normalize_text).to_numpy()
+    groups = train_df["Artist"].apply(normalize_artist).to_numpy()
     y = train_df["Quadrant"].to_numpy()
 
     # Import evaluation module
