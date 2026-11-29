@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Results from experiment5\_transform\_summary.csv_lyrics}
+    \label{tab:experiment5_transform_summary_lyrics}
+    \begin{tabular}{lllllllll}
+        \toprule
+        \textbf{representation} & \textbf{treatment} & \textbf{k} & \textbf{dims\_out} & \textbf{n\_tracks\_used} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} \\
+        \midrule
+        lyrics & lda3 & 5 & 3 dims & 914 & 0.4871 & 0.0389 & 0.5514 & 0.0312 \\
+        lyrics & pca10 & 7 & 10 dims & 914 & 0.5591 & 0.0305 & 0.6575 & 0.0303 \\
+        lyrics & pca100 & 3 & 100 dims & 914 & 0.5511 & 0.0431 & 0.6488 & 0.0314 \\
+        lyrics & pca5 & 15 & 5 dims & 914 & 0.5476 & 0.0238 & 0.651 & 0.0292 \\
+        lyrics & pca50 & 3 & 50 dims & 914 & 0.5677 & 0.0212 & 0.663 & 0.0339 \\
+        lyrics & raw & 3 & 384 dims & 914 & 0.553 & 0.0437 & 0.6455 & 0.0283 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -31,19 +31,18 @@ def tex_escape(value):
         s = s.replace(src, rep)
     return s
 
-def csv_to_latex(csv_path, tex_path):
-    """Converts a CSV file to a basic LaTeX table.
+def build_table_tex(csv_path, df, label_suffix=""):
+    """Render a CSV (or a slice of one) as a single LaTeX table.
 
     Columns whose values are long (e.g. the ``dims_out`` descriptions in the
     experiment 2-4 tables) get a wrapping ``p{}`` column instead of a plain
     ``l``; every table is typeset in \\footnotesize so it fits the 9pt page.
+    ``label_suffix`` is appended to the table's \\label (used when a wide CSV is
+    split into one table per group).
     """
-    df = pd.read_csv(csv_path)
-
-    # Wide-column detection: any value over 25 characters wraps to p{4.5cm}
-    max_len = {c: int(df[c].astype(str).str.len().max()) if len(df) else 0
-               for c in df.columns}
     cols = list(df.columns)
+    max_len = {c: int(df[c].astype(str).str.len().max()) if len(df) else 0
+               for c in cols}
     spec = "".join("p{4.5cm}" if max_len[c] > 25 else "l" for c in cols)
     wide_cols = {c for c in cols if max_len[c] > 25}
 
@@ -51,8 +50,8 @@ def csv_to_latex(csv_path, tex_path):
         r"\begin{table}[htbp]",
         r"    \centering",
         r"    \footnotesize",
-        f"    \\caption{{Results from {tex_escape(csv_path.name)}}}",
-        f"    \\label{{tab:{csv_path.stem}}}",
+        f"    \\caption{{Results from {tex_escape(csv_path.name)}{label_suffix}}}",
+        f"    \\label{{tab:{csv_path.stem}{label_suffix}}}",
         f"    \\begin{{tabular}}{{{spec}}}",
         r"        \toprule",
         "        " + " & ".join([f"\\textbf{{{tex_escape(c)}}}" for c in cols]) + r" \\",
@@ -72,8 +71,28 @@ def csv_to_latex(csv_path, tex_path):
         r"\end{table}",
         ""
     ])
+    return "\n".join(tex_content)
 
-    tex_path.write_text("\n".join(tex_content), encoding='utf-8')
+def csv_to_latex(csv_path, tex_path):
+    """Convert a CSV to a LaTeX table.
+
+    Grid results that group one block of rows per representation
+    (``representation`` as the first column) would overflow a single float at
+    120 rows, so they are split into one table per representation, labelled
+    ``tab_<stem>_<representation>``.
+    """
+    df = pd.read_csv(csv_path)
+
+    if "representation" in df.columns:
+        for rep, grp in df.groupby("representation", sort=True):
+            suffix = f"_{tex_escape(rep)}"
+            part_path = tex_path.with_name(
+                f"tab_{csv_path.stem}_{tex_escape(rep)}.tex")
+            part_path.write_text(
+                build_table_tex(csv_path, grp, suffix), encoding='utf-8')
+        return  # no single combined table for the grid
+
+    tex_path.write_text(build_table_tex(csv_path, df), encoding='utf-8')
 
 def main():
     # 1. Remove only the tables that will be regenerated

@@ -1,0 +1,36 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Results from experiment5\_transform\_cv.csv_audio}
+    \label{tab:experiment5_transform_cv_audio}
+    \begin{tabular}{lllllllll}
+        \toprule
+        \textbf{representation} & \textbf{treatment} & \textbf{k} & \textbf{dims\_out} & \textbf{n\_tracks\_used} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} \\
+        \midrule
+        audio & raw & 3 & 2048 dims & 914 & 0.6076 & 0.0256 & 0.7189 & 0.0368 \\
+        audio & raw & 5 & 2048 dims & 914 & 0.5916 & 0.0167 & 0.732 & 0.0316 \\
+        audio & raw & 7 & 2048 dims & 914 & 0.5979 & 0.0165 & 0.7441 & 0.0348 \\
+        audio & raw & 15 & 2048 dims & 914 & 0.5892 & 0.0312 & 0.7473 & 0.0442 \\
+        audio & pca5 & 3 & 5 dims & 914 & 0.6067 & 0.0287 & 0.7145 & 0.0324 \\
+        audio & pca5 & 5 & 5 dims & 914 & 0.5915 & 0.0285 & 0.7287 & 0.0306 \\
+        audio & pca5 & 7 & 5 dims & 914 & 0.6029 & 0.0313 & 0.7342 & 0.0373 \\
+        audio & pca5 & 15 & 5 dims & 914 & 0.586 & 0.0241 & 0.7397 & 0.0422 \\
+        audio & pca10 & 3 & 10 dims & 914 & 0.6211 & 0.0236 & 0.7331 & 0.039 \\
+        audio & pca10 & 5 & 10 dims & 914 & 0.6142 & 0.0302 & 0.7374 & 0.0351 \\
+        audio & pca10 & 7 & 10 dims & 914 & 0.6184 & 0.0357 & 0.7527 & 0.0267 \\
+        audio & pca10 & 15 & 10 dims & 914 & 0.5959 & 0.0269 & 0.7528 & 0.045 \\
+        audio & pca50 & 3 & 50 dims & 914 & 0.6287 & 0.0178 & 0.7254 & 0.0385 \\
+        audio & pca50 & 5 & 50 dims & 914 & 0.6263 & 0.0233 & 0.7506 & 0.027 \\
+        audio & pca50 & 7 & 50 dims & 914 & 0.6261 & 0.0232 & 0.7582 & 0.0356 \\
+        audio & pca50 & 15 & 50 dims & 914 & 0.5864 & 0.0176 & 0.7451 & 0.0279 \\
+        audio & pca100 & 3 & 100 dims & 914 & 0.6147 & 0.0121 & 0.7123 & 0.0273 \\
+        audio & pca100 & 5 & 100 dims & 914 & 0.5964 & 0.012 & 0.7342 & 0.0284 \\
+        audio & pca100 & 7 & 100 dims & 914 & 0.6132 & 0.0108 & 0.7528 & 0.0329 \\
+        audio & pca100 & 15 & 100 dims & 914 & 0.5881 & 0.0162 & 0.7451 & 0.0242 \\
+        audio & lda3 & 3 & 3 dims & 914 & 0.2285 & 0.0272 & 0.2483 & 0.0272 \\
+        audio & lda3 & 5 & 3 dims & 914 & 0.2281 & 0.0256 & 0.2494 & 0.0283 \\
+        audio & lda3 & 7 & 3 dims & 914 & 0.2311 & 0.026 & 0.2516 & 0.0264 \\
+        audio & lda3 & 15 & 3 dims & 914 & 0.2272 & 0.0227 & 0.2483 & 0.0243 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

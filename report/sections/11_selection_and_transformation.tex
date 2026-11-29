@@ -1,0 +1,202 @@
+\section{Selection and Transformation}\label{sec:selection_transformation}
+
+This section addresses \textbf{11.1--11.6 of the \textit{Project Brief}}: the two ways of
+reducing a representation --- a \emph{selected} subset of the original features, or
+\emph{transformed} features built from all of them --- under the protocol of
+Section~\ref{sec:validation_protocol}: 5-fold \texttt{GroupKFold} by normalized artist on
+the 914 training songs, every estimator refitted inside each fold, the 409-track test
+partition untouched (frozen until Section~14).
+
+\subsection{Three Selection Methods on the Engineered Features (11.1--11.2)}
+\label{subsec:11_selection}
+Per 11.1, one method of each kind --- filter, wrapper, embedded --- is run on the 31
+engineered features of the training songs (\texttt{src/feature\_selection\_experiment.py}):
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{Filter --- mutual information}: the same kernel-density MI estimate with
+    $k{=}3$ neighbours that ranked the features in Section~\ref{sec:exploratory_analysis}
+    (\texttt{mutual\_info\_classif}), keeping the \textbf{top 10} per fold;
+    \item \textbf{Wrapper --- RFE}: recursive feature elimination with a
+    \textbf{200-tree Random Forest} as the scoring model, step 5, down to \textbf{10}
+    features. A $k$NN cannot serve as RFE's scoring estimator in current scikit-learn ---
+    RFE requires a fitted model that exposes \texttt{coef\_} or
+    \texttt{feature\_importances\_}, and $k$NN exposes neither --- so the wrapper is
+    carried by a tree model and the \emph{surviving} subset is still scored by the
+    $k$NN grid;
+    \item \textbf{Embedded --- L1-regularised logistic regression}
+    (\texttt{OneVsRestClassifier} $+$ L1 logit, $C{=}0.5$, \texttt{liblinear}), answering
+    11.2: it ranks the features \emph{with a model other than $k$NN} by its sparse
+    coefficients, keeping the 10 with the largest $|\beta|$ averaged over the four
+    one-vs-rest learners.
+\end{itemize}
+Each kept set is scored by the $k$NN grid ($k\in\{3,5,7,15\}$) on the \emph{held-out} fold,
+with a fresh imputer$+$scaler refit per fold
+(Tables~\ref{tab:experiment5_selection_cv} and \ref{tab:experiment5_transform_summary}).
+Only \textbf{827 of the 914} training songs carry engineered features: 87 songs carry the
+older \texttt{A}-format AllMusic id, of which a handful do not resolve to the \texttt{MT}
+format of \texttt{engineered\_features.csv} through the bridge in
+\texttt{data/raw/merge\_original/metadata.csv}; their feature rows are absent and the
+songs are dropped from this subsection only (the 30 engineered features of the 827
+resolving songs are complete).
+
+\textbf{Reading.} All three selectors reach essentially the same ceiling: at their best
+$k$ the $10$-feature sets score $0.5485\pm0.0130$ (RFE, $k{=}5$), $0.5402\pm0.0317$
+(MI, $k{=}5$) and $0.5257\pm0.0393$ (L1, $k{=}15$), against
+$0.5429\pm0.0307$ for all 31 features ($k{=}7$) --- so \textbf{no selector beats the full
+set in mean $F_1$}, but the RFE subset does so with \textbf{one third of the features and
+roughly a quarter of the fold-to-fold variance} ($0.013$ vs $0.031$). The three methods
+\emph{mostly} agree on the same features (Table~\ref{tab:experiment5_selection_overlap},
+Figure~\ref{fig:selection_overlap_bar}): \textbf{four features survive all three methods}
+(kept in $\geq 3$ of the 5 folds by each of them) ---
+\texttt{audio\_spectral\_centroid}, \texttt{audio\_spectral\_rolloff\_85},
+\texttt{audio\_spectral\_flux} and \texttt{lyrics\_ttr}; the first three are the top MI
+features of Section~\ref{sec:exploratory_analysis} (brilliance, high-band tilt, motion in
+the spectrum) and \texttt{lyrics\_ttr} is the only lyrics feature to reach the same
+status. Beyond that the methods diverge: \texttt{audio\_zcr} is the backbone of MI and RFE
+but L1 zero's it in every fold; \texttt{cover\_aspect\_ratio} is kept by L1 in 4 of 5
+folds and by neither of the others. \textbf{Does the non-$k$NN embedded model matter
+(11.2)?} It changes the answer, not the conclusion: L1 is the weakest of the three
+($0.5257$ best) and the only one whose survivors include a cover feature
+(\texttt{cover\_aspect\_ratio}), because the L1 logit can lean on a single cheap feature
+where the tree wrapper demands agreement. The ranking \textbf{RFE $\geq$ MI $>$ L1}
+repeats the pattern of Experiment~1: with $\approx 800$ songs, a wrapper's search is
+stable, a linear model's is not.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\linewidth,keepaspectratio]{figures/selection_overlap_bar.png}
+    \caption{Per-feature kept-fold counts of the three selection methods, on the 31
+    engineered features of the 827 resolving training songs. Bars are the number of folds
+    (out of 5) in which each method kept the feature; the four survivors of all three
+    (bold) sit on top.}
+    \label{fig:selection_overlap_bar}
+\end{figure}
+
+\textbf{Which method is carried into 12, and what would the wrapper cost (11.3)?}
+\textbf{The MI filter.} It is the only selector whose cost does not grow with the number
+of cells: one MI estimate per cell, \textbf{0.118\,s} per fold measured. The L1 logit is
+even cheaper (\textbf{0.025\,s}) but it is the weakest selector of the three. The RFE
+wrapper measured \textbf{2.086\,s per fold} --- each RFE run is \textbf{6 internal fits}
+of a 200-tree forest (31 $\to$ 26 $\to$ 21 $\to$ 16 $\to$ 11 $\to$ 10). Section~12's grid
+is 3 representations $\times$ 6 treatments $\times$ $\geq 4$ dimensions $= 72$ cells;
+rerunning RFE \emph{inside every fold of every cell} is 6 fits of the wrapper alone per
+cell-fold on top of every scoring refit --- roughly $72 \times 5$ extra wrapper runs ---
+while the MI filter adds one 0.12\,s estimate. The filter is also the most
+\emph{reproducible} survivor of this section, so 12's selected column is built by
+re-estimating MI per cell, per fold, and keeping the top 10.
+
+\subsection{Transformations: PCA and LDA, In-fold (11.4--11.6)}
+\label{subsec:11_transform}
+Per 11.4, every representation of Section~10 is also run in transformed form,
+\textbf{each treatment fitted inside the training fold only} (Table~\ref{tab:experiment5_transform_cv},
+summary in Table~\ref{tab:experiment5_transform_summary}; Figure~\ref{fig:ev_curves} shows
+the explained-variance curves, Figures~\ref{fig:proj_2d} the two-dimensional projections):
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{PCA} at 5, 10, 50 and 100 components --- \emph{unsupervised}: it sees
+    the features but not the labels, so nothing about it is label-dependent;
+    \item \textbf{LDA} at 3 components --- \emph{supervised}: the three axes are the
+    directions that separate the four quadrants. \textbf{With four classes, LDA can
+    produce at most $C{-}1 = 3$ discriminant dimensions} (Fisher's limit): the
+    four-class problem has only three independent between-class contrasts, so
+    ``LDA at 5 dimensions'' is not a setting one can choose. \textbf{Using the labels is
+    exactly what the protocol demands: the LDA matrices are refit inside each training
+    fold} --- an LDA fit on all five folds' training songs would leak the two held-out
+    folds' labels into a fit, the same class of leakage that Section~\ref{sec:validation_protocol}
+    bans for the scaler and the imputer.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=8cm,keepaspectratio]{figures/ev_curves.png}
+    \caption{Cumulative explained variance against number of PCA components, per
+    representation. Dashed lines mark the 5/10/50/100 target dimensions of the grid; the
+    dotted line is the 95\%-variance cutoff of Section~10.}
+    \label{fig:ev_curves}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.46\linewidth}
+        \centering
+        \includegraphics[height=5.4cm,keepaspectratio]{figures/proj_2d_engineered.png}
+        \caption{Engineered, 31 features}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.46\linewidth}
+        \centering
+        \includegraphics[height=5.4cm,keepaspectratio]{figures/proj_2d_both.png}
+        \caption{Both, 4511 dims}
+    \end{subfigure}
+    \caption{Training songs projected to two dimensions, coloured by quadrant: by the
+    first two PCA components (left) and by the first two of the three LDA axes
+    (right; the third axis is kept out of the plot for readability). The other three
+    projections (\texttt{audio}, \texttt{lyrics}, \texttt{covers}) are kept in
+    \texttt{report/figures/proj\_2d\_*.png}.}
+    \label{fig:proj_2d}
+\end{figure}
+
+\textbf{Reading.} The two transformations are near opposites, and 11.4 is answered by
+\emph{where}:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{LDA to 3 dimensions wins where 3 dimensions carry the classes} --- the
+    engineered features ($0.6181\pm0.0411$, $k{=}3$): collapsing 31 features onto the 3
+    quadrant-contrast axes keeps most of the affect signal. It also gives the
+    \textbf{best configuration of the whole section}: \emph{both} representations at 3 LDA
+    dimensions, $k{=}15$, \textbf{$0.6640\pm0.0430$} (accuracy $0.7643\pm0.0203$), on the
+    823 songs that carry a cover;
+    \item \textbf{LDA destroys the high-dimensional learned blocks} --- on the 2048-dim
+    audio vector alone it falls to $0.2311$ (below the four-class chance of 0.25 macro
+    level) and on covers to $0.3308$. Three axes cannot hold a 2048-dim embedding, and
+    the axes themselves, fit on $\approx 800$ songs, are noisy contrasts --- the same
+    finding as FS1 of Section~10 ($0.240$ there);
+    \item \textbf{PCA at 5--50 dimensions is the safe treatment of the learned blocks}
+    (audio $0.6287$ at 50 dims, lyrics $0.5677$ at 50 dims): it keeps the directions
+    that carry variance and discards the near-empty ones.
+\end{itemize}
+
+\textbf{What a dimension of a learned embedding means (11.5).} A single component of the
+PANNs or MiniLM vector is not a named quantity --- it is one coordinate of a
+representation learned by a network on a different corpus, an arbitrary linear
+combination of the raw signals, with no interpretation in ``loudness'' or ``sadness''.
+Two consequences follow for \emph{selecting} among them: (i) \textbf{you cannot pick
+them one by one} --- there is no per-component MI or coefficient to threshold, because
+the components are not features the model was asked to make, and any subset you chose
+would depend on an arbitrary rotation; (ii) the only principled selection \emph{is} a
+rotation: keep the leading PCA components (variance-ordered, unsupervised) or project
+onto the LDA axes (discrimination-ordered, supervised) --- which is exactly the
+transformed column of this section, and why the \emph{selected} column of 12 is only
+run on the engineered representation, where 31 named features exist.
+
+\textbf{Why no representation is compared at its native dimension (11.6).} $k$NN
+weighs every dimension of the distance equally, and Beyer et al.\
+\cite{beyer1999nearest} showed that in a fixed number of points, the distance
+distribution \emph{concentrates} as the dimensionality grows: with
+\textbf{$\approx 700$--$900$ training songs in 2048+ dimensions} the space is
+near-empty --- the nearest and the farthest neighbour of a query point end up at
+nearly the same distance, and every point becomes ``equally near'' to every
+other. The raw 2048-dim audio comparison of Table~\ref{tab:experiment5_transform_cv}
+illustrates the damage at the margin ($0.6076$ raw vs $0.6287$ at 50 PCA dims for
+audio): the native-dim $k$NN already \emph{underperforms} its own compressed version,
+and at 4511 dims (\emph{both}) the gap opens to $0.544$ vs $0.664$. Comparing
+representations at their native dimension would therefore compare artefacts of the
+metric, not of the representations --- so every learned block is compared \emph{after}
+a dimension treatment, in the grid of Section~12, which is precisely where the
+curse is controlled.
+
+\input{tables/tab_experiment5_selection_cv}
+\input{tables/tab_experiment5_selection_overlap}
+\input{tables/tab_experiment5_transform_summary_audio}
+\input{tables/tab_experiment5_transform_summary_both}
+\input{tables/tab_experiment5_transform_summary_covers}
+\input{tables/tab_experiment5_transform_summary_engineered}
+\input{tables/tab_experiment5_transform_summary_lyrics}
+\input{tables/tab_experiment5_transform_cv_audio}
+\input{tables/tab_experiment5_transform_cv_both}
+\input{tables/tab_experiment5_transform_cv_covers}
+\input{tables/tab_experiment5_transform_cv_engineered}
+\input{tables/tab_experiment5_transform_cv_lyrics}
+
+\subsection{What Was Guaranteed}
+Per the protocol, every MI estimate, RFE run, L1 fit, PCA matrix and LDA matrix of this
+section was fitted on the training side of each \texttt{GroupKFold} fold only, and
+scored on the fold's held-out songs; no fit of this section reads
+\texttt{test\_songs.csv}. The test partition remains frozen until
+Section~14.
