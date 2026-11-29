@@ -25,7 +25,7 @@ wheels/
 venv/
 env/
 ENV/
-
+.venv_test/
 # Jupyter / IPython
 .ipynb_checkpoints/
 .ipynb

@@ -9,6 +9,10 @@ This script extracts 31 hand-crafted features across three modalities:
 The features are output to data/processed/engineered_features.csv.
 """
 
+import os
+# Ensure ffmpeg is in PATH for librosa MP3 support
+os.environ['PATH'] += r';C:\Users\ivoro\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin'
+
 import numpy as np
 import pandas as pd
 import librosa
