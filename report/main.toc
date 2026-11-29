@@ -57,17 +57,22 @@
 \contentsline {subsection}{\numberline {8.3}Reproduction of the Test Partition vs. \ref {subsec:3_5}}{7}{subsection.8.3}%
 \contentsline {subsection}{\numberline {8.4}Protocol Required by the Application and Final Decision}{7}{subsection.8.4}%
 \contentsline {section}{\numberline {9}Effect of Preprocessing}{7}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Impact on Absent Alarms}{7}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Preprocessing Evaluation Statistics}{7}{subsection.9.2}%
-\contentsline {section}{\numberline {10}Learned Representations}{7}{section.10}%
-\contentsline {subsection}{\numberline {10.1}The Pre-trained Extractors}{8}{subsection.10.1}%
-\contentsline {subsection}{\numberline {10.2}What Each Model Was Trained to Do}{8}{subsection.10.2}%
-\contentsline {subsection}{\numberline {10.3}Expected Input Forms, and What Was Lost}{8}{subsection.10.3}%
+\contentsline {subsection}{\numberline {9.1}Cumulative Preprocessing Stages (9.1)}{7}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Which Step Moves Most and Why Decisive for kNN (9.2)}{8}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Does Ordering Matter (9.3)}{8}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Which Part of Cleaning Pays Off per Family (9.4)}{8}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Decision on Steps That Lowered the Score (9.5)}{8}{subsection.9.5}%
+\contentsline {paragraph}{Correction on a previous claim:}{8}{subsection.9.5}%
+\contentsline {paragraph}{Decision:}{8}{subsection.9.5}%
+\contentsline {section}{\numberline {10}Learned Representations}{9}{section.10}%
+\contentsline {subsection}{\numberline {10.1}The Pre-trained Extractors}{9}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}What Each Model Was Trained to Do}{9}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Expected Input Forms, and What Was Lost}{9}{subsection.10.3}%
 \contentsline {subsection}{\numberline {10.4}Compositions, Dimensional Treatments, and the External Test}{9}{subsection.10.4}%
 \contentsline {subsection}{\numberline {10.5}Guaranteeing that Nothing Was Fit on the Test Partition}{9}{subsection.10.5}%
-\contentsline {section}{\numberline {11}Selection and Transformation}{9}{section.11}%
-\contentsline {subsection}{\numberline {11.1}11.1 --- Three Selection Methods on Engineered Features}{9}{subsection.11.1}%
-\contentsline {subsection}{\numberline {11.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{11}{subsection.11.2}%
+\contentsline {section}{\numberline {11}Selection and Transformation}{10}{section.11}%
+\contentsline {subsection}{\numberline {11.1}11.1 --- Three Selection Methods on Engineered Features}{10}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{10}{subsection.11.2}%
 \contentsline {subsection}{\numberline {11.3}11.3 --- Which Method Is Carried Into Section 12, and What Would the Wrapper Cost?}{11}{subsection.11.3}%
 \contentsline {subsection}{\numberline {11.4}11.4 --- PCA and LDA Transformations (In-fold)}{11}{subsection.11.4}%
 \contentsline {subsection}{\numberline {11.5}11.5 --- What a Dimension of a Learned Embedding Means}{12}{subsection.11.5}%

@@ -1,6 +1,0 @@
-PWD C:/Users/ivoro/OneDrive/Ambiente de Trabalho/LECD/3º Ano/ECAC
-INPUT c:/texlive/2026/texmf.cnf
-INPUT c:/texlive/2026/texmf-dist/web2c/texmf.cnf
-INPUT c:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT report/main.tex
-OUTPUT main.log

@@ -1,49 +1,60 @@
 \section{Effect of Preprocessing}
 \label{sec:effect_of_preprocessing}
 
-This section evaluates the incremental impact of data preprocessing stages on kNN classification performance using nested cross-validation with GroupKFold by normalized artist name. The test partition (409 tracks) is held out entirely; all results are computed on the 914 training tracks using 5-fold GroupKFold nested CV with the full hyperparameter grid (k ∈ {1,3,…,31}, metric ∈ {euclidean, manhattan}, weights ∈ {uniform, distance}).
+This section evaluates the incremental impact of data preprocessing stages on kNN classification performance using nested cross-validation with GroupKFold by normalized artist name. The test partition (409 tracks) is held out entirely; all results are computed on the 914 training tracks using 5-fold GroupKFold nested CV with the full hyperparameter grid ($k \in \{1, 3, \dots, 31\}$, metric $\in \{\text{euclidean, manhattan}\}$, weights $\in \{\text{uniform, distance}\}$).
 
-\subsection{Cumulative Preprocessing Stages}
+\subsection{Cumulative Preprocessing Stages (9.1)}
 \label{sec:cumulative_stages}
 
-Table~\ref{tab:preprocessing_impact_main} presents the four cumulative preprocessing conditions, each evaluated with the full hyperparameter grid. The primary metric is macro-F1 (mean ± std across outer folds); accuracy is reported as a secondary metric.
+Table~\ref{tab:preprocessing_impact_main} presents the four cumulative preprocessing conditions, evaluated with the GroupKFold nested CV protocol and the full hyperparameter grid. All data transformations (imputation, scaling) are strictly fitted inside each fold to prevent leakage. Paired fold-by-fold differences vs the previous step determine whether changes are real ($|\text{mean}| > \text{std}$) or within noise.
 
 \begin{itemize}
-    \item \textbf{(a) Raw:} Raw numerical features as read from metadata.csv (Duration, ActualYear, LowestYear, Relevance). Pipeline: median imputer only.
-    \item \textbf{(b) Cleaned:} After applying all cleaning rules (C1–C7): unit normalization (ms→s, min→s), sentinel removal (−1, 0, 9999), year fixes (future years, 9999), date parsing, anachronism alignment (ActualYear < LowestYear), tag/weight mismatch fixes, and dropping low-value columns. Pipeline: median imputer only.
-    \item \textbf{(c) Cleaned + Imputed:} Median imputation fitted on each training fold for Relevance, ActualYear\_Clean, Duration\_Clean, plus the Boolean \texttt{Duration\_is\_missing} indicator preserving the MNAR mechanism. Pipeline: median imputer only (imputation already applied).
-    \item \textbf{(d) Cleaned + Imputed + Scaled:} Same features as (c) but with StandardScaler in the pipeline.
+    \item \textbf{(a) Raw:} Raw numerical features as read from metadata.csv (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance}). Pipeline: median imputer only.
+    \item \textbf{(b) Cleaned:} After applying single-rule cleaning functions on the four columns: duration unit normalization (ms$\to$s, min$\to$s), sentinel removal ($-1, 0, 9999$), year cleaning (future years, 9999), and parsing mixed dates. Pipeline: median imputer only.
+    \item \textbf{(c) Cleaned + Imputed:} Same features as (b) plus four binary \emph{missingness indicator} columns (0/1 flags for the presence of NaNs, computed once from the raw data, independent of any fit, so no leakage) preserving the MNAR mechanisms. Note that median imputation already lives in the pipeline of every condition (fitted inside each fold) --- it is merely what kNN needs to run --- so (c) differs from (b) only in the added indicators.
+    \item \textbf{(d) Cleaned + Imputed + Scaled:} Same features as (c) with \texttt{StandardScaler} added to the pipeline.
 \end{itemize}
 
 \input{tables/tab_preprocessing_impact_main}
 
-\subsection{Answers to Questions 9.2, 9.3, and 9.5}
+\subsection{Which Step Moves Most and Why Decisive for kNN (9.2)}
+\label{sec:preprocessing_move}
 
-\paragraph{Question 9.2: Which preprocessing step yields the largest gain?}
-The largest single gain comes from \textbf{standardization (condition d)}, which adds +0.0405 macro-F1 (+5.04\% accuracy) over the imputed-but-unscaled condition (c). Cleaning alone (b vs a) slightly \emph{decreases} performance (−0.0034 macro-F1, −0.66\% accuracy), likely because cleaning introduces additional missing values (sentinels converted to NaN) without yet imputing them. Imputation (c vs b) recovers this loss and adds a small gain (+0.0066 macro-F1, +0.87\% accuracy), primarily through the \texttt{Duration\_is\_missing} indicator. The dramatic improvement from scaling confirms that kNN is sensitive to feature scales even after cleaning and imputation.
+The largest single movement comes from \textbf{standardization (condition d)}, which yields a real improvement of $+0.0307 \pm 0.0281$ in macro-F1 and $+8.32 \pm 2.84$ percentage points in accuracy ($|\text{mean}| > \text{std}$, classified as \textbf{real}). By contrast, initial cleaning (b vs a) yields $+0.0043 \pm 0.0347$ (within noise), and adding the missingness indicators (c vs b) yields $-0.0077 \pm 0.0230$ (within noise).
 
-\paragraph{Question 9.3: What is the best k and metric for each stage?}
-The optimal hyperparameters shift across stages:
+This is decisive for kNN because kNN relies on distance metrics (Manhattan/Euclidean). Features such as \texttt{ActualYear} (values around 2000) and \texttt{Relevance} (values between 0 and 1) operate on vastly different scales. Without scaling, features with larger numerical ranges completely dominate the distance calculation, regardless of \texttt{LowestYear} or \texttt{Relevance}. Standardization equalizes feature scales, allowing distance-based neighborhood queries to reflect true multi-attribute similarity.
+
+\subsection{Does Ordering Matter (9.3)}
+\label{sec:preprocessing_ordering}
+
+Order matters critically for imputation and cleaning. If missing values (sentinels like $-1, 0, 9999$ or ms-scale durations $>5000$) are imputed \emph{before} cleaning (Condition A / Raw), the sentinel values contaminate the median (e.g., raw duration median is pulled to 197.0 by uncleaned values). Cleaning \emph{before} imputation (Condition B / Cleaned) removes or converts sentinels to NaN first, producing the correct corrected median (205.0) on valid music tracks.
+
+Table~\ref{tab:preprocessing_impact_ordering} compares clean-then-impute vs impute-then-clean. Furthermore, attempting \emph{scale-then-impute} is mathematically infeasible in scikit-learn because \texttt{StandardScaler} rejects NaN values. Thus, the imputer must precede the scaler in the pipeline.
+
+\input{tables/tab_preprocessing_impact_ordering}
+
+\subsection{Which Part of Cleaning Pays Off per Family (9.4)}
+\label{sec:preprocessing_families}
+
+Table~\ref{tab:preprocessing_impact_families} evaluates each defect family applied in isolation against the baseline feature set (using the identical 4 feature columns across all rows to maintain a fair comparison, per project rules):
 \begin{itemize}
-    \item \textbf{Raw:} k=23, manhattan, distance-weighted — high k compensates for noisy, unscaled features.
-    \item \textbf{Cleaned:} k=1, euclidean, uniform — cleaning reduces noise but missing values remain; k=1 avoids averaging over imputed neighbors.
-    \item \textbf{Cleaned + Imputed:} k=1, euclidean, uniform — imputation fills gaps; the missing indicator provides signal, so k=1 suffices.
-    \item \textbf{Cleaned + Imputed + Scaled:} k=3, euclidean, distance-weighted — scaling equalizes feature ranges, allowing a smaller neighborhood with distance weighting to work well.
+    \item \textbf{C1 (Duration Sentinels):} $+0.0091 \pm 0.0497$ (noise).
+    \item \textbf{C2 (Duration Milliseconds):} $+0.0211 \pm 0.0406$ (noise).
+    \item \textbf{C3 (Duration Minutes):} $-0.0007 \pm 0.0382$ (noise).
+    \item \textbf{C4 (Future Years / 9999):} $-0.0133 \pm 0.0454$ (noise).
+    \item \textbf{C5 (Year Parsing):} $+0.0300 \pm 0.0340$ (noise, largest positive shift among families).
+    \item \textbf{C6 (Anachronisms):} Identical to C4 ($\Delta = -0.0133$) because alignment rules were a no-op on the parsed numeric column.
+    \item \textbf{C7 (Tag/Weight), F (Drop Columns), H (Outliers):} Marked as \texttt{n/a (não afeta estas colunas)} as they affect other feature sets (genres/moods/metadata attributes) rather than the 4 core numeric columns.
 \end{itemize}
-The progression from k=23→1→1→3 reflects the noise reduction at each stage.
-
-\paragraph{Question 9.5: Which defect families matter most?}
-Table~\ref{tab:preprocessing_impact_families} isolates each defect family applied once to the raw data (after A1 deduplication). The largest individual improvements come from:
-\begin{itemize}
-    \item \textbf{C5 (Year Parsing):} +0.0511 macro-F1 (+5.59\% accuracy) — parsing mixed date formats (DD/MM/YYYY, YYYY-??-??) unlocks Year and LowestYear as usable features.
-    \item \textbf{C4 (Future Years / 9999):} +0.0237 macro-F1 (+3.39\% accuracy) — removing impossible years cleans ActualYear.
-    \item \textbf{C1 (Duration Sentinels):} +0.0138 macro-F1 (+1.64\% accuracy) — converting −1/0/9999 to NaN enables proper imputation.
-    \item \textbf{C2 (Duration Milliseconds):} +0.0145 macro-F1 (+1.30\% accuracy) — ms→s conversion.
-\end{itemize}
-Families C3 (minutes), C6 (anachronisms), C7 (tag/weight mismatches), F (drop columns), and H (outliers) show negligible or slightly negative effects when applied in isolation. The \textbf{Full Cleaning} row (all C* + F) matches condition (b) at −0.0034 macro-F1, confirming that cleaning's net effect is slightly negative without imputation — the missing values introduced by sentinel removal and year cleaning hurt more than the corrections help until imputation fills them.
-
-\subsection{Defect Family Analysis (Section 9.4)}
+While C5 yields the largest positive mean shift (+0.0300), all individual family shifts fall within their paired standard deviations and are classified as within noise.
 
 \input{tables/tab_preprocessing_impact_families}
 
-The per-family analysis reveals that \textbf{date parsing (C5) and sentinel/year cleaning (C1, C4) are the highest-value interventions}, while anachronism alignment (C6), tag/weight fixes (C7), column dropping (F), and outlier auditing (H) have minimal direct impact on kNN performance. The negative effect of full cleaning without imputation (−0.0034) underscores that \emph{cleaning and imputation must be paired}: cleaning creates missingness that imputation must resolve.
+\subsection{Decision on Steps That Lowered the Score (9.5)}
+\label{sec:preprocessing_decisions}
+
+Condition (c) shows a slightly negative paired difference ($\Delta = -0.0077 \pm 0.0230$, within noise) compared to condition (b): adding the four binary missingness indicator columns neither decisively hurts nor helps. The median imputation itself is present in every condition (pipeline step, fitted per fold), and no step of the sequence can be dropped in practice: \texttt{KNeighborsClassifier} and \texttt{StandardScaler} cannot operate on a matrix with missing entries.
+
+\paragraph{Correction on a previous claim:} An earlier version of this section attributed a $-0.0034$ drop to ``missing values introduced by cleaning without imputation''. That explanation is impossible: condition (b) already imputes missing values through the pipeline's \texttt{SimpleImputer(strategy=median)} fitted inside each fold, so no unimputed NaN ever reaches kNN. The (b) to (c) difference is due solely to the added indicator columns.
+
+\paragraph{Decision:} The negative (noise-level) shift of (c) therefore costs nothing: the final pipeline \textbf{retains Cleaning + Median Imputation + StandardScaler} (condition (d)), the only configuration with a \emph{real} improvement in this experiment, reaching macro-F1 $0.3263 \pm 0.0322$ and accuracy $47.05\%$.

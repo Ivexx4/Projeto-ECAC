@@ -65,6 +65,10 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
         - mean_acc, std_acc
         - mean_recall_per_class, std_recall_per_class (shape: n_classes)
         - DataFrame with per-fold best hyperparameters
+        - fold_f1, fold_acc: per-outer-fold macro-F1 / accuracy arrays
+          (5 values, aligned across conditions because GroupKFold with
+          identical row order + groups is deterministic) — used for paired
+          fold-by-fold differences
     """
     # Convert to numpy arrays
     X = np.asarray(X)
@@ -130,6 +134,8 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
         "accuracy": (np.mean(fold_acc), np.std(fold_acc)),
         "recall_per_class": (np.mean(fold_recall, axis=0), np.std(fold_recall, axis=0)),
         "best_params_per_fold": pd.DataFrame(fold_best_params),
+        "fold_f1": np.array(fold_f1),
+        "fold_acc": np.array(fold_acc),
     }
 
 

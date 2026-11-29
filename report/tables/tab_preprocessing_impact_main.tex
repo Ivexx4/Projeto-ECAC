@@ -1,16 +1,16 @@
 \begin{table}[htbp]
     \centering
     \footnotesize
-    \caption{Preprocessing Impact Main}
+    \caption{Preprocessing impact --- cumulative conditions (diff vs previous step, paired fold-by-fold)}
     \label{tab:preprocessing_impact_main}
-    \begin{tabular}{llllllllllllllllllp{4.5cm}p{4.5cm}lll}
+    \begin{tabular}{lllll}
         \toprule
-        \textbf{condition} & \textbf{pipeline\_treatment} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} & \textbf{recall\_Q1\_mean} & \textbf{recall\_Q1\_std} & \textbf{recall\_Q2\_mean} & \textbf{recall\_Q2\_std} & \textbf{recall\_Q3\_mean} & \textbf{recall\_Q3\_std} & \textbf{recall\_Q4\_mean} & \textbf{recall\_Q4\_std} & \textbf{best\_k} & \textbf{best\_metric} & \textbf{best\_weights} & \textbf{n\_tracks\_used} & \textbf{features\_used} & \textbf{stage} & \textbf{stage\_order} & \textbf{macro\_f1\_diff} & \textbf{accuracy\_diff} \\
+        \textbf{Condition} & \textbf{macro-F1} & \textbf{Acc. (\%)} & \textbf{k/metric/weights} & \textbf{F1 diff (paired)} \\
         \midrule
-        raw & raw & 0.29896470048561047 & 0.03485651981682506 & 39.060229388098236 & 1.4377343222114078 & 0.4526170673103058 & 0.06600853009810119 & 0.18005602240896357 & 0.09732729108351608 & 0.47988564865674627 & 0.07834228155725327 & 0.11473389355742296 & 0.0827050154297952 & 23 & manhattan & distance & 914 & \makecell[l]{Duration, ActualYear, LowestYear, Relevance} & \makecell[l]{Raw} & 1 & 0.0 & 0.0 \\
-        cleaned & raw & 0.29558422751064584 & 0.023663604302170738 & 38.40028823635381 & 1.2898733385007446 & 0.46756474444698126 & 0.04945771306645894 & 0.18221988795518207 & 0.08071449471658196 & 0.4539911448450348 & 0.09297539154945443 & 0.10868347338935573 & 0.09635854341736694 & 1 & euclidean & uniform & 914 & \makecell[l]{Duration\_Clean, ActualYear\_Clean, Year\_Parsed, LowestYear\_Parsed, Relevance} & \makecell[l]{Cleaned} & 2 & -0.0034 & -0.66 \\
-        imputed & raw & 0.302195576320704 & 0.028347177939699604 & 39.27460517624452 & 2.054799018727981 & 0.4638690922730683 & 0.030636137373760097 & 0.18221988795518207 & 0.08071449471658196 & 0.4803988980991377 & 0.09309485189196366 & 0.10868347338935573 & 0.09635854341736694 & 1 & euclidean & uniform & 914 & \makecell[l]{Duration\_Clean, ActualYear\_Clean, Year\_Parsed, LowestYear\_Parsed, Relevance, Duration\_is\_missing} & \makecell[l]{Cleaned + Imputed} & 3 & 0.0066 & 0.87 \\
-        scaled & scaled & 0.3426459918375854 & 0.05665960636408886 & 44.310934966672676 & 5.184974393064514 & 0.5431348054404906 & 0.07033621179256894 & 0.2416036414565826 & 0.10810206737989948 & 0.4920724724524785 & 0.08372344124874048 & 0.08896358543417367 & 0.09015911694614244 & 3 & euclidean & distance & 914 & \makecell[l]{Duration\_Clean, ActualYear\_Clean, Year\_Parsed, LowestYear\_Parsed, Relevance, Duration\_is\_missing} & \makecell[l]{Cleaned + Imputed + Scaled} & 4 & 0.0405 & 5.04 \\
+        (a) Raw & 0.2990 ± 0.0349 & 39.06 ± 1.44 & 23 manhattan dist. & — \\
+        (b) Cleaned & 0.3033 ± 0.0282 & 39.71 ± 2.40 & 3 manhattan dist. & +0.0043 ± 0.0347 \\
+        (c) Cleaned + Imputed & 0.2956 ± 0.0236 & 38.73 ± 1.78 & 1 manhattan unif. & -0.0077 ± 0.0230 \\
+        (d) Cleaned + Imputed + Scaled & 0.3263 ± 0.0322 & 47.05 ± 2.57 & 7 manhattan dist. & +0.0307 ± 0.0281 (real) \\
         \bottomrule
     \end{tabular}
 \end{table}

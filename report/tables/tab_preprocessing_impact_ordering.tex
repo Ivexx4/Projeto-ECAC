@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Preprocessing impact --- ordering case (impute-then-clean vs clean-then-impute; diff vs A, paired fold-by-fold)}
+    \label{tab:preprocessing_impact_ordering}
+    \begin{tabular}{lllll}
+        \toprule
+        \textbf{Ordering case} & \textbf{macro-F1} & \textbf{Acc. (\%)} & \textbf{k/metric/weights} & \textbf{F1 diff (paired)} \\
+        \midrule
+        A: impute-then-clean (= main (a) Raw) & 0.2990 ± 0.0349 & 39.06 ± 1.44 & 23 manhattan dist. & — \\
+        B: clean-then-impute (= main (b) Cleaned) & 0.3033 ± 0.0282 & 39.71 ± 2.40 & 3 manhattan dist. & +0.0043 ± 0.0347 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

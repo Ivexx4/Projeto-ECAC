@@ -62,3 +62,20 @@ __MACOSX/
 checkpoints/
 *.zip
 *.tar.gz
+
+# LaTeX build artifacts
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+*.out
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.upa
+*.upb
+
