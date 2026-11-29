@@ -2,36 +2,95 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, f1_score, recall_score
+from sklearn.base import clone
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
-def nested_cv_evaluation(pipeline, X, y, groups, k_grid=None, metric_grid=None, weight_grid=None):
+# Default hyperparameter grid (shared across all conditions)
+K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31
+METRIC_GRID = ["euclidean", "manhattan"]
+WEIGHT_GRID = ["uniform", "distance"]
+
+PARAM_GRID = {
+    "knn__n_neighbors": K_GRID,
+    "knn__metric": METRIC_GRID,
+    "knn__weights": WEIGHT_GRID,
+}
+
+
+def build_treatment_pipeline(treatment, n_components=None, random_state=42):
     """
-    Performs nested cross-validation for hyperparameter tuning and evaluation.
+    Build a sklearn Pipeline with imputer, optional scaler/PCA/LDA, and kNN.
 
-    pipeline: A scikit-learn pipeline (or transformer-only component to be appended to kNN).
-    X, y: Training data.
-    groups: Artist groups for GroupKFold.
-
-    Returns: Mean F1, Mean Acc, and selected hyperparameters per fold.
+    treatment: one of "raw", "scaled", "pca", "lda"
+    n_components: for PCA (float 0-1 or int), for LDA it's C-1 (auto)
     """
-    if k_grid is None: k_grid = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]
-    if metric_grid is None: metric_grid = ["euclidean", "manhattan"]
-    if weight_grid is None: weight_grid = ["uniform", "distance"]
+    steps = []
+    steps.append(("imputer", SimpleImputer(strategy="median")))
 
-    # Define the base kNN with parameter grid
-    knn = KNeighborsClassifier()
+    if treatment == "raw":
+        pass  # only imputer
+    elif treatment == "scaled":
+        steps.append(("scaler", StandardScaler()))
+    elif treatment == "pca":
+        steps.append(("scaler", StandardScaler()))
+        steps.append(("pca", PCA(n_components=n_components if n_components else 0.95,
+                                  random_state=random_state)))
+    elif treatment == "lda":
+        steps.append(("scaler", StandardScaler()))
+        steps.append(("lda", LinearDiscriminantAnalysis()))
+    else:
+        raise ValueError(f"Unknown treatment: {treatment}")
+
+    steps.append(("knn", KNeighborsClassifier()))
+    return Pipeline(steps)
+
+
+def nested_cv_evaluation(pipeline_factory, X, y, groups,
+                         k_grid=None, metric_grid=None, weight_grid=None,
+                         random_state=42):
+    """
+    Nested cross-validation with all data-dependent steps fitted inside each fold.
+
+    pipeline_factory: callable that returns a fresh sklearn Pipeline (e.g., lambda: build_treatment_pipeline("pca"))
+    X, y: arrays or pandas objects
+    groups: array-like of group labels (artist)
+
+    Returns:
+        - mean_f1_macro, std_f1_macro
+        - mean_acc, std_acc
+        - mean_recall_per_class, std_recall_per_class (shape: n_classes)
+        - DataFrame with per-fold best hyperparameters
+    """
+    # Convert to numpy arrays
+    X = np.asarray(X)
+    y = np.asarray(y)
+    groups = np.asarray(groups)
+
+    # Build param grid with optional overrides
+    if k_grid is not None: K_GRID_local = k_grid
+    else: K_GRID_local = K_GRID
+    if metric_grid is not None: METRIC_GRID_local = metric_grid
+    else: METRIC_GRID_local = METRIC_GRID
+    if weight_grid is not None: WEIGHT_GRID_local = weight_grid
+    else: WEIGHT_GRID_local = WEIGHT_GRID
+
     param_grid = {
-        'n_neighbors': k_grid,
-        'metric': metric_grid,
-        'weights': weight_grid
+        "knn__n_neighbors": K_GRID_local,
+        "knn__metric": METRIC_GRID_local,
+        "knn__weights": WEIGHT_GRID_local,
     }
 
-    # Nested CV
     outer_cv = GroupKFold(n_splits=5)
     inner_cv = GroupKFold(n_splits=5)
 
     fold_f1 = []
     fold_acc = []
+    fold_recall = []  # list of arrays (n_classes,)
     fold_best_params = []
 
     for train_idx, val_idx in outer_cv.split(X, y, groups):
@@ -39,23 +98,62 @@ def nested_cv_evaluation(pipeline, X, y, groups, k_grid=None, metric_grid=None, 
         y_tr, y_va = y[train_idx], y[val_idx]
         groups_tr = groups[train_idx]
 
-        # Pipeline setup: fit transforms on inner training data
-        # Pipeline must handle scaling/imputation/selection
-        if pipeline:
-            X_tr_t = pipeline.fit_transform(X_tr, y_tr)
-            X_va_t = pipeline.transform(X_va)
-        else:
-            X_tr_t, X_va_t = X_tr, X_va
+        # Fresh pipeline for this outer fold (prevents any state leakage)
+        pipe = clone(pipeline_factory())
 
-        # GridSearch inner
-        clf = GridSearchCV(knn, param_grid, cv=inner_cv, scoring='f1_macro', n_jobs=-1)
-        clf.fit(X_tr_t, y_tr, groups=groups_tr)
+        # GridSearchCV with inner CV - fits everything inside each inner split
+        clf = GridSearchCV(
+            pipe, param_grid,
+            cv=inner_cv,
+            scoring="f1_macro",
+            n_jobs=-1,
+            return_train_score=False
+        )
+        clf.fit(X_tr, y_tr, groups=groups_tr)
 
         fold_best_params.append(clf.best_params_)
 
-        # Evaluate
-        pred = clf.predict(X_va_t)
-        fold_f1.append(f1_score(y_va, pred, average="macro"))
+        # Predict on validation set
+        pred = clf.predict(X_va)
+
+        fold_f1.append(f1_score(y_va, pred, average="macro", zero_division=0))
         fold_acc.append(accuracy_score(y_va, pred))
 
-    return (np.mean(fold_f1), np.std(fold_f1)), (np.mean(fold_acc), np.std(fold_acc)), fold_best_params
+        # Recall per class
+        recall = recall_score(y_va, pred, average=None, zero_division=0)
+        fold_recall.append(recall)
+
+    fold_recall = np.array(fold_recall)  # shape: (n_folds, n_classes)
+
+    return {
+        "macro_f1": (np.mean(fold_f1), np.std(fold_f1)),
+        "accuracy": (np.mean(fold_acc), np.std(fold_acc)),
+        "recall_per_class": (np.mean(fold_recall, axis=0), np.std(fold_recall, axis=0)),
+        "best_params_per_fold": pd.DataFrame(fold_best_params),
+    }
+
+
+def test_no_leakage(random_state=42):
+    """
+    Sanity test: with random labels, outer macro-F1 should be ~0.25 (chance for 4 classes).
+    """
+    np.random.seed(random_state)
+    n_samples = 914
+    n_features = 200
+    X = np.random.randn(n_samples, n_features)
+    y = np.random.randint(0, 4, n_samples)
+    # Create groups: ~200 artists, balanced
+    groups = np.repeat(np.arange(200), 5)[:n_samples]
+    np.random.shuffle(groups)
+
+    pipe_factory = lambda: build_treatment_pipeline("scaled")
+    results = nested_cv_evaluation(pipe_factory, X, y, groups)
+
+    print(f"Leakage test (random labels): macro-F1 = {results['macro_f1'][0]:.4f} ± {results['macro_f1'][1]:.4f}")
+    print(f"  Expected ~0.25 for 4 balanced classes")
+    assert abs(results['macro_f1'][0] - 0.25) < 0.05, "Possible leakage detected!"
+    print("  PASSED: No leakage detected")
+
+
+if __name__ == "__main__":
+    test_no_leakage()
