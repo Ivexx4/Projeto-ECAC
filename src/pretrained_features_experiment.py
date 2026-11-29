@@ -31,7 +31,6 @@ The cleaned ECAC subset (data/clean/clean_dataset.csv) carries the MT-format
 
 Outputs:
     results/experiment2_4_cv.csv      one row per (feature set, treatment, k)
-    results/experiment2_4_test.csv    external test partition of every row
     results/experiment2_4_summary.json
 """
 
@@ -46,7 +45,7 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import f1_score
 from sklearn.model_selection import GroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
@@ -234,7 +233,7 @@ def main():
     fs_names = {0: "FS0 metadata", 1: "FS1 +audio", 2: "FS2 +lyrics", 3: "FS3 +covers"}
     groups = train_df["Artist"].apply(normalize_text)
 
-    cv_rows, test_rows = [], []
+    cv_rows = []
     for fs in (0, 1, 2, 3):
         X_tr, names, base_dim, keep = compose_features(train_df, audio, lyrics, covers, fs)
         cov = int(keep.sum())
@@ -250,36 +249,9 @@ def main():
                   f"macro-F1={row['macro_f1_mean']:.4f} "
                   f"(best k={row['k']}, n={row['n_tracks_used']})")
 
-        # external check: fit the whole training partition per treatment on the
-        # 409-track published test partition (external to every fit above)
-        X_te, _, _, keep_te = compose_features(test_df, audio, lyrics, covers, fs)
-        y_te = test_df.loc[keep_te, "Quadrant"]
-        X_tr_all = X_tr
-        y_tr_all = train_df.loc[keep, "Quadrant"]
-        for treatment in ("raw", "scaled", "pca", "lda"):
-            Xt, Xte_t, base_desc, out_dim = fit_transform_treatment(
-                X_tr_all, y_tr_all, X_te, treatment)
-            for k in K_VALUES:
-                clf = KNeighborsClassifier(n_neighbors=k, metric="euclidean",
-                                           algorithm="brute", n_jobs=-1)
-                clf.fit(Xt, y_tr_all)
-                pred = clf.predict(Xte_t)
-                test_rows.append({
-                    "feature_set": fs_names[fs],
-                    "treatment": treatment,
-                    "k": k,
-                    "dims_out": f"{base_desc} -> {out_dim} dims",
-                    "n_test_used": int(keep_te.sum()),
-                    "test_macro_f1": round(f1_score(y_te, pred, average="macro",
-                                                    zero_division=0), 4),
-                    "test_accuracy": round(accuracy_score(y_te, pred), 4),
-                })
-
     cv_df = pd.DataFrame(cv_rows)
-    test_df_out = pd.DataFrame(test_rows)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     cv_df.to_csv(RESULTS_DIR / "experiment2_4_cv.csv", index=False)
-    test_df_out.to_csv(RESULTS_DIR / "experiment2_4_test.csv", index=False)
 
     # per-feature-set best configuration
     best_rows = (cv_df.sort_values(["feature_set", "macro_f1_mean"], ascending=[True, False])

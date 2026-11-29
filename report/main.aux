@@ -144,8 +144,8 @@
 \@writefile{toc}{\contentsline {section}{\numberline {9}Effect of Preprocessing}{8}{section.9}\protected@file@percent }
 \newlabel{sec:effect_of_preprocessing}{{9}{8}{Effect of Preprocessing}{section.9}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Impact on Absent Alarms}{8}{subsection.9.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Results from cleaning\_absent\_alarms.csv}}{8}{table.caption.14}\protected@file@percent }
-\newlabel{tab:cleaning_absent_alarms}{{8}{8}{Results from cleaning\_absent\_alarms.csv}{table.caption.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Cleaning Absent Alarms}}{8}{table.caption.14}\protected@file@percent }
+\newlabel{tab:cleaning_absent_alarms}{{8}{8}{Cleaning Absent Alarms}{table.caption.14}{}}
 \citation{kong2020panns}
 \citation{gemmeke2017audioset}
 \citation{reimers2019sentencebert}
@@ -154,8 +154,8 @@
 \citation{malheiro2018,liu2019roberta}
 \citation{machajdik2010}
 \citation{beyer1999nearest}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Results from cleaning\_evaluation\_stats.csv}}{9}{table.caption.15}\protected@file@percent }
-\newlabel{tab:cleaning_evaluation_stats}{{9}{9}{Results from cleaning\_evaluation\_stats.csv}{table.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Cleaning Evaluation Stats}}{9}{table.caption.15}\protected@file@percent }
+\newlabel{tab:cleaning_evaluation_stats}{{9}{9}{Cleaning Evaluation Stats}{table.caption.15}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Preprocessing Evaluation Statistics}{9}{subsection.9.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {10}Learned Representations}{9}{section.10}\protected@file@percent }
 \newlabel{sec:learned_representations}{{10}{9}{Learned Representations}{section.10}{}}
@@ -171,46 +171,66 @@
 \newlabel{subsec:10_frozen}{{10.5}{10}{Guaranteeing that Nothing Was Fit on the Test Partition}{subsection.10.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {11}Selection and Transformation}{10}{section.11}\protected@file@percent }
 \newlabel{sec:selection_transformation}{{11}{10}{Selection and Transformation}{section.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.1}Three Selection Methods on the Engineered Features (11.1--11.2)}{10}{subsection.11.1}\protected@file@percent }
-\newlabel{subsec:11_selection}{{11.1}{10}{Three Selection Methods on the Engineered Features (11.1--11.2)}{subsection.11.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Results from experiment2\_4\_cv.csv}}{11}{table.caption.16}\protected@file@percent }
-\newlabel{tab:experiment2_4_cv}{{10}{11}{Results from experiment2\_4\_cv.csv}{table.caption.16}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Results from experiment2\_4\_test.csv}}{12}{table.caption.17}\protected@file@percent }
-\newlabel{tab:experiment2_4_test}{{11}{12}{Results from experiment2\_4\_test.csv}{table.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.1}11.1 --- Three Selection Methods on Engineered Features}{10}{subsection.11.1}\protected@file@percent }
+\newlabel{subsec:11_1_selection_methods}{{11.1}{10}{11.1 --- Three Selection Methods on Engineered Features}{subsection.11.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{10}{subsection.11.2}\protected@file@percent }
+\newlabel{subsec:11_2_non_knn_embedded}{{11.2}{10}{11.2 --- Does the Non-$k$NN Embedded Model Matter?}{subsection.11.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Experiment2 4 Cv}}{11}{table.caption.16}\protected@file@percent }
+\newlabel{tab:experiment2_4_cv}{{10}{11}{Experiment2 4 Cv}{table.caption.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Experiment2 4 Test}}{12}{table.caption.17}\protected@file@percent }
+\newlabel{tab:experiment2_4_test}{{11}{12}{Experiment2 4 Test}{table.caption.17}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Per-feature kept-fold counts of the three selection methods, on the 31 engineered features of the 827 resolving training songs. Bars are the number of folds (out of 5) in which each method kept the feature; the four survivors of all three (bold) sit on top.}}{13}{figure.caption.18}\protected@file@percent }
 \newlabel{fig:selection_overlap_bar}{{7}{13}{Per-feature kept-fold counts of the three selection methods, on the 31 engineered features of the 827 resolving training songs. Bars are the number of folds (out of 5) in which each method kept the feature; the four survivors of all three (bold) sit on top}{figure.caption.18}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.2}Transformations: PCA and LDA, In-fold (11.4--11.6)}{13}{subsection.11.2}\protected@file@percent }
-\newlabel{subsec:11_transform}{{11.2}{13}{Transformations: PCA and LDA, In-fold (11.4--11.6)}{subsection.11.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Cumulative explained variance against number of PCA components, per representation. Dashed lines mark the 5/10/50/100 target dimensions of the grid; the dotted line is the 95\%-variance cutoff of Section~10.}}{13}{figure.caption.19}\protected@file@percent }
-\newlabel{fig:ev_curves}{{8}{13}{Cumulative explained variance against number of PCA components, per representation. Dashed lines mark the 5/10/50/100 target dimensions of the grid; the dotted line is the 95\%-variance cutoff of Section~10}{figure.caption.19}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Training songs projected to two dimensions, coloured by quadrant: by the first two PCA components (left) and by the first two of the three LDA axes (right; the third axis is kept out of the plot for readability). The other three projections (\texttt  {audio}, \texttt  {lyrics}, \texttt  {covers}) are kept in \texttt  {report/figures/proj\_2d\_*.png}.}}{13}{figure.caption.20}\protected@file@percent }
-\newlabel{fig:proj_2d}{{9}{13}{Training songs projected to two dimensions, coloured by quadrant: by the first two PCA components (left) and by the first two of the three LDA axes (right; the third axis is kept out of the plot for readability). The other three projections (\texttt {audio}, \texttt {lyrics}, \texttt {covers}) are kept in \texttt {report/figures/proj\_2d\_*.png}}{figure.caption.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Selection Cv}}{13}{table.caption.19}\protected@file@percent }
+\newlabel{tab:experiment5_selection_cv}{{12}{13}{Selection Cv}{table.caption.19}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Selection Overlap}}{13}{table.caption.20}\protected@file@percent }
+\newlabel{tab:experiment5_selection_overlap}{{13}{13}{Selection Overlap}{table.caption.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.3}11.3 --- Which Method Is Carried Into Section 12, and What Would the Wrapper Cost?}{13}{subsection.11.3}\protected@file@percent }
+\newlabel{subsec:11_3_method_carried_forward}{{11.3}{13}{11.3 --- Which Method Is Carried Into Section 12, and What Would the Wrapper Cost?}{subsection.11.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.4}11.4 --- PCA and LDA Transformations (In-fold)}{13}{subsection.11.4}\protected@file@percent }
+\newlabel{subsec:11_4_pca_lda_transformations}{{11.4}{13}{11.4 --- PCA and LDA Transformations (In-fold)}{subsection.11.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Cumulative explained variance against number of PCA components, per representation. Dashed lines mark the 5/10/50/100 target dimensions of the grid; the dotted line is the 95\%-variance cutoff of Section~10.}}{14}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:ev_curves}{{8}{14}{Cumulative explained variance against number of PCA components, per representation. Dashed lines mark the 5/10/50/100 target dimensions of the grid; the dotted line is the 95\%-variance cutoff of Section~10}{figure.caption.21}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Training songs projected to two dimensions, coloured by quadrant: by the first two PCA components (left) and by the first two of the three LDA axes (right; the third axis is kept out of the plot for readability). The other three projections (\texttt  {audio}, \texttt  {lyrics}, \texttt  {covers}) are kept in \texttt  {report/figures/proj\_2d\_*.png}.}}{14}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:proj_2d}{{9}{14}{Training songs projected to two dimensions, coloured by quadrant: by the first two PCA components (left) and by the first two of the three LDA axes (right; the third axis is kept out of the plot for readability). The other three projections (\texttt {audio}, \texttt {lyrics}, \texttt {covers}) are kept in \texttt {report/figures/proj\_2d\_*.png}}{figure.caption.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Transform Summary — Audio}}{14}{table.caption.23}\protected@file@percent }
+\newlabel{tab:experiment5_transform_summary_audio}{{14}{14}{Transform Summary — Audio}{table.caption.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Transform Summary — Both}}{14}{table.caption.24}\protected@file@percent }
+\newlabel{tab:experiment5_transform_summary_both}{{15}{14}{Transform Summary — Both}{table.caption.24}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Transform Summary — Covers}}{14}{table.caption.25}\protected@file@percent }
+\newlabel{tab:experiment5_transform_summary_covers}{{16}{14}{Transform Summary — Covers}{table.caption.25}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.5}11.5 --- What a Dimension of a Learned Embedding Means}{14}{subsection.11.5}\protected@file@percent }
+\newlabel{subsec:11_5_learned_embedding_dimension}{{11.5}{14}{11.5 --- What a Dimension of a Learned Embedding Means}{subsection.11.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Transform Summary — Engineered}}{15}{table.caption.26}\protected@file@percent }
+\newlabel{tab:experiment5_transform_summary_engineered}{{17}{15}{Transform Summary — Engineered}{table.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Transform Summary — Lyrics}}{15}{table.caption.27}\protected@file@percent }
+\newlabel{tab:experiment5_transform_summary_lyrics}{{18}{15}{Transform Summary — Lyrics}{table.caption.27}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Transform Cv — Audio}}{15}{table.caption.28}\protected@file@percent }
+\newlabel{tab:experiment5_transform_cv_audio}{{19}{15}{Transform Cv — Audio}{table.caption.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Transform Cv — Both}}{15}{table.caption.29}\protected@file@percent }
+\newlabel{tab:experiment5_transform_cv_both}{{20}{15}{Transform Cv — Both}{table.caption.29}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Transform Cv — Covers}}{15}{table.caption.30}\protected@file@percent }
+\newlabel{tab:experiment5_transform_cv_covers}{{21}{15}{Transform Cv — Covers}{table.caption.30}{}}
 \citation{beyer1999nearest}
 \bibstyle{plain}
 \bibdata{references}
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Results from experiment5\_selection\_cv.csv}}{14}{table.caption.21}\protected@file@percent }
-\newlabel{tab:experiment5_selection_cv}{{12}{14}{Results from experiment5\_selection\_cv.csv}{table.caption.21}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Results from experiment5\_selection\_overlap.csv}}{14}{table.caption.22}\protected@file@percent }
-\newlabel{tab:experiment5_selection_overlap}{{13}{14}{Results from experiment5\_selection\_overlap.csv}{table.caption.22}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Results from experiment5\_transform\_summary.csv_audio}}{14}{table.caption.23}\protected@file@percent }
-\newlabel{tab:experiment5_transform_summary_audio}{{14}{14}{Results from experiment5\_transform\_summary.csv_audio}{table.caption.23}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.3}What Was Guaranteed}{14}{subsection.11.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Results from experiment5\_transform\_summary.csv_both}}{15}{table.caption.24}\protected@file@percent }
-\newlabel{tab:experiment5_transform_summary_both}{{15}{15}{Results from experiment5\_transform\_summary.csv_both}{table.caption.24}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Results from experiment5\_transform\_summary.csv_covers}}{15}{table.caption.25}\protected@file@percent }
-\newlabel{tab:experiment5_transform_summary_covers}{{16}{15}{Results from experiment5\_transform\_summary.csv_covers}{table.caption.25}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Results from experiment5\_transform\_summary.csv_engineered}}{15}{table.caption.26}\protected@file@percent }
-\newlabel{tab:experiment5_transform_summary_engineered}{{17}{15}{Results from experiment5\_transform\_summary.csv_engineered}{table.caption.26}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Results from experiment5\_transform\_summary.csv_lyrics}}{15}{table.caption.27}\protected@file@percent }
-\newlabel{tab:experiment5_transform_summary_lyrics}{{18}{15}{Results from experiment5\_transform\_summary.csv_lyrics}{table.caption.27}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Results from experiment5\_transform\_cv.csv_audio}}{15}{table.caption.28}\protected@file@percent }
-\newlabel{tab:experiment5_transform_cv_audio}{{19}{15}{Results from experiment5\_transform\_cv.csv_audio}{table.caption.28}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Results from experiment5\_transform\_cv.csv_both}}{15}{table.caption.29}\protected@file@percent }
-\newlabel{tab:experiment5_transform_cv_both}{{20}{15}{Results from experiment5\_transform\_cv.csv_both}{table.caption.29}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Results from experiment5\_transform\_cv.csv_covers}}{16}{table.caption.30}\protected@file@percent }
-\newlabel{tab:experiment5_transform_cv_covers}{{21}{16}{Results from experiment5\_transform\_cv.csv_covers}{table.caption.30}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Results from experiment5\_transform\_cv.csv_engineered}}{16}{table.caption.31}\protected@file@percent }
-\newlabel{tab:experiment5_transform_cv_engineered}{{22}{16}{Results from experiment5\_transform\_cv.csv_engineered}{table.caption.31}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Results from experiment5\_transform\_cv.csv_lyrics}}{16}{table.caption.32}\protected@file@percent }
-\newlabel{tab:experiment5_transform_cv_lyrics}{{23}{16}{Results from experiment5\_transform\_cv.csv_lyrics}{table.caption.32}{}}
-\gdef \@abspage@last{16}
+\bibcite{beyer1999nearest}{1}
+\bibcite{flexer2007}{2}
+\bibcite{gemmeke2017audioset}{3}
+\bibcite{he2016resnet}{4}
+\bibcite{kong2020panns}{5}
+\bibcite{liu2019roberta}{6}
+\bibcite{louro2026}{7}
+\bibcite{machajdik2010}{8}
+\bibcite{malheiro2018}{9}
+\bibcite{panda2023}{10}
+\bibcite{reimers2019sentencebert}{11}
+\bibcite{russell1980}{12}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Transform Cv — Engineered}}{16}{table.caption.31}\protected@file@percent }
+\newlabel{tab:experiment5_transform_cv_engineered}{{22}{16}{Transform Cv — Engineered}{table.caption.31}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Transform Cv — Lyrics}}{16}{table.caption.32}\protected@file@percent }
+\newlabel{tab:experiment5_transform_cv_lyrics}{{23}{16}{Transform Cv — Lyrics}{table.caption.32}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.6}11.6 --- Why No Representation Is Compared at Its Native Dimension}{16}{subsection.11.6}\protected@file@percent }
+\newlabel{subsec:11_6_no_native_dimension_comparison}{{11.6}{16}{11.6 --- Why No Representation Is Compared at Its Native Dimension}{subsection.11.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.7}What Was Guaranteed}{16}{subsection.11.7}\protected@file@percent }
+\gdef \@abspage@last{17}

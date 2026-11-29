@@ -31,7 +31,7 @@ def tex_escape(value):
         s = s.replace(src, rep)
     return s
 
-def build_table_tex(csv_path, df, label_suffix=""):
+def build_table_tex(csv_path, df, label_suffix="", caption=None):
     """Render a CSV (or a slice of one) as a single LaTeX table.
 
     Columns whose values are long (e.g. the ``dims_out`` descriptions in the
@@ -39,6 +39,7 @@ def build_table_tex(csv_path, df, label_suffix=""):
     ``l``; every table is typeset in \\footnotesize so it fits the 9pt page.
     ``label_suffix`` is appended to the table's \\label (used when a wide CSV is
     split into one table per group).
+    ``caption`` overrides the default caption; if None, a generic one is used.
     """
     cols = list(df.columns)
     max_len = {c: int(df[c].astype(str).str.len().max()) if len(df) else 0
@@ -46,11 +47,23 @@ def build_table_tex(csv_path, df, label_suffix=""):
     spec = "".join("p{4.5cm}" if max_len[c] > 25 else "l" for c in cols)
     wide_cols = {c for c in cols if max_len[c] > 25}
 
+    # Default caption if none provided
+    if caption is None:
+        stem = csv_path.stem.replace("experiment5_", "").replace("_", " ").title()
+        caption_text = stem
+    else:
+        caption_text = caption
+
+    # Append suffix to caption if present (e.g., "_audio" -> "Audio")
+    if label_suffix:
+        suffix_label = label_suffix.lstrip("_").replace("_", " ").title()
+        caption_text = f"{caption_text} — {suffix_label}"
+
     tex_content = [
         r"\begin{table}[htbp]",
         r"    \centering",
         r"    \footnotesize",
-        f"    \\caption{{Results from {tex_escape(csv_path.name)}{label_suffix}}}",
+        f"    \\caption{{{tex_escape(caption_text)}}}",
         f"    \\label{{tab:{csv_path.stem}{label_suffix}}}",
         f"    \\begin{{tabular}}{{{spec}}}",
         r"        \toprule",
@@ -85,9 +98,12 @@ def csv_to_latex(csv_path, tex_path):
 
     if "representation" in df.columns:
         for rep, grp in df.groupby("representation", sort=True):
-            suffix = f"_{tex_escape(rep)}"
+            # rep value needs to be escaped for both the filename and the caption suffix
+            rep_escaped = tex_escape(rep)
+            suffix = f"_{rep_escaped}"
             part_path = tex_path.with_name(
-                f"tab_{csv_path.stem}_{tex_escape(rep)}.tex")
+                f"tab_{csv_path.stem}_{rep_escaped}.tex")
+            # suffix is already escaped, pass it directly
             part_path.write_text(
                 build_table_tex(csv_path, grp, suffix), encoding='utf-8')
         return  # no single combined table for the grid

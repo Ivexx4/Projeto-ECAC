@@ -65,8 +65,7 @@ projection of the file it came from:
     carried a readable cover} (91.1\%); within the cleaned partition that leaves
     \textbf{823 of 914 training} tracks (90.0\%) and \textbf{389 of 409 test} tracks
     (95.1\%), so every FS3 row is computed on those subsets only (the
-    \texttt{n\_tracks\_used} and \texttt{n\_test\_used} columns of
-    Tables~\ref{tab:experiment2_4_cv} and \ref{tab:experiment2_4_test}).
+    \texttt{n\_tracks\_used} column of Table~\ref{tab:experiment2_4_cv}).
 \end{itemize}
 The consequences of these losses are what Beyer et al.'s curse of dimensionality
 \cite{beyer1999nearest} predicts: a 2048-dim mean vector in a few thousand tracks is a
@@ -117,12 +116,9 @@ protocol of 8.4) with $k$NN for $k\in\{3,5,7,15\}$.
     work: in 2048 dims the raw space is too sparse for $k$NN, and compressing to the
     directions that actually carry variance rescues it.
 \end{itemize}
-The cross-validation table is printed below; the table of the external test
-partition is \textbf{kept only as an internal analysis of these intermediate
-configurations} --- per the project brief, the \emph{single official} test
-score is reserved for Section~14, when the final model is evaluated once:
+The cross-validation table is printed below. Per the project brief, the \emph{single
+official} test score is reserved for Section~14, when the final model is evaluated once:
 \input{tables/tab_experiment2_4_cv}
-\input{tables/tab_experiment2_4_test}
 
 \subsection{Guaranteeing that Nothing Was Fit on the Test Partition}\label{subsec:10_frozen}
 Per 10.6, the guarantee rests on two independent facts:
@@ -135,8 +131,8 @@ Per 10.6, the guarantee rests on two independent facts:
     \item \textbf{Everything fitted after them is fitted inside the training partition.}
     The imputer, the StandardScaler, PCA, LDA and the $k$NN model with its $k$ are all
     refitted \textit{per fold} on the training side of the \texttt{GroupKFold} split
-    (Section~\ref{sec:validation_protocol}); the test partition is used exactly once,
-    at the end, to score the configuration the cross-validation selected
-    (\texttt{experiment2\_4\_test.csv}). No step of the pipeline reads
+    (Section~\ref{sec:validation_protocol}); the test partition is not touched by
+    any of these fits --- per the project brief, it is scored exactly once, in
+    Section~14, on the final pipeline. No step of the pipeline reads
     \texttt{test\_songs.csv} while fitting.
 \end{enumerate}

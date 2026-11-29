@@ -66,6 +66,10 @@
 \contentsline {subsection}{\numberline {10.4}Compositions, Dimensional Treatments, and the External Test}{10}{subsection.10.4}%
 \contentsline {subsection}{\numberline {10.5}Guaranteeing that Nothing Was Fit on the Test Partition}{10}{subsection.10.5}%
 \contentsline {section}{\numberline {11}Selection and Transformation}{10}{section.11}%
-\contentsline {subsection}{\numberline {11.1}Three Selection Methods on the Engineered Features (11.1--11.2)}{10}{subsection.11.1}%
-\contentsline {subsection}{\numberline {11.2}Transformations: PCA and LDA, In-fold (11.4--11.6)}{13}{subsection.11.2}%
-\contentsline {subsection}{\numberline {11.3}What Was Guaranteed}{14}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.1}11.1 --- Three Selection Methods on Engineered Features}{10}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{10}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}11.3 --- Which Method Is Carried Into Section 12, and What Would the Wrapper Cost?}{13}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}11.4 --- PCA and LDA Transformations (In-fold)}{13}{subsection.11.4}%
+\contentsline {subsection}{\numberline {11.5}11.5 --- What a Dimension of a Learned Embedding Means}{14}{subsection.11.5}%
+\contentsline {subsection}{\numberline {11.6}11.6 --- Why No Representation Is Compared at Its Native Dimension}{16}{subsection.11.6}%
+\contentsline {subsection}{\numberline {11.7}What Was Guaranteed}{16}{subsection.11.7}%
