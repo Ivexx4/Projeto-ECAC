@@ -66,17 +66,18 @@ def load_blocks():
       train/test frames carry the original clean columns plus Audio_Song
       and Lyric_Song in media-id form (A.../L...), and the three
       representation blocks are indexed by those media ids.
+
+    IMPORTANT: The clean dataset (data/clean/clean_dataset.csv) already contains
+    the correct Audio_Song and Lyric_Song values (A-format for 87 tracks,
+    MT-format for the rest). We must NOT overwrite them via the bridge table,
+    because the bridge has duplicate 'not_found' AllMusic Id entries that would
+    mis-map 3 tracks (A170->A109-138, A179->A109-138, A165->A109-138).
     """
     clean = pd.read_csv(CLEAN_DIR / "clean_dataset.csv")
     orig = pd.read_csv(ROOT / "data" / "raw" / "merge_original" / "metadata.csv")
 
-    bridge = (orig[["Audio_Song", "Lyric_Song", "AllMusic Id"]]
-              .dropna(subset=["AllMusic Id"])
-              .drop_duplicates("AllMusic Id")
-              .set_index("AllMusic Id"))
-    clean["Audio_Song"] = clean["AllMusic Id"].map(bridge["Audio_Song"])
-    clean["Lyric_Song"] = clean["AllMusic Id"].map(bridge["Lyric_Song"])
-
+    # The clean dataset already has correct Audio_Song/Lyric_Song.
+    # We only need the bridge for the train/test split (MT_id column).
     # test_songs.csv mixes MT- and A-format media ids; the 16 A-format entries
     # resolve to MT through the raw-metadata bridge, so the split covers all 409
     # test tracks (before this, they silently leaked into the training side).

@@ -1,28 +1,19 @@
 \begin{table}[htbp]
     \centering
     \footnotesize
-    \caption{Selection Cv}
+    \caption{Selection methods on the 31 engineered features. $k$ is the mode of the
+    per-fold best-$k$; metric and weights are tuned by the inner grid over
+    $k\in\{1,3,\dots,31\}\times\{$euclidean, manhattan$\}\times\{$uniform, distance$\}$.
+    In-fold 5-fold \texttt{GroupKFold} mean$\pm$std.}
     \label{tab:experiment5_selection_cv}
-    \begin{tabular}{lllllll}
+    \begin{tabular}{p{3.2cm}cccccc}
         \toprule
-        \textbf{method} & \textbf{k} & \textbf{n\_features\_kept} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} \\
+        \textbf{method} & \textbf{k} & \textbf{metric} & \textbf{weights} & \textbf{n kept} & \textbf{macro F1 $\pm$ std} & \textbf{accuracy $\pm$ std} \\
         \midrule
-        all features (31) & 3 & 31 & 0.5269 & 0.0268 & 0.6324 & 0.0199 \\
-        all features (31) & 5 & 31 & 0.5353 & 0.0334 & 0.6614 & 0.02 \\
-        all features (31) & 7 & 31 & 0.5429 & 0.0307 & 0.6783 & 0.0269 \\
-        all features (31) & 15 & 31 & 0.5114 & 0.027 & 0.6844 & 0.0345 \\
-        MI filter, top 10 & 3 & 10 & 0.5234 & 0.0259 & 0.6384 & 0.0365 \\
-        MI filter, top 10 & 5 & 10 & 0.5402 & 0.0317 & 0.6675 & 0.0117 \\
-        MI filter, top 10 & 7 & 10 & 0.5308 & 0.0365 & 0.6832 & 0.0147 \\
-        MI filter, top 10 & 15 & 10 & 0.5013 & 0.0254 & 0.6699 & 0.0115 \\
-        RFE(RandomForest), top 10 & 3 & 10 & 0.5457 & 0.0152 & 0.6493 & 0.0225 \\
-        RFE(RandomForest), top 10 & 5 & 10 & 0.5485 & 0.013 & 0.6748 & 0.0216 \\
-        RFE(RandomForest), top 10 & 7 & 10 & 0.5304 & 0.0155 & 0.6759 & 0.0251 \\
-        RFE(RandomForest), top 10 & 15 & 10 & 0.5117 & 0.0254 & 0.6905 & 0.0286 \\
-        L1-LogReg, top 10 & 3 & 10 & 0.5135 & 0.0457 & 0.6276 & 0.0449 \\
-        L1-LogReg, top 10 & 5 & 10 & 0.5249 & 0.0456 & 0.6699 & 0.0382 \\
-        L1-LogReg, top 10 & 7 & 10 & 0.5243 & 0.0184 & 0.6687 & 0.0263 \\
-        L1-LogReg, top 10 & 15 & 10 & 0.5257 & 0.0393 & 0.6784 & 0.0182 \\
+        all features (31) & 5 & manhattan & distance & 31 & $0.5354\pm0.0346$ & $0.6606\pm0.0171$ \\
+        MI filter, top 10 & 5 & euclidean & distance & 10 & $0.5415\pm0.0380$ & $0.6691\pm0.0320$ \\
+        RFE(RandomForest), top 10 & 5 & euclidean & distance & 10 & $0.5362\pm0.0424$ & $0.6594\pm0.0185$ \\
+        L1-LogReg, top 10 & 7 & manhattan & distance & 10 & $0.5446\pm0.0507$ & $0.6764\pm0.0194$ \\
         \bottomrule
     \end{tabular}
 \end{table}

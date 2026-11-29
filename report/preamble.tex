@@ -54,8 +54,8 @@
 \setlength{\dblfloatsep}{2.5pt plus 1pt minus 1pt}
 
 % Table padding and row height compaction
-\renewcommand{\arraystretch}{0.90}
-\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.85}
+\setlength{\tabcolsep}{2.0pt}
 
 % Path to graphics
 \graphicspath{{figures/}{../results/}{report/}{reports/figures/}{../reports/figures/}{../../reports/figures/}{report/figures/}{./}}
@@ -90,9 +90,13 @@
     fontupper=\footnotesize
 }
 
-% Safe microtype tracking configuration
-\microtypesetup{activate={true,nocompatibility},final,tracking=true,kerning=true,spacing=true}
-\SetTracking{encoding={T1}, shape={n}}{-6}
+% microtype: tracking/kerning/spacing are pdfTeX-only; guard by engine
+\ifluatex
+    \microtypesetup{activate={true,nocompatibility},final}%
+\else
+    \microtypesetup{activate={true,nocompatibility},final,tracking=true,kerning=true,spacing=true}%
+    \SetTracking{encoding={T1}, shape={n}}{-6}%
+\fi
 
 % 5. Compact footer and page numbering
 \pagestyle{plain}
@@ -105,7 +109,7 @@
 \let\oldbibliography\thebibliography
 \renewcommand{\thebibliography}[1]{%
     \oldbibliography{#1}%
-    \setlength{\itemsep}{0pt}%
+    \setlength{\itemsep}{-1.5pt}%
     \setlength{\parskip}{0pt}%
-    \footnotesize
+    \scriptsize
 }

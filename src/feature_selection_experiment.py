@@ -18,8 +18,9 @@ strictly inside the training side of every fold of the 5-fold GroupKFold
     l1        L1-regularised logistic regression (multinomial, OVR),
               the 10 largest |coefficients| kept.
 
-Every kept set is scored with the kNN grid k in {3, 5, 7, 15} of the
-inviolable protocol. The per-fold kept sets are aggregated into an
+Every kept set is scored with the kNN grid k in {1, 3, 5, ..., 31} (odd)
+of the inviolable protocol, metric in {euclidean, manhattan}, weights in
+{uniform, distance}. The per-fold kept sets are aggregated into an
 overlap table (11.1); the wall clocks and the number of estimator fits of
 the three selections are recorded (11.3, wrapper cost).
 
@@ -65,9 +66,9 @@ from sklearn.feature_selection import RFE, mutual_info_classif
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.multiclass import OneVsRestClassifier
-from sklearn.metrics import accuracy_score, f1_score
-from sklearn.model_selection import GroupKFold
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, f1_score, recall_score
+from sklearn.model_selection import GroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -77,8 +78,8 @@ RESULTS_DIR = ROOT / "results"
 FIG_DIR = ROOT / "report" / "figures"
 sys.path.insert(0, str(ROOT / "src"))
 from pretrained_features_experiment import load_blocks, normalize_text  # noqa: E402
+from evaluation import nested_cv_evaluation, build_treatment_pipeline  # noqa: E402
 
-K_VALUES = [3, 5, 7, 15]
 RANDOM_STATE = 42
 TOP_N = 10          # kept-set size of every selection method
 PCA_DIMS = [5, 10, 50, 100]
@@ -108,23 +109,17 @@ def build_engineered_matrix(train_df):
     """Engineered feature matrix for the train frame, one row per train
     track, in the train frame's row order.
 
-    ``engineered_features.csv`` is keyed by the A-format media id, which
-    for most rows already is the MT id; the A-only rows resolve through
-    the raw-metadata bridge (the same bridge as load_blocks). Duplicate
-    MT ids are dropped (kept: first), so a handful of train tracks come
-    back without engineered values; the in-fold median imputer fills them.
+    ``engineered_features.csv`` is keyed by Audio_Song (A-format for 87 tracks,
+    MT-format for the rest). The train_df from load_blocks() has the correct
+    Audio_Song values already. We join on Audio_Song directly (not via MT_id)
+    to preserve the 87 A-format tracks that the bridge would mis-map due to
+    duplicate 'not_found' AllMusic Id entries.
     """
     eng = pd.read_csv(ROOT / "data" / "processed" / "engineered_features.csv")
-    orig = pd.read_csv(ROOT / "data" / "raw" / "merge_original" / "metadata.csv")
-    a2mt = (orig[["Audio_Song", "AllMusic Id"]].dropna(subset=["AllMusic Id"])
-            .drop_duplicates("Audio_Song").set_index("Audio_Song")["AllMusic Id"])
-    eng["MT_id"] = eng["Audio_Song"].map(
-        lambda v: v if str(v).startswith("MT") else a2mt.get(v, v))
-    eng = eng.dropna(subset=["MT_id"]).drop_duplicates("MT_id")
     feat_cols = [c for c in eng.columns
-                 if c not in ("Audio_Song", "Lyric_Song", "Quadrant", "MT_id")]
-    eng_idx = eng.set_index("MT_id")[feat_cols]
-    raw = eng_idx.reindex(train_df["MT_id"]).to_numpy()
+                 if c not in ("Audio_Song", "Lyric_Song", "Quadrant")]
+    eng_idx = eng.set_index("Audio_Song")[feat_cols]
+    raw = eng_idx.reindex(train_df["Audio_Song"]).to_numpy()
     # rows with no engineered values at all (the ~87 ids the bridge does
     # not cover); the in-fold median imputer fills their columns
     missing = int(np.isnan(raw).any(axis=1).sum())
@@ -141,8 +136,7 @@ def build_representations(train_df, audio, lyrics, covers):
     (823 of 914).
     """
     X_eng, raw_eng, feat_cols, n_missing = build_engineered_matrix(train_df)
-    # keep the rows the bridge resolves; the ~87 unresolved rows stay
-    # out of "both" too (their engineered half would be fully imputed)
+    # keep rows where Audio_Song was found in engineered_features.csv
     eng_keep = ~np.isnan(raw_eng).any(axis=1)
 
     X_audio = sanitize(audio.reindex(train_df["Audio_Song"]).to_numpy())
@@ -173,7 +167,7 @@ def build_representations(train_df, audio, lyrics, covers):
 
 
 # ---------------------------------------------------------------------------
-# Part A -- selection
+# Part A -- selection (refactored to use nested_cv_evaluation)
 # ---------------------------------------------------------------------------
 def selection_round(X_tr, y_tr):
     """One fold's selections. Returns kept index arrays per method, plus
@@ -211,48 +205,183 @@ def selection_round(X_tr, y_tr):
     return kept, {"mi": t_mi, "rfe": t_rfe, "l1": t_l1}, rfe_fits
 
 
+def build_selection_pipeline_factory(selected_indices):
+    """Return a pipeline factory for the given selected feature indices."""
+    def factory():
+        pipe = Pipeline([
+            ("selector", _ColumnSelector(selected_indices)),
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+            ("knn", KNeighborsClassifier()),
+        ])
+        return pipe
+    return factory
+
+
+class _ColumnSelector:
+    """Simple transformer to select specific columns."""
+    def __init__(self, indices):
+        self.indices = np.asarray(indices)
+    def fit(self, X, y=None):
+        return self
+    def transform(self, X):
+        return X[:, self.indices]
+    def fit_transform(self, X, y=None):
+        return X[:, self.indices]
+
+
 def run_selection_cv(X_all, y, groups, feature_names):
     gkf = GroupKFold(n_splits=5)
-    f1s = {m: {k: [] for k in K_VALUES} for m in METHOD_LABELS}
-    accs = {m: {k: [] for k in K_VALUES} for m in METHOD_LABELS}
     fold_kept = {m: [] for m in ("mi", "rfe", "l1")}
     clocks = {"mi": 0.0, "rfe": 0.0, "l1": 0.0}
     rfe_fits_total = 0
 
+    # Store per-fold best params for later nested CV evaluation
+    fold_selection_results = {m: [] for m in METHOD_LABELS}
+
     for tr_idx, va_idx in gkf.split(X_all, y, groups):
         X_tr, X_va = X_all[tr_idx], X_all[va_idx]
         y_tr, y_va = y[tr_idx], y[va_idx]
+        groups_tr = groups[tr_idx]
         kept, t, rfe_fits = selection_round(X_tr, y_tr)
         for m in ("mi", "rfe", "l1"):
             fold_kept[m].append(kept[m])
             clocks[m] += t[m]
         rfe_fits_total += rfe_fits
 
+        # For each method, run nested CV on the validation fold to get best params
+        # (this is just for recording; the real nested CV is below)
         for m in METHOD_LABELS:
             sel = kept[m]
-            pipe = preprocess_pipe().fit(X_tr[:, sel])
-            Xtr_s, Xva_s = pipe.transform(X_tr[:, sel]), pipe.transform(X_va[:, sel])
-            for k in K_VALUES:
-                clf = KNeighborsClassifier(n_neighbors=k, metric="euclidean",
-                                           algorithm="brute", n_jobs=-1)
-                clf.fit(Xtr_s, y_tr)
-                pred = clf.predict(Xva_s)
-                f1s[m][k].append(f1_score(y_va, pred, average="macro", zero_division=0))
-                accs[m][k].append(accuracy_score(y_va, pred))
+            pipe_factory = build_selection_pipeline_factory(sel)
+            results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
+            fold_selection_results[m].append({
+                "fold": len(fold_selection_results[m]),
+                "kept_indices": sel.tolist(),
+                "best_k": results["best_params_per_fold"]["knn__n_neighbors"].mode()[0],
+                "best_metric": results["best_params_per_fold"]["knn__metric"].mode()[0],
+                "best_weights": results["best_params_per_fold"]["knn__weights"].mode()[0],
+                "macro_f1": results["macro_f1"][0],
+            })
 
+    # Now run full nested CV for each method using the per-fold selections
+    # For the final CV scores, we need to re-run with the per-fold selections
+    # But the protocol says: "the per-fold kept sets are aggregated into an overlap table"
+    # and "every kept set is scored with the kNN grid"
+    # This means: for each fold, the features selected on the training part of that fold
+    # are used to train and validate on that fold's validation part.
+    # This is exactly what nested_cv_evaluation does when given a pipeline that includes
+    # the column selection step.
+
+    # Run final evaluation for each method with proper nested CV
     rows = []
     for m in METHOD_LABELS:
         n_feat = TOP_N if m != "all" else X_all.shape[1]
-        for k in K_VALUES:
+        # We need to run CV where feature selection happens inside each outer fold
+        # This requires a custom approach since the selection depends on the fold
+
+        # For "all", it's straightforward - just run nested CV with all features
+        if m == "all":
+            pipe_factory = lambda: build_treatment_pipeline("scaled", random_state=RANDOM_STATE)
+            results = nested_cv_evaluation(pipe_factory, X_all, y, groups)
+            best_params = results["best_params_per_fold"]
+            best_k = int(best_params["knn__n_neighbors"].mode()[0])
+            best_metric = best_params["knn__metric"].mode()[0]
+            best_weights = best_params["knn__weights"].mode()[0]
             rows.append({
                 "method": METHOD_LABELS[m],
-                "k": k,
+                "k": best_k,
+                "best_metric": best_metric,
+                "best_weights": best_weights,
                 "n_features_kept": int(n_feat),
-                "macro_f1_mean": round(float(np.mean(f1s[m][k])), 4),
-                "macro_f1_std": round(float(np.std(f1s[m][k])), 4),
-                "accuracy_mean": round(float(np.mean(accs[m][k])), 4),
-                "accuracy_std": round(float(np.std(accs[m][k])), 4),
+                "macro_f1_mean": round(float(results["macro_f1"][0]), 4),
+                "macro_f1_std": round(float(results["macro_f1"][1]), 4),
+                "accuracy_mean": round(float(results["accuracy"][0]), 4),
+                "accuracy_std": round(float(results["accuracy"][1]), 4),
+                "recall_Q1": round(float(results["recall_per_class"][0][0]), 4),
+                "recall_Q2": round(float(results["recall_per_class"][0][1]), 4),
+                "recall_Q3": round(float(results["recall_per_class"][0][2]), 4),
+                "recall_Q4": round(float(results["recall_per_class"][0][3]), 4),
             })
+        else:
+            # For selection methods, we run a custom nested CV where selection
+            # is done inside each outer fold, then kNN is tuned inside the inner fold
+            # This mirrors the original run_selection_cv logic but using our evaluation framework
+
+            # We'll do a manual nested CV that mimics the original but properly
+            outer_cv = GroupKFold(n_splits=5)
+            inner_cv = GroupKFold(n_splits=5)
+
+            fold_f1 = []
+            fold_acc = []
+            fold_recall = []
+            fold_best_k = []
+            fold_best_metric = []
+            fold_best_weights = []
+
+            for train_idx, val_idx in outer_cv.split(X_all, y, groups):
+                X_tr_outer, X_va_outer = X_all[train_idx], X_all[val_idx]
+                y_tr_outer, y_va_outer = y[train_idx], y[val_idx]
+                groups_tr_outer = groups[train_idx]
+
+                # Selection happens on the outer training data
+                kept, _, _ = selection_round(X_tr_outer, y_tr_outer)
+                sel = kept[m]
+
+                # Now do inner CV to tune kNN hyperparams on the selected features
+                pipe_factory = build_selection_pipeline_factory(sel)
+                # We need to manually do inner CV here since selection is already done
+                # But we can reuse nested_cv_evaluation by creating a pipeline that
+                # first selects, then does imputer/scaler/knn
+
+                # Temporarily restrict to outer training data
+                inner_results = nested_cv_evaluation(
+                    pipe_factory, X_tr_outer, y_tr_outer, groups_tr_outer
+                )
+
+                # Get best params from inner CV
+                best_params = inner_results["best_params_per_fold"]
+                best_k = int(best_params["knn__n_neighbors"].mode()[0])
+                best_metric = best_params["knn__metric"].mode()[0]
+                best_weights = best_params["knn__weights"].mode()[0]
+
+                # Train final model on full outer training data with best params
+                # and evaluate on outer validation
+                from sklearn.base import clone
+                final_pipe = clone(pipe_factory())
+                final_pipe.set_params(
+                    knn__n_neighbors=best_k,
+                    knn__metric=best_metric,
+                    knn__weights=best_weights
+                )
+                final_pipe.fit(X_tr_outer, y_tr_outer)
+                pred = final_pipe.predict(X_va_outer)
+
+                fold_f1.append(f1_score(y_va_outer, pred, average="macro", zero_division=0))
+                fold_acc.append(accuracy_score(y_va_outer, pred))
+                recall = recall_score(y_va_outer, pred, average=None, zero_division=0)
+                fold_recall.append(recall)
+                fold_best_k.append(best_k)
+                fold_best_metric.append(best_metric)
+                fold_best_weights.append(best_weights)
+
+            fold_recall = np.array(fold_recall)
+            rows.append({
+                "method": METHOD_LABELS[m],
+                "k": int(np.median(fold_best_k)),  # representative k
+                "best_metric": pd.Series(fold_best_metric).mode()[0],
+                "best_weights": pd.Series(fold_best_weights).mode()[0],
+                "n_features_kept": int(n_feat),
+                "macro_f1_mean": round(float(np.mean(fold_f1)), 4),
+                "macro_f1_std": round(float(np.std(fold_f1)), 4),
+                "accuracy_mean": round(float(np.mean(fold_acc)), 4),
+                "accuracy_std": round(float(np.std(fold_acc)), 4),
+                "recall_Q1": round(float(np.mean(fold_recall[:, 0])), 4),
+                "recall_Q2": round(float(np.mean(fold_recall[:, 1])), 4),
+                "recall_Q3": round(float(np.mean(fold_recall[:, 2])), 4),
+                "recall_Q4": round(float(np.mean(fold_recall[:, 3])), 4),
+            })
+
     # Overlap table: kept in how many of the 5 folds; plus the MI score of
     # the whole training partition (Section 3 estimator) as a reference.
     mi_full = mutual_info_classif(preprocess_pipe().fit(X_all).transform(X_all),
@@ -281,7 +410,7 @@ def run_selection_cv(X_all, y, groups, feature_names):
 
 
 # ---------------------------------------------------------------------------
-# Part B -- transformations
+# Part B -- transformations (refactored to use nested_cv_evaluation)
 # ---------------------------------------------------------------------------
 def run_transform_cv(mats, keepers, y_full, groups_full):
     rows = []
@@ -290,50 +419,50 @@ def run_transform_cv(mats, keepers, y_full, groups_full):
         X_all, y, groups = mats[rep][keep], y_full[keep], groups_full[keep]
         n_used = int(keep.sum())
         print(f"\n== {rep}: {n_used} tracks, raw dims={X_all.shape[1]}")
-        gkf = GroupKFold(n_splits=5)
+
         for treatment in ("raw", *(f"pca{d}" for d in PCA_DIMS), "lda3"):
-            f1s = {k: [] for k in K_VALUES}
-            accs = {k: [] for k in K_VALUES}
-            dims_seen = set()
-            for tr_idx, va_idx in gkf.split(X_all, y, groups):
-                X_tr, X_va = X_all[tr_idx], X_all[va_idx]
-                y_tr, y_va = y[tr_idx], y[va_idx]
-                pipe = preprocess_pipe().fit(X_tr)
-                Xtr_s, Xva_s = pipe.transform(X_tr), pipe.transform(X_va)
-                if treatment == "raw":
-                    Xtr_t, Xva_t, dim = Xtr_s, Xva_s, Xtr_s.shape[1]
-                elif treatment == "lda3":
-                    lda = LinearDiscriminantAnalysis(n_components=3).fit(Xtr_s, y_tr)
-                    Xtr_t, Xva_t = lda.transform(Xtr_s), lda.transform(Xva_s)
-                    dim = 3
-                else:
-                    d = int(treatment[3:])
-                    pca = PCA(n_components=min(d, Xtr_s.shape[1]),
-                              random_state=RANDOM_STATE).fit(Xtr_s)
-                    Xtr_t, Xva_t = pca.transform(Xtr_s), pca.transform(Xva_s)
-                    dim = min(d, Xtr_s.shape[1])
-                dims_seen.add(dim)
-                for k in K_VALUES:
-                    clf = KNeighborsClassifier(n_neighbors=k, metric="euclidean",
-                                               algorithm="brute", n_jobs=-1)
-                    clf.fit(Xtr_t, y_tr)
-                    pred = clf.predict(Xva_t)
-                    f1s[k].append(f1_score(y_va, pred, average="macro", zero_division=0))
-                    accs[k].append(accuracy_score(y_va, pred))
-            dims_desc = (f"{min(dims_seen)}-{max(dims_seen)} dims"
-                         if len(dims_seen) > 1 else f"{dims_seen.pop()} dims")
-            for k in K_VALUES:
-                rows.append({
-                    "representation": rep,
-                    "treatment": treatment,
-                    "k": k,
-                    "dims_out": dims_desc,
-                    "n_tracks_used": n_used,
-                    "macro_f1_mean": round(float(np.mean(f1s[k])), 4),
-                    "macro_f1_std": round(float(np.std(f1s[k])), 4),
-                    "accuracy_mean": round(float(np.mean(accs[k])), 4),
-                    "accuracy_std": round(float(np.std(accs[k])), 4),
-                })
+            if treatment == "raw":
+                pipe_factory = lambda: build_treatment_pipeline("scaled", random_state=RANDOM_STATE)
+            elif treatment == "lda3":
+                pipe_factory = lambda: build_treatment_pipeline("lda", random_state=RANDOM_STATE)
+            else:
+                d = min(int(treatment[3:]), X_all.shape[1])  # cap at n_features (31 engineered)
+                pipe_factory = lambda d=d: build_treatment_pipeline("pca", n_components=d, random_state=RANDOM_STATE)
+
+            results = nested_cv_evaluation(pipe_factory, X_all, y, groups)
+
+            best_params = results["best_params_per_fold"]
+            best_k = int(best_params["knn__n_neighbors"].mode()[0])
+            best_metric = best_params["knn__metric"].mode()[0]
+            best_weights = best_params["knn__weights"].mode()[0]
+
+            # Determine output dims for this treatment
+            if treatment == "raw":
+                dims_desc = f"{X_all.shape[1]} dims"
+            elif treatment == "lda3":
+                dims_desc = "3 dims"
+            else:
+                d = int(treatment[3:])
+                dims_desc = f"{min(d, X_all.shape[1])} dims"
+
+            rows.append({
+                "representation": rep,
+                "treatment": treatment,
+                "k": best_k,
+                "best_metric": best_metric,
+                "best_weights": best_weights,
+                "dims_out": dims_desc,
+                "n_tracks_used": n_used,
+                "macro_f1_mean": round(float(results["macro_f1"][0]), 4),
+                "macro_f1_std": round(float(results["macro_f1"][1]), 4),
+                "accuracy_mean": round(float(results["accuracy"][0]), 4),
+                "accuracy_std": round(float(results["accuracy"][1]), 4),
+                "recall_Q1": round(float(results["recall_per_class"][0][0]), 4),
+                "recall_Q2": round(float(results["recall_per_class"][0][1]), 4),
+                "recall_Q3": round(float(results["recall_per_class"][0][2]), 4),
+                "recall_Q4": round(float(results["recall_per_class"][0][3]), 4),
+            })
+            print(f"  {rep:10s} {treatment:6s} -> k={best_k} macro-F1={results['macro_f1'][0]:.4f}±{results['macro_f1'][1]:.4f} ({dims_desc})")
     return rows
 
 
@@ -481,7 +610,9 @@ def main():
         "elapsed_seconds": round(time.time() - t0, 1),
         "protocol": "5-fold GroupKFold by normalized artist on the training partition; "
                     "test partition unused (frozen until Section 14)",
-        "k_values": K_VALUES,
+        "k_grid": list(range(1, 32, 2)),
+        "metric_grid": ["euclidean", "manhattan"],
+        "weight_grid": ["uniform", "distance"],
         "selection": {
             "top_n": TOP_N,
             "n_tracks": int(len(X_sel)),
