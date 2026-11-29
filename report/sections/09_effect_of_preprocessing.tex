@@ -38,15 +38,15 @@ Table~\ref{tab:preprocessing_impact_ordering} compares clean-then-impute vs impu
 
 Table~\ref{tab:preprocessing_impact_families} evaluates each defect family applied in isolation against the baseline feature set (using the identical 4 feature columns across all rows to maintain a fair comparison, per project rules):
 \begin{itemize}
-    \item \textbf{C1 (Duration Sentinels):} $+0.0200 \pm 0.0389$ (noise).
+    \item \textbf{C1 (Duration Sentinels):} $+0.0146 \pm 0.0206$ (noise).
     \item \textbf{C2 (Duration Milliseconds):} $+0.0168 \pm 0.0104$ (real).
     \item \textbf{C3 (Duration Minutes):} $-0.0113 \pm 0.0247$ (noise).
-    \item \textbf{C4 (Future Years / 9999):} $-0.0098 \pm 0.0207$ (noise).
+    \item \textbf{C4 (Future Years / 9999):} $-0.0012 \pm 0.0110$ (noise).
     \item \textbf{C5 (Year Parsing):} $+0.0204 \pm 0.0341$ (noise).
-    \item \textbf{C6 (Anachronisms):} Identical to C4 ($\Delta = -0.0098$) because alignment rules were a no-op on the parsed numeric column.
-    \item \textbf{C7 (Tag/Weight), F (Drop Columns), H (Outliers):} Marked as \texttt{n/a (n\~ao afeta estas colunas)} as they affect other feature sets (genres/moods/metadata attributes) rather than the 4 core numeric columns.
+    \item \textbf{C6 (Anachronisms):} $+0.0170 \pm 0.0383$ (noise). The alignment rule reassigns \texttt{ActualYear} to the parsed \texttt{LowestYear} (43/914 values moved), so the C5 parse enters as its prerequisite input; the rule changes 605/914 rows.
+    \item \textbf{C7 (Tag/Weight), F (Drop Columns), H (Outliers):} Marked as \texttt{n/a (não afeta estas colunas)} as they affect other feature sets (genres/moods/metadata attributes) rather than the 4 core numeric columns.
 \end{itemize}
-While C1 and C5 yield the largest positive mean shifts (+0.0200 and +0.0204), they fall within their paired standard deviations; however, C2 (Duration Milliseconds) yields a small but statistically real improvement ($+0.0168 \pm 0.0104$).
+While C5 and C6 yield the largest positive mean shifts (+0.0204 and +0.0170), they fall within their paired standard deviations; however, C2 (Duration Milliseconds) yields a small but statistically real improvement ($+0.0168 \pm 0.0104$).
 
 \input{tables/tab_preprocessing_impact_families}
 

@@ -45,17 +45,35 @@ def macro_f1_score(y_true, y_pred):
     return f1_score(y_true, y_pred, average='macro', zero_division=0)
 
 def load_training_data():
-    """Load the 914 training tracks with raw numerical features from metadata.csv."""
+    """Load the 914 training tracks reading numeric columns from metadata.csv as-is.
+
+    Numerical columns from metadata.csv as specified:
+      - Duration, ActualYear, LowestYear, Relevance (classic physical/temporal)
+      - Sample (numeric 1.0/0.0 with NaNs)
+      - num_Genres, num_MoodsAll (numeric count features with NaNs)
+    """
+    from config import METADATA_CSV, CLEAN_DIR
     train_path = CLEAN_DIR / "train_cleaned.parquet"
     train_df = pd.read_parquet(train_path)
 
-    # Raw numerical columns from metadata.csv as read
-    feature_cols = ['Duration', 'ActualYear', 'LowestYear', 'Relevance']
-    # Convert to numeric, coercing errors to NaN (will be imputed)
-    X = train_df[feature_cols].apply(pd.to_numeric, errors='coerce').to_numpy(dtype=float)
+    # Load raw metadata, keep first duplicate to mirror pipeline 1323 unique rows
+    raw_meta = pd.read_csv(METADATA_CSV, dtype=str, keep_default_na=True)
+    raw_meta = raw_meta.drop_duplicates('Audio_Song', keep='first').reset_index(drop=True)
 
-    target_col = 'Quadrant'
-    y = train_df[target_col].to_numpy()
+    # All numeric columns from metadata.csv as specified
+    feature_cols = ['Duration', 'ActualYear', 'LowestYear', 'Relevance',
+                    'Sample', 'num_Genres', 'num_MoodsAll']
+
+    raw_features = raw_meta[['Audio_Song'] + feature_cols]
+    raw_subset = raw_features.copy()
+    # Handle mixed string dates in LowestYear (e.g. '1994-??-??' or '11/01/2000') to extract 4-digit year
+    raw_subset['LowestYear'] = raw_subset['LowestYear'].astype(str).str.extract(r'(\d{4})')[0]
+
+    merged = pd.merge(train_df[['Audio_Song', 'Quadrant']], raw_subset,
+                      on='Audio_Song', how='left')
+
+    X = merged[feature_cols].apply(pd.to_numeric, errors='coerce').to_numpy(dtype=float)
+    y = merged['Quadrant'].to_numpy()
 
     return X, y, feature_cols
 

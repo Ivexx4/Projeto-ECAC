@@ -4,10 +4,11 @@
 In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classifier} was evaluated under two strict 5-fold protocols across the 914 training tracks (Table~\ref{tab:experiment1_cv}), with hyperparameters chosen via nested cross-validation inside each fold:
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
     \item \textbf{5-Fold StratifiedKFold (Class-Stratified)}:
-    Macro-$F_1 = \mathbf{0.3103} \pm 0.0380$ (Accuracy of $41.69\% \pm 4.61\%$);
+    Macro-$F_1 = \mathbf{0.2900} \pm 0.0312$ (Accuracy of $36.87\% \pm 1.88\%$);
     \item \textbf{5-Fold GroupKFold (Grouped by Normalized Artist)}:
-    Macro-$F_1 = \mathbf{0.3043} \pm 0.0079$ (Accuracy of $38.95\% \pm 1.45\%$);
-    \item \textbf{Observed Gap}: The absolute discrepancy is only $\mathbf{0.60\%}$ in Macro-$F_1$ ($2.74\%$ in Accuracy). This small gap occurs because the baseline operates exclusively on physical catalog metadata (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance}), which contain no vocal acoustic timbre information. When audio features are introduced (Section~\ref{sec:learned_representations}), the gap widens substantially.
+    Macro-$F_1 = \mathbf{0.3216} \pm 0.0260$ (Accuracy of $40.15\% \pm 2.90\%$);
+    \item \textbf{Observed Gap}: The absolute discrepancy is $\mathbf{0.0316}$ in Macro-$F_1$ ($3.28$ percentage points in Accuracy). On the physical metadata features alone, both protocols perform at a comparable, low level, so the gap does not yet separate the two questions.
+    \item \textbf{Audio Measurement (gap claim tested)}: With 2048-dimensional PANNs CNN14 embeddings stacked onto the metadata features (Table~\ref{tab:experiment1_cv_audio}, \texttt{experiment1\_detailed.json}), both protocols rise by $\approx 28$ points in Accuracy ($64.87\% \pm 3.41\%$ Stratified, $65.22\% \pm 5.53\%$ Grouped), and the protocol gap \emph{collapses} rather than widens: $0.0193$ in Macro-$F_1$ ($0.35$ points in Accuracy). This contradicts the expectation that acoustic features, memorizing studio signatures, would inflate the artist-isolation gap; with informative audio embeddings the two protocols nearly coincide.
 \end{enumerate}
 
 \input{tables/tab_experiment1_cv.tex}

@@ -15,7 +15,7 @@ The 90 tracks with qualifiers (\texttt{remastered}, \texttt{live}, \texttt{acous
 No clone crosses the test boundary, but 219 test tracks share an artist with training (Section~\ref{subsec:3_5}), mandating artist-aware \texttt{GroupKFold}.
 
 \subsubsection{Graphophonetic Artist Variants}
-We detected \textbf{43 spelling variants} and 120 capitalization inconsistencies. The canonical \texttt{normalize\_text} function (lowercase, whitespace and punctuation removal) keeps each artist within a single fold.
+We detected \textbf{27 spelling variant groups} and 31 capitalization variant groups. The canonical \texttt{normalize\_text} function (lowercase, whitespace and punctuation removal) keeps each artist within a single fold.
 
 \subsubsection{Adopted Decisions and Justification}
 (i) Removal of the 25 exact clones; (ii) systematic artist normalization; (iii) preservation of legitimate rerecordings and live versions.
@@ -41,10 +41,10 @@ Imputing \texttt{Duration} by mean or median alone induces a \textbf{negative bi
 \subsection{Numerical Errors and Inconsistencies}\label{subsec:4_3_erros}
 
 \subsubsection{Impossible Values}
-A total of 109 legacy sentinels ($-1.0$, $0$, $9999$) were converted to \texttt{NaN} for statistical imputation; 71 durations in milliseconds ($> 5\,000\text{ s}$) and 36 in minutes ($< 15\text{ s}$) were converted to seconds; and 28 future years ($> 2026$) were eliminated.
+A total of 120 legacy sentinels ($-1.0$, $0$, $9999$; 88 in the training partition, 32 in the held-out test) were converted to \texttt{NaN} for statistical imputation; 60 durations in milliseconds ($> 5\,000\text{ s}$; 46/14) and 25 in minutes ($< 15\text{ s}$; 18/7) were converted to seconds; and 28 future years ($> 2026$; 18/10) were eliminated. Counts are corpus-wide (train/test) as audited in Table~\ref{tab:cleaning_audit}.
 
 \subsubsection{Inter-Column Relational Errors}
-We identified \textbf{47 anachronisms} where $\texttt{ActualYear} < \texttt{LowestYear}$; the rule $\texttt{ActualYear} \ge \texttt{LowestYear}$ aligned the release date to the oldest record.
+We identified \textbf{55 anachronisms} where $\texttt{ActualYear} < \texttt{LowestYear}$ (43 in the training partition, 12 in the held-out test); the rule $\texttt{ActualYear} \ge \texttt{LowestYear}$ aligned the release date to the oldest record, matching the count audited in Table~\ref{tab:cleaning_audit}.
 
 \subsection{Outlier Detection and Audit}\label{subsec:4_4_outliers}
 

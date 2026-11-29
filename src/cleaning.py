@@ -318,18 +318,19 @@ def fit_imputation(train: pd.DataFrame) -> Dict[str, float]:
 def apply_imputation(df: pd.DataFrame, stats: Dict[str, float],
                      partition: str, audit: Dict = None) -> pd.DataFrame:
     """
-    Apply the training-fold medians to a partition. For Duration, the
-    Boolean indicator `Duration_is_missing` is added before imputation so
-    the MNAR mechanism stays visible to the model (Section 4.2).
+    Section 4.2 — missing values are KEPT as NaN in the cleaned outputs.
+    Median imputation is no longer baked into the data files; it is fitted
+    strictly inside each cross-validation fold by the in-Pipeline imputer
+    (Sections 7-8 and 9-11). For Duration, the Boolean indicator
+    `Duration_is_missing` is recorded here so the MNAR mechanism stays
+    visible to the model. `stats` (train medians) is retained for the audit
+    trail only.
     """
     df = df.copy()
     df['Relevance'] = pd.to_numeric(df['Relevance'], errors='coerce')
-    df['Relevance'] = df['Relevance'].fillna(stats['Relevance'])
-    df['ActualYear_Clean'] = df['ActualYear_Clean'].fillna(stats['ActualYear_Clean'])
     df['Duration_is_missing'] = df['Duration_Clean'].isna().astype(int)
-    df['Duration_Clean'] = df['Duration_Clean'].fillna(stats['Duration_Clean'])
     if audit is not None:
-        audit[f'duration_imputed_from_{partition}_median'] = True
+        audit[f'duration_missing_indicator_{partition}'] = int(df['Duration_is_missing'].sum())
     return df
 
 def drop_low_value_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -568,15 +569,16 @@ def emit_cleaning_audit_tex(audit: Dict, out_path: Path) -> None:
         return str(val)
     rows.append(('Tag/weight list mismatch (C7)', (sum_tw('tag_weight_mismatches_train'), sum_tw('tag_weight_mismatches_test'))))
 
-    # imputation medians (train)
+    # imputation medians (train fold reference)
     imp = g('imputation_stats_train', default={})
     if isinstance(imp, dict):
-        imp_str = (f"median: Relevance {imp.get('Relevance', '--')}, "
+        imp_str = (f"Kept as NaN in outputs; median imputer inside CV folds. "
+                   f"Train-fold reference medians: Relevance {imp.get('Relevance', '--')}, "
                    f"Year {imp.get('ActualYear_Clean', '--')}, "
                    f"Duration {imp.get('Duration_Clean', '--')} s")
     else:
         imp_str = '--'
-    rows.append(('Imputation fitted on train fold', ('--', imp_str)))
+    rows.append(('Imputation policy (per-fold Pipeline)', ('--', imp_str)))
 
     # outlier audit (train)
     r_t = g('Relevance_outliers_tukey_train')
@@ -748,7 +750,8 @@ def main():
     test = apply_imputation(test, stats, 'test', audit)
     train = drop_low_value_columns(train)
     test = drop_low_value_columns(test)
-    audit['imputed_partitions'] = ['train', 'test (with train-fold statistics)']
+    audit['imputed_partitions'] = ['train (NaN kept; in-Pipeline fold imputation)',
+                                   'test (NaN kept; in-Pipeline fold imputation)']
 
     # [6] 4.4 Outlier audit (train partition, N=914)
     print("\n[6] Auditing outliers (Tukey / Z / MAD / K-Means / DBSCAN)...")

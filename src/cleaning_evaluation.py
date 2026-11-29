@@ -222,54 +222,131 @@ def build_detectors(raw, raw_d, clean, test_ids):
     return d, c3_cells
 
 
-def univariate_outlier_flags(series: pd.Series) -> set:
-    """Union of Tukey (1.5 x IQR), Z > 3.0 and modified-Z > 3.5 flags."""
+def fit_univariate_outlier_fences(series: pd.Series) -> dict:
+    """Fit Tukey (1.5xIQR), Z-Score (|z|>3) and modified-Z (|M|>3.5) fences strictly on train fold data."""
     v = series.dropna()
-    idx = set()
     q1, q3 = v.quantile([0.25, 0.75])
     iqr = q3 - q1
-    idx |= set(v[(v < q1 - 1.5 * iqr) | (v > q3 + 1.5 * iqr)].index)
-    z = (v - v.mean()) / v.std()
-    idx |= set(v[z.abs() > 3.0].index)
     med = v.median()
     mad = (v - med).abs().median()
-    idx |= set(v[(v - med).abs() > 3.5 * 1.4826 * mad].index)
+    mean = v.mean()
+    std = v.std(ddof=0)
+    return {
+        'tukey_low': q1 - 1.5 * iqr, 'tukey_high': q3 + 1.5 * iqr,
+        'mean': mean, 'std': std,
+        'med': med, 'mad': mad
+    }
+
+
+def apply_univariate_outlier_flags(series: pd.Series, fences: dict) -> set:
+    """Apply train-fitted outlier fences to any series (train or full corpus)."""
+    v = series.dropna()
+    idx = set()
+    # Tukey 1.5 x IQR
+    idx |= set(v[(v < fences['tukey_low']) | (v > fences['tukey_high'])].index)
+    # Z-Score > 3.0
+    if fences['std'] and fences['std'] > 0:
+        z = (v - fences['mean']) / fences['std']
+        idx |= set(v[z.abs() > 3.0].index)
+    # Modified Z-Score > 3.5
+    if fences['mad'] and fences['mad'] > 0:
+        mod_z = (v - fences['med']).abs() / (1.4826 * fences['mad'])
+        idx |= set(v[mod_z > 3.5].index)
     return idx
 
 
-def build_h_detectors(clean):
-    """H1/H2: DBSCAN noise on standardized [Relevance, Duration_Clean].
-    H3-H5: univariate outlier flags on the full clean corpus."""
+def build_h_detectors(clean, test_ids):
+    """
+    Leak-free detector fitting for H1-H5 (Task 3 requirement):
+    Scaler, DBSCAN and univariate outlier fences are fitted STRICTLY on the
+    training partition (914 tracks outside test_ids). Test tracks are evaluated
+    against the train-fitted models/fences.
+
+    DBSCAN test assignment rule (documented):
+      A test point in standardized [Relevance, Duration_Clean] space is assigned
+      to a cluster if its Euclidean distance to the nearest training CORE point is
+      <= eps (DBSCAN_EPS=1.35). Otherwise, it is flagged as noise (-1).
+
+    Univariate outlier fences (H3-H5):
+      Tukey 1.5xIQR, Z > 3.0, and modified-Z > 3.5 fences are fitted on train rows
+      only, then applied across all rows.
+    """
     d = {}
+
+    # Separate train partition (outside test_ids)
+    train_mask = ~clean['Audio_Song'].isin(test_ids)
+
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')
-        from sklearn.cluster import KMeans, DBSCAN
+        from sklearn.cluster import DBSCAN
         from sklearn.preprocessing import StandardScaler
-        X = pd.DataFrame({
-            'Relevance': _num(clean['Relevance']),
-            'Duration_Clean': _num(clean['Duration_Clean'])})
-        X = X.fillna(X.mean())
-        Xs = StandardScaler().fit_transform(X)
-        db = DBSCAN(eps=DBSCAN_EPS, min_samples=DBSCAN_MINPTS).fit(Xs)
-        noise_idx = list(clean.index[db.labels_ == -1])
-        noise_ids = set(clean.loc[noise_idx, 'Audio_Song'])
-        d['H1'] = {'type': 'row', 'flagged': noise_ids,
-                   'desc': 'Bivariate shift (DBSCAN noise)'}
-        d['H2'] = {'type': 'row', 'flagged': noise_ids,
-                   'desc': 'Relational discrepancy (DBSCAN noise)'}
 
-    dur_f = univariate_outlier_flags(_num(clean['Duration_Clean']))
-    rel_f = univariate_outlier_flags(_num(clean['Relevance']))
-    yea_f = univariate_outlier_flags(_num(clean['ActualYear_Clean']))
-    dur_f, rel_f, yea_f = list(dur_f), list(rel_f), list(yea_f)
+        X_full = pd.DataFrame({
+            'Relevance': _num(clean['Relevance']),
+            'Duration_Clean': _num(clean['Duration_Clean'])
+        })
+
+        X_train = X_full[train_mask].copy()
+
+        # Fit imputer (mean/median) and scaler ONLY on train partition
+        train_means = X_train.mean()
+        X_train_imp = X_train.fillna(train_means)
+        scaler = StandardScaler().fit(X_train_imp)
+        X_train_scaled = scaler.transform(X_train_imp)
+
+        # Fit DBSCAN on train partition only
+        db = DBSCAN(eps=DBSCAN_EPS, min_samples=DBSCAN_MINPTS).fit(X_train_scaled)
+
+        # Train noise points
+        train_indices = clean.index[train_mask]
+        train_noise_idx = set(train_indices[db.labels_ == -1])
+
+        # Identify core samples from train fit
+        core_sample_indices = db.core_sample_indices_
+        core_pts = X_train_scaled[core_sample_indices]
+
+        # Apply to test tracks using documented nearest-core-point <= eps rule
+        test_indices = clean.index[~train_mask]
+        X_test = X_full[~train_mask].copy()
+        X_test_imp = X_test.fillna(train_means)
+        X_test_scaled = scaler.transform(X_test_imp)
+
+        test_noise_idx = set()
+        if len(core_pts) > 0 and len(X_test_scaled) > 0:
+            # Pairwise distance from each test point to all train core points
+            diff = X_test_scaled[:, np.newaxis, :] - core_pts[np.newaxis, :, :]
+            dists = np.sqrt(np.sum(diff ** 2, axis=2))
+            min_dists = np.min(dists, axis=1)
+            # Flag test point as noise if nearest train core point is > eps
+            test_noise_mask = min_dists > DBSCAN_EPS
+            test_noise_idx = set(test_indices[test_noise_mask])
+
+        all_noise_idx = sorted(list(train_noise_idx | test_noise_idx))
+        noise_ids = set(clean.loc[all_noise_idx, 'Audio_Song'])
+
+        d['H1'] = {'type': 'row', 'flagged': noise_ids,
+                   'desc': 'Bivariate shift (DBSCAN noise, train-fitted)'}
+        d['H2'] = {'type': 'row', 'flagged': noise_ids,
+                   'desc': 'Relational discrepancy (DBSCAN noise, train-fitted)'}
+
+    # Univariate outlier fences fitted on train partition only
+    dur_fences = fit_univariate_outlier_fences(_num(clean.loc[train_mask, 'Duration_Clean']))
+    rel_fences = fit_univariate_outlier_fences(_num(clean.loc[train_mask, 'Relevance']))
+    yea_fences = fit_univariate_outlier_fences(_num(clean.loc[train_mask, 'ActualYear_Clean']))
+
+    dur_f = apply_univariate_outlier_flags(_num(clean['Duration_Clean']), dur_fences)
+    rel_f = apply_univariate_outlier_flags(_num(clean['Relevance']), rel_fences)
+    yea_f = apply_univariate_outlier_flags(_num(clean['ActualYear_Clean']), yea_fences)
+
     ids = set(clean['Audio_Song'])
-    d['H3'] = {'type': 'row', 'flagged': ids & set(clean.loc[dur_f, 'Audio_Song']),
-               'desc': 'Record beyond duration range (univariate)'}
-    d['H4'] = {'type': 'row', 'flagged': ids & set(clean.loc[rel_f, 'Audio_Song']),
-               'desc': 'Relevance beyond scale (univariate)'}
-    d['H5'] = {'type': 'row', 'flagged': ids & set(clean.loc[yea_f, 'Audio_Song']),
-               'desc': 'Year before catalog start (univariate)'}
-    return d, noise_idx
+    d['H3'] = {'type': 'row', 'flagged': ids & set(clean.loc[list(dur_f), 'Audio_Song']),
+               'desc': 'Record beyond duration range (univariate, train-fitted)'}
+    d['H4'] = {'type': 'row', 'flagged': ids & set(clean.loc[list(rel_f), 'Audio_Song']),
+               'desc': 'Relevance beyond scale (univariate, train-fitted)'}
+    d['H5'] = {'type': 'row', 'flagged': ids & set(clean.loc[list(yea_f), 'Audio_Song']),
+               'desc': 'Year before catalog start (univariate, train-fitted)'}
+
+    return d, all_noise_idx
 
 
 def evaluate_families(d, clean, tr, tc, test_ids):
@@ -572,7 +649,7 @@ def main():
     raw, raw_d, tr, tc, test_ids, clean = load_data()
 
     d, _ = build_detectors(raw, raw_d, clean, test_ids)
-    h, noise_idx = build_h_detectors(clean)
+    h, noise_idx = build_h_detectors(clean, test_ids)
     d.update(h)
     fam = evaluate_families(d, clean, tr, tc, test_ids)
 

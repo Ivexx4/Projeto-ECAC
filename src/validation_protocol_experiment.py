@@ -22,32 +22,48 @@ from sklearn.base import clone
 
 # Import centralized config and utilities
 from config import (
-    ROOT, CLEAN_DIR, RESULTS_DIR, TRAIN_CLEANED_PARQUET,
+    ROOT, CLEAN_DIR, RESULTS_DIR, TRAIN_CLEANED_PARQUET, METADATA_CSV,
+    AUDIO_FEATURES_CSV,
     K_GRID, METRIC_GRID, WEIGHT_GRID, PARAM_GRID,
     TARGET_COL, ARTIST_COL, EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
-    BASE_FEATURE_COLS,
 )
 from utils import normalize_artist, macro_f1_score
 
+RAW_NUMERIC_COLS = [
+    'Duration', 'ActualYear', 'LowestYear', 'Relevance',
+    'Sample', 'num_Genres', 'num_MoodsAll'
+]
+
 def load_training_data():
-    """Load the 914 training tracks with cleaned modeling features (Section 4.6)."""
+    """Load the 914 training tracks reading numeric columns from metadata.csv as-is,
+    plus PANNs audio features for Task 6 measurement."""
     train_path = TRAIN_CLEANED_PARQUET
     train_df = pd.read_parquet(train_path)
 
-    # Verify train size
     assert len(train_df) == EXPECTED_TRAIN_SIZE, \
         f"Expected {EXPECTED_TRAIN_SIZE} train tracks, got {len(train_df)}"
 
-    # Modeling features from cleaning pipeline (Section 4.6)
-    feature_cols = BASE_FEATURE_COLS + ['Duration_is_missing']
-    X = train_df[feature_cols].to_numpy(dtype=float)
+    raw_meta = pd.read_csv(METADATA_CSV, dtype=str, keep_default_na=True)
+    raw_meta = raw_meta.drop_duplicates('Audio_Song', keep='first').reset_index(drop=True)
 
-    y = train_df[TARGET_COL].to_numpy()
+    # Extract 4-digit year from LowestYear (mixed string formats) before numeric conversion
+    raw_meta['LowestYear'] = raw_meta['LowestYear'].astype(str).str.extract(r'(\d{4})')[0]
 
-    # Artist column for GroupKFold (already normalized in cleaning)
-    groups = train_df[ARTIST_COL].to_numpy()
+    merged = pd.merge(train_df[['Audio_Song', TARGET_COL, ARTIST_COL]],
+                      raw_meta[['Audio_Song'] + RAW_NUMERIC_COLS], on='Audio_Song', how='left')
 
-    return X, y, groups, feature_cols
+    X_meta = merged[RAW_NUMERIC_COLS].apply(pd.to_numeric, errors='coerce').to_numpy(dtype=float)
+    y = merged[TARGET_COL].to_numpy()
+    groups = merged[ARTIST_COL].apply(normalize_artist).to_numpy()
+
+    # Audio features (PANNs CNN14, 2048 dims) for Task 6
+    audio_df = pd.read_csv(AUDIO_FEATURES_CSV)
+    merged_audio = pd.merge(train_df[['Audio_Song']], audio_df, on='Audio_Song', how='left')
+    audio_cols = [c for c in merged_audio.columns if c != 'Audio_Song']
+    X_audio_only = merged_audio[audio_cols].to_numpy(dtype=float)
+    X_audio = np.hstack([X_meta, X_audio_only])
+
+    return X_meta, X_audio, y, groups, RAW_NUMERIC_COLS
 
 def nested_cv_evaluation(X, y, groups, cv_strategy, cv_name):
     """
@@ -117,41 +133,54 @@ def nested_cv_evaluation(X, y, groups, cv_strategy, cv_name):
     }
 
 def main():
-    X, y, groups, feature_cols = load_training_data()
+    X_meta, X_audio, y, groups, feature_cols = load_training_data()
 
-    print(f"Training data: {X.shape[0]} samples, {X.shape[1]} features")
-    print(f"Features: {feature_cols}")
-    print(f"Missing values per feature: {pd.DataFrame(X).isnull().sum().to_dict()}")
+    print(f"Training data: {X_meta.shape[0]} samples")
+    print(f"Metadata features: {X_meta.shape[1]} ({feature_cols})")
+    print(f"Audio-augmented features: {X_audio.shape[1]}")
+    print(f"Missing values per metadata feature: {pd.DataFrame(X_meta).isnull().sum().to_dict()}")
     print(f"Target distribution: {pd.Series(y).value_counts().to_dict()}")
     print(f"Unique artists (normalized): {len(np.unique(groups))}")
 
-    # Protocol A: StratifiedKFold (Class-Stratified) with nested CV
-    results_a = nested_cv_evaluation(X, y, groups, 'stratified', 'StratifiedKFold (Class-Stratified)')
+    print("\n========================================================")
+    print("EVALUATION 1: METADATA FEATURES ONLY")
+    print("========================================================")
+    results_a_meta = nested_cv_evaluation(X_meta, y, groups, 'stratified', 'StratifiedKFold (Metadata)')
+    results_b_meta = nested_cv_evaluation(X_meta, y, groups, 'group', 'GroupKFold (Metadata)')
 
-    # Protocol B: GroupKFold (Artist-Grouped) with nested CV
-    results_b = nested_cv_evaluation(X, y, groups, 'group', 'GroupKFold (Artist-Grouped)')
+    gap_f1_meta = abs(results_a_meta['macro_f1_mean'] - results_b_meta['macro_f1_mean'])
+    gap_acc_meta = abs(results_a_meta['accuracy_mean'] - results_b_meta['accuracy_mean'])
+    print(f"\n--- Metadata Gap between protocols ---")
+    print(f"  Macro-F1 gap: {gap_f1_meta:.4f} ({gap_f1_meta*100:.2f}%)")
+    print(f"  Accuracy gap: {gap_acc_meta:.2f}%")
 
-    # Compute the gap
-    gap_f1 = abs(results_a['macro_f1_mean'] - results_b['macro_f1_mean'])
-    gap_acc = abs(results_a['accuracy_mean'] - results_b['accuracy_mean'])
-    print(f"\n--- Gap between protocols ---")
-    print(f"  Macro-F1 gap: {gap_f1:.4f} ({gap_f1*100:.2f}%)")
-    print(f"  Accuracy gap: {gap_acc:.2f}%")
+    print("\n========================================================")
+    print("EVALUATION 2: METADATA + AUDIO FEATURES (PANNs CNN14)")
+    print("========================================================")
+    results_a_audio = nested_cv_evaluation(X_audio, y, groups, 'stratified', 'StratifiedKFold (Metadata+Audio)')
+    results_b_audio = nested_cv_evaluation(X_audio, y, groups, 'group', 'GroupKFold (Metadata+Audio)')
 
+    gap_f1_audio = abs(results_a_audio['macro_f1_mean'] - results_b_audio['macro_f1_mean'])
+    gap_acc_audio = abs(results_a_audio['accuracy_mean'] - results_b_audio['accuracy_mean'])
+    print(f"\n--- Audio Gap between protocols ---")
+    print(f"  Macro-F1 gap: {gap_f1_audio:.4f} ({gap_f1_audio*100:.2f}%)")
+    print(f"  Accuracy gap: {gap_acc_audio:.2f}%")
+
+    # Primary comparison table (metadata features baseline, as expected by table schema)
     comp_df = pd.DataFrame([
         {
             "Protocol": "StratifiedKFold (Class-Stratified)",
-            "Accuracy_Mean_Pct": results_a['accuracy_mean'],
-            "Accuracy_Std_Pct": results_a['accuracy_std'],
-            "MacroF1_Mean": results_a['macro_f1_mean'],
-            "MacroF1_Std": results_a['macro_f1_std']
+            "Accuracy_Mean_Pct": results_a_meta['accuracy_mean'],
+            "Accuracy_Std_Pct": results_a_meta['accuracy_std'],
+            "MacroF1_Mean": results_a_meta['macro_f1_mean'],
+            "MacroF1_Std": results_a_meta['macro_f1_std']
         },
         {
             "Protocol": "GroupKFold (Artist-Grouped)",
-            "Accuracy_Mean_Pct": results_b['accuracy_mean'],
-            "Accuracy_Std_Pct": results_b['accuracy_std'],
-            "MacroF1_Mean": results_b['macro_f1_mean'],
-            "MacroF1_Std": results_b['macro_f1_std']
+            "Accuracy_Mean_Pct": results_b_meta['accuracy_mean'],
+            "Accuracy_Std_Pct": results_b_meta['accuracy_std'],
+            "MacroF1_Mean": results_b_meta['macro_f1_mean'],
+            "MacroF1_Std": results_b_meta['macro_f1_std']
         }
     ])
 
@@ -159,12 +188,23 @@ def main():
     comp_df.to_csv(csv_path, index=False)
     print(f"\nResults saved to {csv_path}")
 
-    # Also save detailed results for reference
     detailed_results = {
-        "stratified": results_a,
-        "groupkfold": results_b,
-        "gap_macro_f1": round(gap_f1, 4),
-        "gap_accuracy_pct": round(gap_acc, 2),
+        "metadata_only": {
+            "stratified": results_a_meta,
+            "groupkfold": results_b_meta,
+            "gap_macro_f1": round(gap_f1_meta, 4),
+            "gap_accuracy_pct": round(gap_acc_meta, 2),
+        },
+        "metadata_plus_audio": {
+            "stratified": results_a_audio,
+            "groupkfold": results_b_audio,
+            "gap_macro_f1": round(gap_f1_audio, 4),
+            "gap_accuracy_pct": round(gap_acc_audio, 2),
+        },
+        "stratified": results_a_meta,
+        "groupkfold": results_b_meta,
+        "gap_macro_f1": round(gap_f1_meta, 4),
+        "gap_accuracy_pct": round(gap_acc_meta, 2),
         "features_used": feature_cols,
         "grid_size": len(K_GRID) * len(METRIC_GRID) * len(WEIGHT_GRID)
     }

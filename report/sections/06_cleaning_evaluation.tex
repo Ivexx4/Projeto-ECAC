@@ -33,15 +33,7 @@ expected:
     has no rule that inspects title text, so recall is 0.000.
 \end{itemize}
 
-The H-family is split between a bivariate and a univariate signal.
-\textbf{H1} (bivariate shift) and \textbf{H2} (relational discrepancy) are
-targeted by the DBSCAN stage, which isolates 3 noise points in the
-standardized \([Relevance, Duration]\) plane; neither target point falls in
-that noise set, so both have recall 0.000.  \textbf{H3}, \textbf{H4} and
-\textbf{H5} are each recovered by the univariate outlier union
-(Tukey $\cup$ $|Z|{>}3.0$ $\cup$ modified-$|Z|{>}3.5$) at the row level
-(recall 1.000 each), at the cost of low precision because the flags sweep many
-tracks (0.026, 0.009 and 0.040 respectively).
+The H-family is split between a bivariate and a univariate signal, now fitted strictly on the training partition and applied to the full corpus. \textbf{H1} (bivariate shift) and \textbf{H2} (relational discrepancy) are targeted by the DBSCAN stage, which is fitted on the training fold only (scaler + DBSCAN with $\varepsilon{=}1.35$, $min\_samples{=}5$); new points are assigned to the nearest train \emph{core} point and marked noise if that distance exceeds $\varepsilon$. On the full corpus this yields 9 noise points; neither of the two annotated target points falls in that set, so both have recall 0.000.  \textbf{H3}, \textbf{H4} and \textbf{H5} are each recovered by the univariate outlier union (Tukey $\cup$ $|Z|{>}3.0$ $\cup$ modified-$|Z|{>}3.5$) with fences fitted on the training fold and applied to the full corpus (recall 1.000 each), at the cost of low precision because the flags sweep many tracks (0.023, 0.006 and 0.036 respectively).
 
 \input{tables/tab_benchmark_defects.tex}
 
@@ -107,8 +99,9 @@ noting.  First, recall for the H-family univariate rules is perfect but their
 precision is low because the flag rules are intentionally wide; the same flags
 that catch H3--H5 sweep hundreds of ordinary tracks, so any deployment that
 acted on them indiscriminately would produce many false alarms.  Second, the
-DBSCAN stage (H1/H2) is sensitive to its \((\varepsilon, min\_samples)\)
-choice; the three noise points it isolates are legitimate catalog extremes,
-so the stage is better read as an exploratory diagnostic than as a
-definitive detector.  Neither limitation affects the B- and C-family
+DBSCAN stage (H1/H2) is now fitted only on the training partition, with new
+points assigned to the nearest train core point and marked noise if that
+distance exceeds $\varepsilon$; the 9 noise points it isolates are legitimate
+catalog extremes, so the stage is better read as an exploratory diagnostic than
+as a definitive detector.  Neither limitation affects the B- and C-family
 results, which are the rules that do most of the actual cleaning work.
