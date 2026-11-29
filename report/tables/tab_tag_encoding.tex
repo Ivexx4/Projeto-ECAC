@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Section 10.5: Metadata tag column evaluation with per-fold vocabulary (5-fold nested GroupKFold by artist, binary multi-label encoding via CountVectorizer(min\_df=2), StandardScaler(with\_mean=False), KNN grid 64 combinations). Target labels encoded with LabelEncoder for kNN predict\_proba compatibility; metrics invariant.}
+    \label{tab:tag_encoding}
+    \begin{tabular}{l c c c c c}
+        \toprule
+        \textbf{Column} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{Best $k$} & \textbf{Best Metric} & \textbf{Best Weights} \\
+        \midrule
+        Genres       & 0.4888 $\pm$ 0.0596 & 0.5668 $\pm$ 0.0629 & 13 / 11 / 23 / 9 / 15 & eucl. / manh. / eucl. / eucl. / eucl. & distance \\
+        Themes       & 0.6226 $\pm$ 0.0479 & 0.7342 $\pm$ 0.0293 & 9 / 11 / 13 / 11 / 15 & eucl. / manh. / manh. / manh. / eucl. & distance \\
+        Styles       & 0.5936 $\pm$ 0.0288 & 0.6389 $\pm$ 0.0177 & 3 / 5 / 7 / 5 / 3 & eucl. / manh. / eucl. / eucl. / manh. & distance \\
+        Moods        & 0.8027 $\pm$ 0.0131 & 0.8501 $\pm$ 0.0227 & 1 / 3 / 1 / 1 / 3 & manh. / manh. / manh. / manh. / manh. & uniform / distance / uniform / uniform / distance \\
+        MoodsAll     & 0.8008 $\pm$ 0.0173 & 0.8588 $\pm$ 0.0255 & 3 / 3 / 3 / 3 / 1 & manh. / eucl. / manh. / manh. / manh. & distance / distance / distance / distance / uniform \\
+        \bottomrule
+    \end{tabular}
+\end{table}
