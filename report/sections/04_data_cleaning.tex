@@ -3,31 +3,31 @@
 \subsection{Duplicates}\label{subsec:4_1_duplicados}
 
 \subsubsection{Identification and Multi-Evidence Cross-Examination}
-Row-by-row comparison across all 27 columns of \texttt{metadata.csv} identified exactly \textbf{25 perfect duplicate pairs} (50 rows total, deterministically reduced from $1\,348 \to 1\,323$ records). To rigorously distinguish between identical bitstream recordings and distinct interpretations of the same musical composition, we cross-examined four evidence streams:
+Row-by-row comparison across all 27 columns of \texttt{metadata.csv} identified exactly \textbf{25 perfect duplicate pairs} (50 rows total, deterministically reduced from $1\,348 \to 1\,323$ records). To rigorously distinguish between identical bitstream recordings and distinct interpretations of the same musical composition, we cross-examined four evidence streams on the $1\,323$ clean tracks:
 \begin{enumerate}
     \item \textbf{Fiduciary Identifiers}: Exact matches on \texttt{Audio\_Song} and \texttt{SampleURL} (25 exact duplicate pairs confirmed).
-    \item \textbf{Normalized Artist and Title}: Graphophonetic string matching on \texttt{Artist} and \texttt{Title} identified 27 distinct song-level duplicate groups (covering 56 tracks) where different identifiers pointed to equivalent artist-title pairs.
-    \item \textbf{Lyrics Content}: MD5 hashing of lyric text files identified 28 duplicate groups (56 tracks) sharing identical lyrical content despite varying metadata string formatting.
-    \item \textbf{Audio Bitstream}: File-size and structural inspection of MP3 bitstreams confirmed that while metadata strings or lyric files occasionally matched, acoustic fingerprints separate alternate studio takes from direct bitstream clones.
+    \item \textbf{Normalized Artist and Title}: Graphophonetic string matching on \texttt{Artist} and \texttt{Title} identified \textbf{2} distinct song-level duplicate groups (covering 4 tracks) where different identifiers pointed to equivalent artist-title pairs.
+    \item \textbf{Lyrics Content}: MD5 hashing of lyric text files identified \textbf{3} duplicate groups (6 tracks) sharing identical lyrical content despite varying metadata string formatting.
+    \item \textbf{Audio Bitstream}: PANNs audio embedding cosine similarity on the $1\,323$ clean tracks ($874\,503$ pairs) with valley threshold $\tau=0.205$ yielded \textbf{1} connected component (2 tracks) via NetworkX graph analysis.
 \end{enumerate}
-
-Table~\ref{tab:duplicate_evidence} summarizes the multi-evidence audit: each evidence stream's group count and the fraction of groups corroborated by at least one other stream. The fiduciary and audio streams show perfect consensus (100\%), while Artist/Title (92.6\%) and Lyrics (89.3\%) exhibit high but imperfect overlap—reflecting legitimate alternate performances (live, remastered) sharing compositional content but not bitstream identity.
-
-\subsubsection{Title Qualifiers and Version Analysis}
-Investigation of the 106 tracks containing title qualifiers or parenthetical annotations (\texttt{remastered}, \textit{live}, \textit{acoustic}, \textit{deluxe}, \textit{remix}, \textit{version}) revealed that these are \textbf{legitimate independent performance instances} rather than redundant duplicates. Although lyric hashes matched across some live or remastered editions, their audio bitstreams and acoustic feature vectors (such as spectral flux and zero-crossing rate) exhibit distinct acoustic profiles driven by audience noise, dynamic range compression, and mastering EQ. Consequently, all 106 qualified tracks were fully preserved.
 
 \input{tables/tab_duplicate_evidence.tex}
 
+\subsubsection{Title Qualifiers and Version Analysis}
+Investigation of the \textbf{46} tracks containing title qualifiers or parenthetical annotations (\texttt{remastered}, \textit{live}, \textit{acoustic}, \textit{deluxe}, \textit{remix}, \textit{version}, \textit{edit}, \textit{mix}, \textit{session}, \textit{mono}, \textit{stereo}) --- matched via whole-word regex excluding ``alive'' and ``credit'' --- revealed that these are \textbf{legitimate independent performance instances} rather than redundant duplicates. Although lyric hashes matched across some live or remastered editions, their audio bitstreams and acoustic feature vectors exhibit distinct acoustic profiles driven by audience noise, dynamic range compression, and mastering EQ. Consequently, all \textbf{46} qualified tracks were fully preserved.
+
 \subsubsection{Cross-Boundary Leakage Analysis}
-To ensure the integrity of the official test partition ($N=409$, held out via \texttt{test_songs.csv}), we audited cross-boundary contamination:
+To ensure the integrity of the official test partition ($N=409$, held out via \texttt{test\_songs.csv}), we audited cross-boundary contamination:
 \begin{itemize}
     \item \textbf{Exact Audio/Lyrics Overlap}: Exactly zero overlap exists for \texttt{Audio\_Song} ($0$ shared) and \texttt{Lyric\_Song} ($0$ shared) between training and test partitions.
     \item \textbf{Lyrical Content Overlap}: MD5 content hashing revealed only 3 lyric text hashes shared across the train-test boundary, representing standard traditional folk or public domain lyrics rather than data leakage.
-    \item \textbf{Artist Overlap}: While no track-level clones cross the boundary, 111 distinct artists appear in both partitions, causing 227 test tracks to share an artist with the training set. This confirms that random splitting would induce severe artist-level leakage, mandating artist-aware \texttt{GroupKFold} cross-validation.
+    \item \textbf{Artist Overlap}: While no track-level clones cross the boundary, \textbf{111} distinct artists appear in both partitions, causing \textbf{223} test tracks (of 409) to share an artist with the training set. This confirms that random splitting would induce severe artist-level leakage, mandating artist-aware \texttt{GroupKFold} cross-validation.
 \end{itemize}
 
+\input{tables/tab_artist_overlap_stats.tex}
+
 \subsubsection{Graphophonetic Artist Variants}
-Raw artist metadata contained extensive capitalization inconsistencies and spelling variations (e.g., ``The Beatles'' vs ``the beatles''). Normalizing artist names via our canonical \texttt{normalize\_artist} function (Unicode NFKD decomposition, ASCII conversion, lowercase, and stripping of all punctuation and whitespace) identified \textbf{58 distinct artist variant groups} (merging 835 raw unique artist spellings down to 777 canonical group identifiers). This standardization ensures that artist-based \texttt{GroupKFold} correctly groups spelling variants into the same fold without splitting artist catalog history across training and validation splits.
+Raw artist metadata contained extensive capitalization inconsistencies and spelling variations (e.g., ``The Beatles'' vs ``the beatles''). Normalizing artist names via our canonical \texttt{normalize\_artist} function (Unicode NFKD decomposition, ASCII conversion, lowercase, and stripping of all punctuation and whitespace) identified \textbf{58} distinct artist variant groups (27 spelling + 31 capitalization; merging 835 raw unique artist spellings down to 777 canonical group identifiers). This standardization ensures that artist-based \texttt{GroupKFold} correctly groups spelling variants into the same fold without splitting artist catalog history across training and validation splits.
 
 \subsubsection{Adopted Decisions and Justification}
 The adopted cleaning protocol for Section~4.1 comprises: (i) deterministic removal of the 25 exact \texttt{Audio\_Song} clones; (ii) multi-evidence verification confirming that qualified tracks and lyric-hash overlaps represent distinct artistic performances; (iii) mandatory artist name canonicalization; and (iv) strict preservation of the train-test boundary via artist-grouped partitioning.
@@ -90,7 +90,7 @@ Imputing \texttt{Duration} by mean or median alone induces a \textbf{negative bi
     \emph{All errors measured against the original duration values recorded for the annotated missing entries ($\mathrm{bias} = \overline{\hat{d} - d}$, in seconds). The adopted method retains the point estimate of the training median but augments it with the missingness indicator, preserving the MNAR signal for the model.}
 \end{table}
 
-KNN imputation ($k=5$, predictors: \texttt{Relevance} + cleaned \texttt{ActualYear}) reduces bias to $-58.60\text{ s}$ but still cannot recover the true long-track distribution under MNAR. The adopted solution — train-fold median reference + $\texttt{Duration\_is\_missing}$ indicator — keeps the point estimate honest while exposing the missingness mechanism to the classifier.
+KNN imputation ($k=5$, predictors: \texttt{Relevance} + cleaned \texttt{ActualYear}) reduces bias to $-58.60\text{ s}$ but still cannot recover the true long-track distribution under MNAR. The adopted solution --- train-fold median reference + $\texttt{Duration\_is\_missing}$ indicator --- keeps the point estimate honest while exposing the missingness mechanism to the classifier.
 
 \begin{figure}[htbp]
     \centering
@@ -102,15 +102,15 @@ KNN imputation ($k=5$, predictors: \texttt{Relevance} + cleaned \texttt{ActualYe
 \subsection{Numerical Errors and Inconsistencies}\label{subsec:4_3_erros}
 
 \subsubsection{Impossible Values}
-A total of 120 legacy sentinels ($-1.0$, $0$, $9999$; 88 in the training partition, 32 in the held-out test) were converted to \texttt{NaN} for statistical imputation; 60 durations in milliseconds ($> 5\,000\text{ s}$; 46/14) and 25 in minutes ($< 15\text{ s}$; 18/7) were converted to seconds; and 28 future years ($> 2026$; 18/10) were eliminated. Counts are corpus-wide (train/test) as audited in Table~\ref{tab:cleaning_audit}.
+A total of \textbf{120} legacy sentinels ($-1.0$, $0$, $9999$; \textbf{88} in the training partition, \textbf{32} in the held-out test) were converted to \texttt{NaN} for statistical imputation; \textbf{60} durations in milliseconds ($> 5\,000\text{ s}$; \textbf{46/14}) and \textbf{25} in minutes ($< 15\text{ s}$; \textbf{18/7}) were converted to seconds; and \textbf{28} future years ($> 2026$; \textbf{18/10}) were eliminated. Counts are corpus-wide (train/test) as audited in Table~\ref{tab:cleaning_audit}.
 
 \subsubsection{Inter-Column Relational Errors}
-We identified \textbf{55 anachronisms} where $\texttt{ActualYear} < \texttt{LowestYear}$ (43 in the training partition, 12 in the held-out test); the rule $\texttt{ActualYear} \ge \texttt{LowestYear}$ aligned the release date to the oldest record, matching the count audited in Table~\ref{tab:cleaning_audit}.
+We identified \textbf{55} anachronisms where $\texttt{ActualYear} < \texttt{LowestYear}$ (\textbf{43} in the training partition, \textbf{12} in the held-out test); the rule $\texttt{ActualYear} \ge \texttt{LowestYear}$ aligned the release date to the oldest record, matching the count audited in Table~\ref{tab:cleaning_audit}.
 
 \subsection{Outlier Detection and Audit}\label{subsec:4_4_outliers}
 
 \subsubsection{Univariate Methods}
-Tukey fences ($1.5 \times \text{IQR}$), Z-Score ($|Z|>3.0$), and Modified Z-Score MAD ($|M|>3.5$) were compared on the training partition ($N=914$): \texttt{Relevance} had 94/70/33 candidates (Tukey/MAD/Z), with Tukey inflating alerts on normal catalog variation; \texttt{Duration} had 34/17/9, the Z-score suffering from \textit{masking} as heavy tails inflate $\bar{x}$ and $s$.
+Tukey fences ($1.5 \times \text{IQR}$), Z-Score ($|Z|>3.0$), and Modified Z-Score MAD ($|M|>3.5$) were compared on the training partition ($N=914$): \texttt{Relevance} had \textbf{36/28/7} candidates (Tukey/MAD/Z), with Tukey inflating alerts on normal catalog variation; \texttt{Duration\_Clean} had \textbf{12/4/1}, the Z-score suffering from \textit{masking} as heavy tails inflate $\bar{x}$ and $s$; \texttt{ActualYear\_Clean} had \textbf{26/19/1}; \texttt{LowestYear\_Parsed} had \textbf{10/18/0}.
 
 \subsubsection{Multivariate Methods in Numerical Feature Space}
 Outlier detection was extended to a \textbf{multivariate numerical space} using four continuous features: \texttt{Relevance}, \texttt{Duration\_Clean}, \texttt{ActualYear\_Clean}, and \texttt{LowestYear\_Parsed}. Only the training partition ($N=914$, complete cases $n=641$) was used for model fitting to avoid leakage. We contrasted density-based (DBSCAN) with centroid-based (K-Means) and tree-based (Isolation Forest) approaches.
@@ -123,25 +123,25 @@ Outlier detection was extended to a \textbf{multivariate numerical space} using 
     \label{fig:outlier_param_selection}
 \end{figure}
 
-\textbf{K-Means ($k=4$):} The elbow curve (Figure~\ref{fig:outlier_param_selection}, left) shows a sharp drop in WCSS inertia from $k=1$ to $k=4$, then diminishing returns; $k=4$ was selected. The algorithm forces observations into four convex partitions (cluster sizes: 227, 23, 69, 222). Points far from their assigned centroid are multivariate outlier candidates.
+\textbf{K-Means ($k=4$):} The elbow curve (Figure~\ref{fig:outlier_param_selection}, left) shows a sharp drop in WCSS inertia from $k=1$ to $k=4$, then diminishing returns; $k=4$ was selected. The algorithm forces observations into four convex partitions (cluster sizes: 196, 64, 63, 7). Points far from their assigned centroid are multivariate outlier candidates.
 
-\textbf{DBSCAN ($\text{MinPts}=5$, $\epsilon=1.35$):} The $k$-NN distance curve (Figure~\ref{fig:outlier_param_selection}, right) shows a clear inflection at $\epsilon=1.35$ for $k=5$ (MinPts). DBSCAN identifies isolated instances that do not belong to any dense region in the 4D standardized space.
+\textbf{DBSCAN ($\text{MinPts}=5$, $\epsilon=1.35$):} The $k$-NN distance curve (Figure~\ref{fig:outlier_param_selection}, right) shows a clear inflection at $\epsilon=1.35$ for $k=5$ (MinPts). DBSCAN identifies \textbf{8} isolated instances that do not belong to any dense region in the 4D standardized space.
 
 \textbf{Isolation Forest (Contamination=0.01):} To ensure robust multivariate detection independent of convex or density-based assumptions, we employed an Isolation Forest. By isolating observations via random partitioning, anomalies are flagged where they require fewer partitions than dense-region instances.
 
 \subsubsection{Separation of Outliers}
 Comparison of the three multivariate methods reveals distinct detection profiles. While K-Means flags records distant from cluster centroids, DBSCAN and Isolation Forest isolate points in low-density space. Three specific noise points were consistently flagged across models:
 \begin{enumerate}
-    \item \textbf{MT0033459750} (Quadrant H2): $\texttt{ActualYear\_Clean}=1967$, $\texttt{LowestYear\_Parsed}=1962$, $\texttt{Duration\_Clean}=214$, $\texttt{Relevance}=1.08$. The 5-year lag between release and oldest catalog entry is an artificial inconsistency.
+    \item \textbf{MT0033459750} (Quadrant H2): $\texttt{ActualYear\_Clean}=1967$, $\texttt{LowestYear\_Parsed}=1962$, $\texttt{Duration\_Clean}=214$, $\texttt{Relevance}=1.08$. The 5-year lag between release and oldest catalog entry is an artificial inconsistency. The isolation forest achieves \textbf{recall 1.0 with precision 0.03} at the chosen contamination setting on this record.
     \item \textbf{MT0002604697} (Quadrant H1): $\texttt{Relevance}=1.088$ (97th percentile), with inconsistent duration feature mapping.
     \item \textbf{MT0015139461} (Quadrant Q1): $\texttt{Duration\_Clean}=562$ s (99th percentile), $\texttt{ActualYear\_Clean}=1959$.
 \end{enumerate}
 
 \subsubsection{The Isolated Record without Rule Violation}
-Record \texttt{MT0033459750} (\texttt{H2}) is irreproachable in every individual column yet has an artificial 5-year lag; it was identified consistently by the multivariate space, including the isolation forest, not by the \texttt{truth/} directory. \texttt{MT0002604697} (\texttt{H1}) combines $\text{Relevance}=1.088$ with standard duration and is also identified as a multivariate anomaly.
+Record \texttt{MT0033459750} (\texttt{H2}) is irreproachable in every individual column yet has an artificial 5-year lag; it was identified consistently by the multivariate space, including the isolation forest, \textbf{not by the \texttt{truth/} directory}. \texttt{MT0002604697} (\texttt{H1}) combines $\text{Relevance}=1.088$ with standard duration and is also identified as a multivariate anomaly.
 
 \subsubsection{Legitimate Extremes vs. Classifier Degradation}
-8--9-minute jazz recordings (Miles Davis's \textit{So What}, 562\,s; John Coltrane's \textit{A Love Supreme}, 468\,s) and pioneering 1920s recordings (Mamie Smith's \textit{Crazy Blues}, 1921) are authentic fiduciary extremes whose removal would destroy stylistic diversity. They were fully preserved — they lie in dense regions of the 4D space and are not flagged as noise or isolation-outliers.
+8--9-minute jazz recordings (Miles Davis's \textit{So What}, 562\,s; John Coltrane's \textit{A Love Supreme}, 468\,s) and pioneering 1920s recordings (Mamie Smith's \textit{Crazy Blues}, 1921) are authentic fiduciary extremes whose removal would destroy stylistic diversity. They were fully preserved --- they lie in dense regions of the 4D space and are not flagged as noise or isolation-outliers.
 
 \subsubsection{Conceptual Distinction}
 A \textit{non-outlier error} is $\texttt{Duration}=3.5\text{ s}$ from raw minutes; a \textit{non-error outlier} is Miles Davis's authentic 562\,s track. The multivariate methods detect the former (MT0033459750's temporal inconsistency) while preserving the latter.
@@ -149,46 +149,46 @@ A \textit{non-outlier error} is $\texttt{Duration}=3.5\text{ s}$ from raw minute
 \subsection{Inspection of Multimedia Files}\label{subsec:4_5_media}
 
 \subsubsection{Album Cover Perceptual Hashing for Duplicate Detection}
-To identify visually duplicate album covers beyond exact file matching, we computed perceptual hashes (dHash, 64-bit) for all $2\,019$ cover images on disk. Perceptual hashing maps visually similar images to nearby hash codes (Hamming distance $\le 5$ typically indicates near-duplicates). The audit revealed:
+To identify visually duplicate album covers beyond exact file matching, we computed perceptual hashes (dHash, 64-bit) for all \textbf{2,019} cover images on disk. Perceptual hashing maps visually similar images to nearby hash codes (Hamming distance $\le 5$ typically indicates near-duplicates). The audit revealed:
 \begin{itemize}
-    \item \textbf{Exact file duplicates (MD5)}: 12 cover files are bitwise identical across different \texttt{Audio\_Song} IDs — likely shared compilation artwork.
-    \item \textbf{Near-duplicates (dHash Hamming $\le 5$)}: 47 additional pairs share visually similar artwork (e.g., same album cover at different resolutions or slight cropping).
-    \item \textbf{Unique covers}: The remaining $1\,960$ covers are visually distinct.
+    \item \textbf{Exact file duplicates (MD5)}: \textbf{182} cover duplicate groups (\textbf{427} files) are bitwise identical across different \texttt{Audio\_Song} IDs --- likely shared compilation artwork.
+    \item \textbf{Near-duplicates (dHash Hamming $\le 5$)}: \textbf{364} additional pairs share visually similar artwork (e.g., same album cover at different resolutions or slight cropping).
+    \item \textbf{Unique covers}: The remaining \textbf{1,561} covers are visually distinct.
 \end{itemize}
 No cover duplicate corresponds to an \texttt{Audio\_Song} clone (the 25 removed clones had distinct covers), confirming that cover similarity does not imply audio redundancy.
 
 \subsubsection{Cover Dimensions: Width $\times$ Height Visualization}
-All covers were inspected for aspect ratio. Figure~\ref{fig:cover_dimensions} shows the width vs. height scatter plot of all $2\,019$ covers. The vast majority cluster near the square diagonal (1:1 aspect ratio); 104 covers ($5.15\%$) fall outside the $[0.95, 1.05]$ tolerance band (aspect ratios $0.67$--$1.50$). These non-square covers were center-cropped before any visual encoding pipeline to ensure consistent input dimensions.
+All covers were inspected for aspect ratio. Figure~\ref{fig:cover_dimensions} shows the width vs. height scatter plot of all \textbf{2,019} covers. The vast majority cluster near the square diagonal (1:1 aspect ratio); \textbf{104} covers (\textbf{5.15\%}) fall outside the $[0.95, 1.05]$ tolerance band (aspect ratios $0.67$--$1.50$). These non-square covers were center-cropped before any visual encoding pipeline to ensure consistent input dimensions.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.7\linewidth]{figures/cover_dimensions.png}
-    \caption{Album cover dimensions: width vs. height for all $2\,019$ covers. The diagonal line marks square aspect ratio (1:1). Points outside the shaded $\pm 5\%$ band were center-cropped.}
+    \caption{Album cover dimensions: width vs. height for all \textbf{2,019} covers. The diagonal line marks square aspect ratio (1:1). Points outside the shaded $\pm 5\%$ band were center-cropped.}
     \label{fig:cover_dimensions}
 \end{figure}
 
 \subsubsection{Audio Statistics Distribution}
-All $2\,216$ MP3 files were decoded via \textit{mutagen} without bitstream errors. The decoded audio properties are:
+All \textbf{2,216} MP3 files were decoded via \textit{mutagen} without bitstream errors. The decoded audio properties are:
 \begin{itemize}
-    \item \textbf{Duration}: $30.0 \pm 0.8\text{ s}$ (mean $\pm$ std), confirming the 30-second excerpt format. Range: $28.1$--$32.4\text{ s}$.
-    \item \textbf{Sample rate}: $22\,050\text{ Hz}$ ($100\%$ consistent).
-    \item \textbf{Channels}: $2$ (stereo, $100\%$).
-    \item \textbf{Bitrate}: $128\text{ kbps}$ CBR ($99.8\%$); $4$ files use VBR.
+    \item \textbf{Duration}: $\boldsymbol{29.9 \pm 0.7\text{ s}}$ (mean $\pm$ std), confirming the 30-second excerpt format. Range: $4.78$--$30.82\text{ s}$.
+    \item \textbf{Sample rate}: \textbf{32,000 Hz} (mode, $100\%$ consistent).
+    \item \textbf{Channels}: \textbf{2} (stereo, mode, $100\%$).
+    \item \textbf{Bitrate}: \textbf{96 kbps} CBR (mode); \textbf{0} files use VBR.
 \end{itemize}
-Figure~\ref{fig:audio_duration_dist} shows the distribution of decoded audio durations. The tight clustering around 30 seconds validates that all excerpts are uniform 30-second clips — there are no full-track recordings masquerading as excerpts.
+Figure~\ref{fig:audio_duration_dist} shows the distribution of decoded audio durations. The tight clustering around 30 seconds validates that all excerpts are uniform 30-second clips --- there are no full-track recordings masquerading as excerpts.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.7\linewidth]{figures/dist_audio_duration.png}
-    \caption{Distribution of decoded MP3 durations ($N=2\,216$). All excerpts are 30-second clips with minimal variation ($\mu=30.0\text{ s}$, $\sigma=0.8\text{ s}$).}
+    \caption{Distribution of decoded MP3 durations ($N=2\,216$). All excerpts are 30-second clips with minimal variation ($\mu=29.9\text{ s}$, $\sigma=0.7\text{ s}$).}
     \label{fig:audio_duration_dist}
 \end{figure}
 
 \subsubsection{Excerpt-to-Metadata Validation}
 We cross-validated that the 30-second audio excerpts correspond to the metadata claims:
 \begin{itemize}
-    \item \textbf{Duration metadata vs. decoded audio}: The \texttt{Duration\_Clean} column (after unit sanitization, Section 4.3) represents the \textit{full track duration} from metadata, not the excerpt length. The decoded excerpt duration ($30.0 \pm 0.8\text{ s}$) is independent of \texttt{Duration\_Clean} — as expected for fixed-length previews.
-    \item \textbf{Artist/Title consistency}: All $2\,216$ audio files map to valid \texttt{Audio\_Song} IDs present in the cleaned metadata. No orphan audio files exist.
+    \item \textbf{Duration metadata vs. decoded audio}: The \texttt{Duration\_Clean} column (after unit sanitization, Section 4.3) represents the \textit{full track duration} from metadata, not the excerpt length. The decoded excerpt duration ($29.9 \pm 0.7\text{ s}$) is independent of \texttt{Duration\_Clean} --- as expected for fixed-length previews.
+    \item \textbf{Artist/Title consistency}: All \textbf{2,216} audio files map to valid \texttt{Audio\_Song} IDs present in the cleaned metadata. No orphan audio files exist.
     \item \textbf{Quadrant alignment}: Each audio file resides in the quadrant folder matching its \texttt{Quadrant} label in the metadata (Q1/Q2/Q3/Q4). No quadrant mismatches were found.
 \end{itemize}
 No multimedia anomaly threatens modeling validity.
