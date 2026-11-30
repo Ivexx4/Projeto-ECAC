@@ -65,7 +65,7 @@ Raw metadata and partitioning files live under `data/raw/merge_ecac/`:
    > **Note**: `matplotlib==3.9.2` and `soxr==0.5.0.post1` are verified on PyPI (the old pins `matplotlib==3.8.5`, `soxr==0.4.2` do not exist). All requirements pass `pip install --dry-run` in a clean Python 3.11.9 venv.
 
 3. **Ensure ffmpeg is in PATH** (required for librosa MP3 support):
-   - Windows: Install via `winget install Gyan.FFmpeg` or add `C:\Users\<user>\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin` to PATH.
+   - Windows: Install via `winget install Gyan.FFmpeg` (adds to PATH automatically) or manually add the ffmpeg `bin` folder to PATH.
    - Linux/macOS: `apt install ffmpeg` / `brew install ffmpeg`
 
 ---

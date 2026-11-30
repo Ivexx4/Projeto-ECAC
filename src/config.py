@@ -188,7 +188,7 @@ TREATMENTS = ["raw", "scaled", "pca", "lda"]
 # ============================================================
 def ensure_dirs():
     """Create all required output directories."""
-    for d in [CLEAN_DIR, RESULTS_DIR, FEATURES_DIR, REPORT_TABLES_DIR, REPORT_SECTIONS_DIR]:
+    for d in [CLEAN_DIR, PROCESSED_DIR, RESULTS_DIR, FEATURES_DIR, REPORT_TABLES_DIR, REPORT_SECTIONS_DIR]:
         d.mkdir(parents=True, exist_ok=True)
 
 def get_feature_set_name(fs: int) -> str:

@@ -5,17 +5,23 @@ ECAC Music Emotion Recognition — Main Orchestration Script
 
 Runs the complete experimental pipeline in the correct dependency order:
 
-1. EDA (Sections 2-3)                    -> results/eda*, report tables/figures
-2. Data Cleaning (Section 4)             -> results/cleaning_report.json, clean data files
-3. Class Distribution (Section 5)        -> results/class_distribution*, report table
-4. Engineered Features (Section 10.1)    -> data/processed/engineered_features.csv
-5. Feature Extraction (Section 10.2)     -> results/features/*.csv (skipped if present)
-6. Cleaning Evaluation (Section 6)       -> results/cleaning_evaluation_stats.csv
-7. The Classifier & Baseline (Section 7) -> results/classifier_stats.json
-8. Experiment 1: Validation Protocol     -> results/experiment1_cv_comparison.csv (Section 8)
-9. Experiment 2: Effect of Preprocessing -> results/preprocessing_impact*.csv (Section 9)
-10. Experiments 2-4: Pre-trained Features-> results/experiment2_4_cv.csv (Section 10)
-11. Experiment 5: Selection & Transform  -> results/experiment5_*.csv (Section 11)
+1. EDA (Sections 2-3)                          -> results/eda*, report tables/figures
+2. Data Cleaning (Section 4)                   -> results/cleaning_report.json, clean data files
+3. Audit: Duplicates (Section 4.1)             -> results/duplicate_audit.json
+4. Audit: Detailed Duplicates (Section 4.1)    -> results/detailed_duplicate_audit.json
+5. Class Distribution (Section 5)              -> results/class_distribution*, report table
+6. Engineered Features (Section 10.1)          -> data/processed/engineered_features.csv
+7. Feature Extraction (Section 10.2)           -> results/features/*.csv (skipped if present)
+8. Cleaning Evaluation (Section 6)             -> results/cleaning_evaluation_stats.csv
+9. The Classifier & Baseline (Section 7)       -> results/classifier_stats.json
+10. Experiment 1: Validation Protocol (Sec 8)  -> results/experiment1_cv_comparison.csv
+11. Experiment 2: Effect of Preprocessing      -> results/preprocessing_impact*.csv (Sec 9)
+12. Experiments 2-4: Pre-trained Features      -> results/experiment2_4_cv.csv (Sec 10)
+13. Experiment 5: Selection & Transformation   -> results/experiment5_*.csv (Sec 11)
+14. Tag Encoding Experiment (Section 10.5)     -> results/tag_encoding_*.csv
+15. Generate All Required Results              -> results/required_*.csv, report/tables/
+16. Generate Section 4 Figures                 -> report/figures/elbow_wcss.png, knn_dist_dbscan.png,
+                                                   cover_dimensions.png, dist_audio_duration.png
 
 All experiments honor the project's methodological constraints:
 - GroupKFold 5-fold CV by normalized artist name
@@ -42,12 +48,24 @@ from config import (
     ENGINEERED_FEATURES_CSV, MEDIA_BASE,
 )
 
+# Compatibility shim: librosa 0.10+ made `size` keyword-only in pad_center,
+# but torchlibrosa 0.0.2 calls it positionally. Patch at runtime before
+# ecac_extractors is imported.
+def _patch_librosa_pad_center():
+    import librosa.util
+    _original_pad_center = librosa.util.pad_center
+    def _patched_pad_center(data, size, axis=-1, **kwargs):
+        return _original_pad_center(data, size=size, axis=axis, **kwargs)
+    librosa.util.pad_center = _patched_pad_center
+
+_patch_librosa_pad_center()
+
 # The three pre-trained feature CSVs that gate the (slow) extraction step
 EXTRACTION_OUTPUTS = [AUDIO_FEATURES_CSV, LYRICS_FEATURES_CSV, COVERS_FEATURES_CSV]
 
 
-def run_step(name: str, module_name: str, func_name: str = "main"):
-    """Import and run a step, reporting timing."""
+def run_step(name: str, module_name: str, func_name: str = "main") -> bool:
+    """Import and run a step, reporting timing. Returns True on success, False on failure."""
     print(f"\n{'='*70}")
     print(f"STEP: {name}")
     print(f"{'='*70}")
@@ -143,34 +161,56 @@ def main():
     print(f"Root directory: {ROOT}")
     print(f"Results directory: {RESULTS_DIR}")
 
-    # Define all steps in dependency order
-    steps = [
-        ("EDA (Sections 2-3)", "eda_analysis"),
-        ("Data Cleaning (Section 4)", "cleaning"),
+    # Step 1-5: Initial analysis & data cleaning
+    early_steps = [
+        ("EDA (Sections 2-3)", "eda_analysis", "main"),
+        ("Data Cleaning (Section 4)", "cleaning", "main"),
         ("Audit: Duplicates (Section 4.1)", "audit_duplicates", "run_duplicate_audit"),
         ("Audit: Detailed Duplicates (Section 4.1)", "detailed_duplicate_audit", "compute_hashes_detailed"),
-        ("Class Distribution (Section 5)", "class_distribution"),
+        ("Class Distribution (Section 5)", "class_distribution", "main"),
     ]
 
     results = {}
-    for name, module in steps:
-        results[name] = run_step(name, module)
+    for name, module, func in early_steps:
+        ok = run_step(name, module, func)
+        results[name] = ok
+        if not ok:
+            print(f"\nPipeline stopped at failed step: {name}")
+            break
 
-    # These steps are skipped if their output already exists
-    results["Engineered Features (Section 10.1)"] = run_engineered_features()
-    results["Feature Extraction (Section 10.2)"] = run_extraction()
+    # Feature generation/extraction (skipped if output files already exist)
+    if all(results.values()):
+        ok_eng = run_engineered_features()
+        results["Engineered Features (Section 10.1)"] = ok_eng
+        if not ok_eng:
+            print("\nPipeline stopped at failed step: Engineered Features (Section 10.1)")
 
-    # Remaining stages depend on the cleaned data and the feature files
-    remaining = [
-        ("Cleaning Evaluation (Section 6)", "cleaning_evaluation"),
-        ("The Classifier & Baseline (Section 7)", "the_classifier"),
-        ("Experiment 1: Validation Protocol (Section 8)", "validation_protocol_experiment"),
-        ("Experiment 2: Effect of Preprocessing (Section 9)", "preprocessing_impact_experiment"),
-        ("Experiments 2-4: Pre-trained Features (Section 10)", "pretrained_features_experiment"),
-        ("Experiment 5: Feature Selection & Transformation (Section 11)", "feature_selection_experiment"),
+    if all(results.values()):
+        ok_ext = run_extraction()
+        results["Feature Extraction (Section 10.2)"] = ok_ext
+        if not ok_ext:
+            print("\nPipeline stopped at failed step: Feature Extraction (Section 10.2)")
+
+    # Downstream experiments and results generation
+    late_steps = [
+        ("Cleaning Evaluation (Section 6)", "cleaning_evaluation", "main"),
+        ("The Classifier & Baseline (Section 7)", "the_classifier", "main"),
+        ("Experiment 1: Validation Protocol (Section 8)", "validation_protocol_experiment", "main"),
+        ("Experiment 2: Effect of Preprocessing (Section 9)", "preprocessing_impact_experiment", "main"),
+        ("Experiments 2-4: Pre-trained Features (Section 10)", "pretrained_features_experiment", "main"),
+        ("Experiment 5: Feature Selection & Transformation (Section 11)", "feature_selection_experiment", "main"),
+        ("Tag Encoding Experiment (Section 10.5)", "tag_encoding_experiment", "main"),
+        ("Generate All Required Results", "generate_all_required_results", "main"),
+        ("Generate Section 4 Figures", "generate_section4_figures", "main"),
     ]
-    for name, module in remaining:
-        results[name] = run_step(name, module)
+
+    if all(results.values()):
+        for name, module, func in late_steps:
+            ok = run_step(name, module, func)
+            results[name] = ok
+            if not ok:
+                print(f"\nPipeline stopped at failed step: {name}")
+                break
 
     # Summary
     print("\n" + "=" * 70)
@@ -187,7 +227,7 @@ def main():
     print(f"Results in: {RESULTS_DIR}")
 
     if not all_ok:
-        print("\nWARNING: Some steps failed. Check output above for details.")
+        print("\nPipeline FAILED. Check output above for details.")
         sys.exit(1)
     else:
         print("\nAll steps completed successfully.")

@@ -25,6 +25,10 @@ huggingface-hub==0.26.5
 # Image / Plotting
 Pillow==11.0.0
 matplotlib==3.9.2
+imagehash==4.3.1
+
+# Graph / Network
+networkx==3.4.2
 
 # Parquet I/O
 pyarrow==18.1.0

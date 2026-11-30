@@ -203,6 +203,7 @@ def generate_audio_duration_dist():
 def generate_perceptual_hash_stats():
     """Generate perceptual hash stats for the report (not a figure, but audit data)."""
     import imagehash
+    import hashlib
 
     hashes = {}
     exact_md5 = {}
@@ -220,7 +221,6 @@ def generate_perceptual_hash_stats():
                     dh = str(imagehash.dhash(im, hash_size=8))
                     hashes[f.stem] = dh
                     # MD5 for exact duplicates
-                    md5_hash = imagehash.hex_to_hash(dh)  # Not MD5, just using dhash
                     exact_md5[f.stem] = hashlib.md5(f.read_bytes()).hexdigest()
             except Exception:
                 continue
