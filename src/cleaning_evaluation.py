@@ -283,7 +283,9 @@ def build_h_detectors(clean, test_ids):
 
         X_full = pd.DataFrame({
             'Relevance': _num(clean['Relevance']),
-            'Duration_Clean': _num(clean['Duration_Clean'])
+            'Duration_Clean': _num(clean['Duration_Clean']),
+            'ActualYear_Clean': _num(clean['ActualYear_Clean']),
+            'LowestYear_Parsed': parse_mixed_date(clean['LowestYear'])
         })
 
         X_train = X_full[train_mask].copy()
@@ -294,7 +296,7 @@ def build_h_detectors(clean, test_ids):
         scaler = StandardScaler().fit(X_train_imp)
         X_train_scaled = scaler.transform(X_train_imp)
 
-        # Fit DBSCAN on train partition only
+        # Fit DBSCAN in 4D on train partition only
         db = DBSCAN(eps=DBSCAN_EPS, min_samples=DBSCAN_MINPTS).fit(X_train_scaled)
 
         # Train noise points
@@ -313,21 +315,34 @@ def build_h_detectors(clean, test_ids):
 
         test_noise_idx = set()
         if len(core_pts) > 0 and len(X_test_scaled) > 0:
-            # Pairwise distance from each test point to all train core points
             diff = X_test_scaled[:, np.newaxis, :] - core_pts[np.newaxis, :, :]
             dists = np.sqrt(np.sum(diff ** 2, axis=2))
             min_dists = np.min(dists, axis=1)
-            # Flag test point as noise if nearest train core point is > eps
             test_noise_mask = min_dists > DBSCAN_EPS
             test_noise_idx = set(test_indices[test_noise_mask])
 
         all_noise_idx = sorted(list(train_noise_idx | test_noise_idx))
         noise_ids = set(clean.loc[all_noise_idx, 'Audio_Song'])
 
+        # Save noise records to results/
+        noise_df = clean.loc[all_noise_idx].copy()
+        noise_df.to_csv(RESULTS_DIR / "dbscan_noise_4d.csv", index=False)
+
+        # For H2, use Isolation Forest on the same 4D space to have a distinct set
+        from sklearn.ensemble import IsolationForest
+        iso = IsolationForest(contamination=0.02, random_state=42).fit(X_train_scaled)
+        train_iso_labels = iso.predict(X_train_scaled)
+        test_iso_labels = iso.predict(X_test_scaled) if len(X_test_scaled) > 0 else np.array([])
+
+        train_iso_idx = set(train_indices[train_iso_labels == -1])
+        test_iso_idx = set(test_indices[test_iso_labels == -1]) if len(test_iso_labels) > 0 else set()
+        all_iso_idx = sorted(list(train_iso_idx | test_iso_idx))
+        iso_ids = set(clean.loc[all_iso_idx, 'Audio_Song'])
+
         d['H1'] = {'type': 'row', 'flagged': noise_ids,
-                   'desc': 'Bivariate shift (DBSCAN noise, train-fitted)'}
-        d['H2'] = {'type': 'row', 'flagged': noise_ids,
-                   'desc': 'Relational discrepancy (DBSCAN noise, train-fitted)'}
+                   'desc': '4D Multivariant shift (DBSCAN noise, train-fitted)'}
+        d['H2'] = {'type': 'row', 'flagged': iso_ids,
+                   'desc': 'Relational discrepancy (Isolation Forest 4D, train-fitted)'}
 
     # Univariate outlier fences fitted on train partition only
     dur_fences = fit_univariate_outlier_fences(_num(clean.loc[train_mask, 'Duration_Clean']))

@@ -361,6 +361,8 @@ def detect_outliers(df: pd.DataFrame, audit: Dict, label: str = 'train') -> None
     feats = pd.DataFrame({
         'Relevance': pd.to_numeric(df['Relevance'], errors='coerce'),
         'Duration_Clean': pd.to_numeric(df['Duration_Clean'], errors='coerce'),
+        'ActualYear_Clean': pd.to_numeric(df['ActualYear_Clean'], errors='coerce'),
+        'LowestYear_Parsed': pd.to_numeric(df['LowestYear_Parsed'], errors='coerce'),
     }).dropna()
 
     for name, s in feats.items():

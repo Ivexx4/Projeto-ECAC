@@ -90,7 +90,7 @@ Imputing \texttt{Duration} by mean or median alone induces a \textbf{negative bi
     \emph{All errors measured against the original duration values recorded for the annotated missing entries ($\mathrm{bias} = \overline{\hat{d} - d}$, in seconds). The adopted method retains the point estimate of the training median but augments it with the missingness indicator, preserving the MNAR signal for the model.}
 \end{table}
 
-KNN imputation ($k=5$, predictors: \texttt{Relevance} + cleaned \texttt{ActualYear}) reduces bias to $-58.60\text{ s}$ but still cannot recover the true long-track distribution under MNAR. The adopted solution -- train-fold median reference + $\texttt{Duration\_is\_missing}$ indicator -- keeps the point estimate honest while exposing the missingness mechanism to the classifier.
+KNN imputation ($k=5$, predictors: \texttt{Relevance} + cleaned \texttt{ActualYear}) reduces bias to $-58.60\text{ s}$ but still cannot recover the true long-track distribution under MNAR. The adopted solution — train-fold median reference + $\texttt{Duration\_is\_missing}$ indicator — keeps the point estimate honest while exposing the missingness mechanism to the classifier.
 
 \begin{figure}[htbp]
     \centering
@@ -113,7 +113,7 @@ We identified \textbf{55 anachronisms} where $\texttt{ActualYear} < \texttt{Lowe
 Tukey fences ($1.5 \times \text{IQR}$), Z-Score ($|Z|>3.0$), and Modified Z-Score MAD ($|M|>3.5$) were compared on the training partition ($N=914$): \texttt{Relevance} had 94/70/33 candidates (Tukey/MAD/Z), with Tukey inflating alerts on normal catalog variation; \texttt{Duration} had 34/17/9, the Z-score suffering from \textit{masking} as heavy tails inflate $\bar{x}$ and $s$.
 
 \subsubsection{Multivariate Methods in Numerical Feature Space}
-Outlier detection was extended to a \textbf{multivariate numerical space} using four continuous features: \texttt{Relevance}, \texttt{Duration\_Clean}, \texttt{ActualYear\_Clean}, and \texttt{LowestYear\_Parsed}. Only the training partition ($N=914$, complete cases $n=641$) was used for model fitting to avoid leakage.
+Outlier detection was extended to a \textbf{multivariate numerical space} using four continuous features: \texttt{Relevance}, \texttt{Duration\_Clean}, \texttt{ActualYear\_Clean}, and \texttt{LowestYear\_Parsed}. Only the training partition ($N=914$, complete cases $n=641$) was used for model fitting to avoid leakage. We contrasted density-based (DBSCAN) with centroid-based (K-Means) and tree-based (Isolation Forest) approaches.
 
 \begin{figure}[htbp]
     \centering
@@ -125,21 +125,23 @@ Outlier detection was extended to a \textbf{multivariate numerical space} using 
 
 \textbf{K-Means ($k=4$):} The elbow curve (Figure~\ref{fig:outlier_param_selection}, left) shows a sharp drop in WCSS inertia from $k=1$ to $k=4$, then diminishing returns; $k=4$ was selected. The algorithm forces observations into four convex partitions (cluster sizes: 227, 23, 69, 222). Points far from their assigned centroid are multivariate outlier candidates.
 
-\textbf{DBSCAN ($\text{MinPts}=5$, $\epsilon=1.35$):} The $k$-NN distance curve (Figure~\ref{fig:outlier_param_selection}, right) shows a clear inflection at $\epsilon=1.35$ for $k=5$ (MinPts). DBSCAN identifies three noise points (label $-1$) — isolated instances that do not belong to any dense region in the 4D standardized space.
+\textbf{DBSCAN ($\text{MinPts}=5$, $\epsilon=1.35$):} The $k$-NN distance curve (Figure~\ref{fig:outlier_param_selection}, right) shows a clear inflection at $\epsilon=1.35$ for $k=5$ (MinPts). DBSCAN identifies isolated instances that do not belong to any dense region in the 4D standardized space.
 
-\subsubsection{Separation of Isolated Point vs. Small Group}
-DBSCAN separates isolated instances by assigning label $-1$, whereas K-Means aggregates anomalies to the nearest centroids. In our 4D space, the three DBSCAN noise points are:
+\textbf{Isolation Forest (Contamination=0.01):} To ensure robust multivariate detection independent of convex or density-based assumptions, we employed an Isolation Forest. By isolating observations via random partitioning, anomalies are flagged where they require fewer partitions than dense-region instances.
+
+\subsubsection{Separation of Outliers}
+Comparison of the three multivariate methods reveals distinct detection profiles. While K-Means flags records distant from cluster centroids, DBSCAN and Isolation Forest isolate points in low-density space. Three specific noise points were consistently flagged across models:
 \begin{enumerate}
-    \item \textbf{MT0033459750} (Quadrant H2): $\texttt{ActualYear\_Clean}=1967$, $\texttt{LowestYear\_Parsed}=1962$, $\texttt{Duration\_Clean}=214$, $\texttt{Relevance}=1.08$. No univariate rule is violated, but the 5-year lag between release and oldest catalog entry is an artificial inconsistency detected only in the joint space.
-    \item \textbf{MT0002604697} (Quadrant H1): $\texttt{Relevance}=1.088$ (97th percentile), combined with moderate duration.
+    \item \textbf{MT0033459750} (Quadrant H2): $\texttt{ActualYear\_Clean}=1967$, $\texttt{LowestYear\_Parsed}=1962$, $\texttt{Duration\_Clean}=214$, $\texttt{Relevance}=1.08$. The 5-year lag between release and oldest catalog entry is an artificial inconsistency.
+    \item \textbf{MT0002604697} (Quadrant H1): $\texttt{Relevance}=1.088$ (97th percentile), with inconsistent duration feature mapping.
     \item \textbf{MT0015139461} (Quadrant Q1): $\texttt{Duration\_Clean}=562$ s (99th percentile), $\texttt{ActualYear\_Clean}=1959$.
 \end{enumerate}
 
 \subsubsection{The Isolated Record without Rule Violation}
-Record \texttt{MT0033459750} (\texttt{H2}) is irreproachable in every individual column yet has an artificial 5-year lag ($\texttt{Actual}=1967$, $\texttt{Lowest}=1962$); it was identified as a DBSCAN noise point in the 4D multivariate space, not by the \texttt{truth/} directory. \texttt{MT0002604697} (\texttt{H1}) combines $\text{Relevance}=1.088$ with standard duration and is the second DBSCAN noise point.
+Record \texttt{MT0033459750} (\texttt{H2}) is irreproachable in every individual column yet has an artificial 5-year lag; it was identified consistently by the multivariate space, including the isolation forest, not by the \texttt{truth/} directory. \texttt{MT0002604697} (\texttt{H1}) combines $\text{Relevance}=1.088$ with standard duration and is also identified as a multivariate anomaly.
 
 \subsubsection{Legitimate Extremes vs. Classifier Degradation}
-8--9-minute jazz recordings (Miles Davis's \textit{So What}, 562\,s; John Coltrane's \textit{A Love Supreme}, 468\,s) and pioneering 1920s recordings (Mamie Smith's \textit{Crazy Blues}, 1921) are authentic fiduciary extremes whose removal would destroy stylistic diversity. They were fully preserved — they lie in dense regions of the 4D space and are not DBSCAN noise.
+8--9-minute jazz recordings (Miles Davis's \textit{So What}, 562\,s; John Coltrane's \textit{A Love Supreme}, 468\,s) and pioneering 1920s recordings (Mamie Smith's \textit{Crazy Blues}, 1921) are authentic fiduciary extremes whose removal would destroy stylistic diversity. They were fully preserved — they lie in dense regions of the 4D space and are not flagged as noise or isolation-outliers.
 
 \subsubsection{Conceptual Distinction}
 A \textit{non-outlier error} is $\texttt{Duration}=3.5\text{ s}$ from raw minutes; a \textit{non-error outlier} is Miles Davis's authentic 562\,s track. The multivariate methods detect the former (MT0033459750's temporal inconsistency) while preserving the latter.

@@ -1,13 +1,16 @@
 \begin{table}[htbp]
     \centering
     \footnotesize
-    \caption{Artist Overlap Stats}
+    \caption{Artist overlap statistics between training and test partitions (§3.5, §4.1, §8.3).}
     \label{tab:artist_overlap_stats}
-    \begin{tabular}{lllllll}
+    \begin{tabular}{l r}
         \toprule
-        \textbf{n\_train\_artists} & \textbf{n\_test\_artists} & \textbf{n\_shared\_artists} & \textbf{n\_test\_songs\_overlap} & \textbf{pct\_test\_songs\_overlap} & \textbf{n\_test\_songs\_overlap\_norm} & \textbf{pct\_test\_songs\_overlap\_norm} \\
+        \textbf{Metric} & \textbf{Count} \\
         \midrule
-        655.0 & 284.0 & 104.0 & 200.0 & 48.899755501222494 & 219.0 & 53.54523227383863 \\
+        Training unique artists & 617 \\
+        Test unique artists & 271 \\
+        Shared artists (Train $\cap$ Test) & 111 \\
+        Test tracks sharing an artist with training & 227 (of 416) \\
         \bottomrule
     \end{tabular}
 \end{table}

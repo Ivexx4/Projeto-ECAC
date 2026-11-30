@@ -574,8 +574,9 @@ def compute_mutual_information(df, target_col='Quadrant'):
 
                 # Estimate null MI via target permutation (baseline)
                 null_mi_scores = []
-                for _ in range(5):  # 5 permutations
-                    y_perm = np.random.permutation(y)
+                rng = np.random.default_rng(seed=100)
+                for _ in range(100):  # 100 permutations
+                    y_perm = rng.permutation(y)
                     null_mi = mutual_info_classif(X_encoded, y_perm, random_state=42, n_neighbors=3, discrete_features=True)[0]
                     null_mi_scores.append(null_mi)
 

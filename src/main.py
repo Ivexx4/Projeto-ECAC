@@ -147,6 +147,8 @@ def main():
     steps = [
         ("EDA (Sections 2-3)", "eda_analysis"),
         ("Data Cleaning (Section 4)", "cleaning"),
+        ("Audit: Duplicates (Section 4.1)", "audit_duplicates", "run_duplicate_audit"),
+        ("Audit: Detailed Duplicates (Section 4.1)", "detailed_duplicate_audit", "compute_hashes_detailed"),
         ("Class Distribution (Section 5)", "class_distribution"),
     ]
 
