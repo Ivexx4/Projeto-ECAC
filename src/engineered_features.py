@@ -21,10 +21,17 @@ import re
 from pathlib import Path
 from tqdm import tqdm
 
-DATA_ROOT = Path("dataset/dataset")
-CLEAN_DATASET_CSV = Path("data/clean/clean_dataset.csv")
-METADATA_CSV = Path("data/raw/merge_original/metadata.csv")
-OUTPUT_CSV = Path("data/processed/engineered_features.csv")
+from config import (
+    ROOT,
+    RAW_MERGE_ORIGINAL,
+    CLEAN_DIR,
+    PROCESSED_DIR
+)
+
+DATA_ROOT = ROOT / "dataset"/"dataset"
+CLEAN_DATASET_CSV = CLEAN_DIR / "clean_dataset.csv"
+METADATA_CSV = RAW_MERGE_ORIGINAL / "metadata.csv"
+OUTPUT_CSV = PROCESSED_DIR / "engineered_features.csv"
 
 def get_audio_features(path):
     if not path or not path.exists(): return [np.nan] * 10

@@ -27,12 +27,12 @@ warnings.filterwarnings('ignore')
 # CONFIGURATION
 # ============================================================
 PROJECT_ROOT = Path(__file__).parent.parent
-DATA_DIR = PROJECT_ROOT / "data" / "raw" / "merge_ecac"
+DATA_DIR = PROJECT_ROOT / "dataset" / "build" /"MERGE_ECAC"/ "merge_ecac"
 METADATA_PATH = DATA_DIR / "metadata.csv"
 AV_VALUES_PATH = DATA_DIR / "av_values.csv"
 TEST_SONGS_PATH = DATA_DIR / "test_songs.csv"
-MERGE_ORIGINAL_DIR = PROJECT_ROOT / "data" / "raw" / "merge_original"
-MEDIA_DIR = PROJECT_ROOT / "data" / "raw"
+MERGE_ORIGINAL_DIR = PROJECT_ROOT / "dataset" / "build" /"MERGE_ECAC"/ "merge_original"
+MEDIA_DIR = PROJECT_ROOT / "dataset" / "build" /"MERGE_ECAC"
 OUTPUT_DIR = PROJECT_ROOT / "results"
 OUTPUT_DIR.mkdir(exist_ok=True)
 

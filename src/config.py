@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # DATA DIRECTORIES
 # ============================================================
 # Raw data (as provided by the dataset)
-RAW_DIR = ROOT / "data" / "raw"
+RAW_DIR = ROOT / "dataset" / "build" /"MERGE_ECAC"
 RAW_MERGE_ECAC = RAW_DIR / "merge_ecac"
 RAW_MERGE_ORIGINAL = RAW_DIR / "merge_original"
 
