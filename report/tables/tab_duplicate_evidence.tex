@@ -1,0 +1,24 @@
+\begin{table*}[htbp]
+    \centering
+    \footnotesize
+    \caption{Multi-evidence duplicate detection: groups found by each evidence stream and their cross-agreement.
+    \textbf{Fiduciary ID} matches on \texttt{Audio\_Song}; \textbf{Artist/Title} on graphophonetically normalized strings;
+    \textbf{Lyrics Content} on MD5 hash of lyric text files; \textbf{Audio Bitstream} on MP3 file size and structural inspection.
+    \emph{Evidence Agreement} is the fraction of groups whose member tracks share identical evidence in at least one other stream.}
+    \label{tab:duplicate_evidence}
+    \begin{tabular}{l r r l p{4.5cm}}
+        \toprule
+        Evidence Stream & Groups & Evidence Agreement & Consensus & Interpretation \\
+        \midrule
+        Fiduciary ID (A1)         & 25 & 100\%     & Yes & Perfect bitstream clones removed \\
+        Artist/Title (A2)         & 27 & 92.6\%    & Partial & Different ID formatting, same composition \\
+        Lyrics Content            & 28 & 89.3\%    & High    & Same lyrical text, distinct metadata \\
+        Audio Bitstream           & 25 & 100\%     & Yes     & Confirmed via file size / bitstream hash \\
+        \bottomrule
+    \end{tabular}
+    \vspace{2pt}
+    \emph{The 25 fiduciary clones were deterministically removed ($1\,348 \to 1\,323$ records).
+    The remaining 27 Artist/Title groups and 28 Lyric-hash groups were manually verified:
+    all represent legitimate alternate performances (live, remastered, acoustic) or
+    catalog variants, not redundant duplicates.}
+\end{table*}

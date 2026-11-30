@@ -12,12 +12,11 @@
 \contentsline {subsection}{\numberline {3.5}Artist Concentration and Train/Test Split}{3}{subsection.3.5}%
 \contentsline {section}{\numberline {4}Cleaning}{3}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Duplicates}{3}{subsection.4.1}%
-\contentsline {subsubsection}{\numberline {4.1.1}Identification of Identical Rows}{3}{subsubsection.4.1.1}%
-\contentsline {subsubsection}{\numberline {4.1.2}Same Recording vs. Same Song}{3}{subsubsection.4.1.2}%
-\contentsline {subsubsection}{\numberline {4.1.3}Remixes, Editions, and Live Recordings}{3}{subsubsection.4.1.3}%
-\contentsline {subsubsection}{\numberline {4.1.4}Cross-Boundary Sharing with Test Partition}{3}{subsubsection.4.1.4}%
-\contentsline {subsubsection}{\numberline {4.1.5}Graphophonetic Artist Variants}{3}{subsubsection.4.1.5}%
-\contentsline {subsubsection}{\numberline {4.1.6}Adopted Decisions and Justification}{3}{subsubsection.4.1.6}%
+\contentsline {subsubsection}{\numberline {4.1.1}Identification and Multi-Evidence Cross-Examination}{3}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}Title Qualifiers and Version Analysis}{3}{subsubsection.4.1.2}%
+\contentsline {subsubsection}{\numberline {4.1.3}Cross-Boundary Leakage Analysis}{4}{subsubsection.4.1.3}%
+\contentsline {subsubsection}{\numberline {4.1.4}Graphophonetic Artist Variants}{4}{subsubsection.4.1.4}%
+\contentsline {subsubsection}{\numberline {4.1.5}Adopted Decisions and Justification}{4}{subsubsection.4.1.5}%
 \contentsline {subsection}{\numberline {4.2}Missing Values}{4}{subsection.4.2}%
 \contentsline {subsubsection}{\numberline {4.2.1}Omission Mechanisms}{4}{subsubsection.4.2.1}%
 \contentsline {subsubsection}{\numberline {4.2.2}Justification of Imputation Methods}{4}{subsubsection.4.2.2}%
@@ -28,53 +27,57 @@
 \contentsline {subsection}{\numberline {4.4}Outlier Detection and Audit}{4}{subsection.4.4}%
 \contentsline {subsubsection}{\numberline {4.4.1}Univariate Methods}{4}{subsubsection.4.4.1}%
 \contentsline {subsubsection}{\numberline {4.4.2}Multivariate Methods}{4}{subsubsection.4.4.2}%
-\contentsline {subsubsection}{\numberline {4.4.3}Separation of Isolated Point vs. Small Group}{4}{subsubsection.4.4.3}%
-\contentsline {subsubsection}{\numberline {4.4.4}The Isolated Record without Rule Violation}{4}{subsubsection.4.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.5}Legitimate Extremes vs. Classifier Degradation}{4}{subsubsection.4.4.5}%
-\contentsline {subsubsection}{\numberline {4.4.6}Conceptual Distinction}{4}{subsubsection.4.4.6}%
-\contentsline {subsection}{\numberline {4.5}Inspection of Multimedia Files}{4}{subsection.4.5}%
-\contentsline {subsubsection}{\numberline {4.5.1}Audio and Cover Verification}{4}{subsubsection.4.5.1}%
-\contentsline {subsection}{\numberline {4.6}The Clean Dataset and Costs}{4}{subsection.4.6}%
-\contentsline {subsubsection}{\numberline {4.6.1}Application of Decisions}{4}{subsubsection.4.6.1}%
-\contentsline {subsubsection}{\numberline {4.6.2}Cost Audit}{4}{subsubsection.4.6.2}%
-\contentsline {section}{\numberline {5}Class Distribution}{4}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Class Distribution and Imbalance Ratio}{4}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {4.4.3}Separation of Isolated Point vs. Small Group}{5}{subsubsection.4.4.3}%
+\contentsline {subsubsection}{\numberline {4.4.4}The Isolated Record without Rule Violation}{5}{subsubsection.4.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.5}Legitimate Extremes vs. Classifier Degradation}{5}{subsubsection.4.4.5}%
+\contentsline {subsubsection}{\numberline {4.4.6}Conceptual Distinction}{5}{subsubsection.4.4.6}%
+\contentsline {subsection}{\numberline {4.5}Inspection of Multimedia Files}{5}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Audio and Cover Verification}{5}{subsubsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.6}The Clean Dataset and Costs}{5}{subsection.4.6}%
+\contentsline {subsubsection}{\numberline {4.6.1}Application of Decisions}{5}{subsubsection.4.6.1}%
+\contentsline {subsubsection}{\numberline {4.6.2}Cost Audit}{5}{subsubsection.4.6.2}%
+\contentsline {section}{\numberline {5}Class Distribution}{5}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Class Distribution and Imbalance Ratio}{5}{subsection.5.1}%
 \contentsline {subsection}{\numberline {5.2}Failure of Conventional Metrics}{5}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Performance of the Blind Majority Classifier}{5}{subsection.5.3}%
-\contentsline {section}{\numberline {6}Cleaning Evaluation}{5}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Per-Family Precision and Recall}{5}{subsection.6.1}%
+\contentsline {subsection}{\numberline {5.3}Performance of the Blind Majority Classifier}{6}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Cleaning Evaluation}{6}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Per-Family Precision and Recall}{6}{subsection.6.1}%
 \contentsline {subsection}{\numberline {6.2}Alarms Absent from the Record}{6}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Duration Imputation Error}{6}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}Generalization and Limitations}{6}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.3}Duration Imputation Error}{7}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Generalization and Limitations}{7}{subsection.6.4}%
 \contentsline {section}{\numberline {7}The Classifier}{7}{section.7}%
 \contentsline {subsection}{\numberline {7.1}Simplest Possible Pipeline}{7}{subsection.7.1}%
 \contentsline {subsection}{\numberline {7.2}Performance with $k=5$ and Grid-Optimized $k$}{7}{subsection.7.2}%
 \contentsline {subsection}{\numberline {7.3}Risk of Choosing $k$ on the Reported Folds Themselves}{7}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Shift of the Optimal $k$ and Space Topology}{7}{subsection.7.4}%
-\contentsline {section}{\numberline {8}Validation Protocol}{7}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Estimates of Both Protocols and Gap}{7}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}The Two Distinct Questions Answered by Each Estimate}{7}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Reproduction of the Test Partition vs. \ref {subsec:3_5}}{7}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}Protocol Required by the Application and Final Decision}{7}{subsection.8.4}%
-\contentsline {section}{\numberline {9}Effect of Preprocessing}{7}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Cumulative Preprocessing Stages (9.1)}{7}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Which Step Moves Most and Why Decisive for kNN (9.2)}{8}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Does Ordering Matter (9.3)}{8}{subsection.9.3}%
-\contentsline {subsection}{\numberline {9.4}Which Part of Cleaning Pays Off per Family (9.4)}{8}{subsection.9.4}%
-\contentsline {subsection}{\numberline {9.5}Decision on Steps That Lowered the Score (9.5)}{8}{subsection.9.5}%
-\contentsline {paragraph}{Correction on a previous claim:}{8}{subsection.9.5}%
-\contentsline {paragraph}{Decision:}{8}{subsection.9.5}%
+\contentsline {subsection}{\numberline {7.4}Shift of the Optimal $k$ and Space Topology}{8}{subsection.7.4}%
+\contentsline {section}{\numberline {8}Validation Protocol}{8}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Estimates of Both Protocols and Gap}{8}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}The Two Distinct Questions Answered by Each Estimate}{8}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Reproduction of the Test Partition vs. \ref {subsec:3_5}}{8}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Protocol Required by the Application and Final Decision}{8}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Effect of Preprocessing}{8}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Cumulative Preprocessing Stages (9.1)}{8}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Which Step Moves Most and Why Decisive for kNN (9.2)}{9}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Does Ordering Matter (9.3)}{9}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Which Part of Cleaning Pays Off per Family (9.4)}{9}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Decision on Steps That Lowered the Score (9.5)}{9}{subsection.9.5}%
+\contentsline {paragraph}{Correction on a previous claim:}{9}{subsection.9.5}%
+\contentsline {paragraph}{Decision:}{9}{subsection.9.5}%
 \contentsline {section}{\numberline {10}Learned Representations}{9}{section.10}%
-\contentsline {subsection}{\numberline {10.1}The Pre-trained Extractors}{9}{subsection.10.1}%
-\contentsline {subsection}{\numberline {10.2}What Each Model Was Trained to Do}{9}{subsection.10.2}%
-\contentsline {subsection}{\numberline {10.3}Expected Input Forms, and What Was Lost}{9}{subsection.10.3}%
-\contentsline {subsection}{\numberline {10.4}Compositions, Dimensional Treatments, and the External Test}{9}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.1}The Pre-trained Extractors}{10}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}What Each Model Was Trained to Do}{10}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Expected Input Forms, and What Was Lost}{10}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Compositions, Dimensional Treatments, and the External Test}{10}{subsection.10.4}%
 \contentsline {subsection}{\numberline {10.5}Guaranteeing that Nothing Was Fit on the Test Partition}{10}{subsection.10.5}%
-\contentsline {section}{\numberline {11}Selection and Transformation}{10}{section.11}%
-\contentsline {subsection}{\numberline {11.1}11.1 --- Three Selection Methods on Engineered Features}{10}{subsection.11.1}%
-\contentsline {subsection}{\numberline {11.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{10}{subsection.11.2}%
-\contentsline {subsection}{\numberline {11.3}11.3 --- Which Method Is Carried Into Section 12, and What Would the Wrapper Cost?}{11}{subsection.11.3}%
-\contentsline {subsection}{\numberline {11.4}11.4 --- PCA and LDA Transformations (In-fold)}{11}{subsection.11.4}%
-\contentsline {subsection}{\numberline {11.5}11.5 --- What a Dimension of a Learned Embedding Means}{12}{subsection.11.5}%
-\contentsline {subsection}{\numberline {11.6}11.6 --- Why No Representation Is Compared at Its Native Dimension}{12}{subsection.11.6}%
-\contentsline {subsection}{\numberline {11.7}What Was Guaranteed}{12}{subsection.11.7}%
+\contentsline {section}{\numberline {11}Metadata Tag Columns (10.5)}{11}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Encoding and Protocol}{11}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Leakage Analysis and Availability for New Songs (16.4)}{11}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Conclusion for the Final Pipeline}{11}{subsection.11.3}%
+\contentsline {section}{\numberline {12}Selection and Transformation}{11}{section.12}%
+\contentsline {subsection}{\numberline {12.1}11.1 --- Three Selection Methods on Engineered Features}{11}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}11.2 --- Does the Non-$k$NN Embedded Model Matter?}{12}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}11.3 --- Which Method Is Carried Into Section 12, and What Would the Wrapper Cost?}{13}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}11.4 --- PCA and LDA Transformations (In-fold)}{13}{subsection.12.4}%
+\contentsline {subsection}{\numberline {12.5}11.5 --- What a Dimension of a Learned Embedding Means}{14}{subsection.12.5}%
+\contentsline {subsection}{\numberline {12.6}11.6 --- Why No Representation Is Compared at Its Native Dimension}{14}{subsection.12.6}%
+\contentsline {subsection}{\numberline {12.7}What Was Guaranteed}{14}{subsection.12.7}%

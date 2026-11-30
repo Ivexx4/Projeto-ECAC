@@ -567,7 +567,19 @@ def compute_mutual_information(df, target_col='Quadrant'):
                 X = df[col].fillna('MISSING').astype(str)
                 le = LabelEncoder()
                 X_encoded = le.fit_transform(X).reshape(-1, 1)
+
+                # Permutation-based null correction for cardinality/overfitting
+                # Calculate MI for the real target
                 mi = mutual_info_classif(X_encoded, y, random_state=42, n_neighbors=3, discrete_features=True)[0]
+
+                # Estimate null MI via target permutation (baseline)
+                null_mi_scores = []
+                for _ in range(5):  # 5 permutations
+                    y_perm = np.random.permutation(y)
+                    null_mi = mutual_info_classif(X_encoded, y_perm, random_state=42, n_neighbors=3, discrete_features=True)[0]
+                    null_mi_scores.append(null_mi)
+
+                mi = max(0, mi - np.mean(null_mi_scores))
                 col_type = 'categorical'
 
             mi_results.append({

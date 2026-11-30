@@ -3,9 +3,11 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: plain.bst
 Database file #1: references.bib
+Warning--I didn't find a database entry for "louro2026merge"
+Warning--I didn't find a database entry for "warriner2013norms"
 You've used 12 entries,
             2118 wiz_defined-function locations,
-            572 strings with 6453 characters,
+            574 strings with 6484 characters,
 and the built_in function-call counts, 5567 in all, are:
 = -- 545
 > -- 299
@@ -44,3 +46,4 @@ warning$ -- 0
 while$ -- 52
 width$ -- 14
 write$ -- 134
+(There were 2 warnings)
