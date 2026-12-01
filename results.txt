@@ -1,9 +1,0 @@
-======================================================================
-ECAC MUSIC EMOTION RECOGNITION ù FULL PIPELINE
-======================================================================
-Root directory: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC
-Results directory: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results
-
-======================================================================
-STEP: EDA (Sections 2-3)
-======================================================================
