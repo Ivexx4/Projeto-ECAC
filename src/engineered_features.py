@@ -9,20 +9,15 @@ This script extracts 31 hand-crafted features across three modalities:
 The features are output to data/processed/engineered_features.csv.
 """
 
+import logging
+import re
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import librosa
 import PIL.Image
-import re
-from pathlib import Path
 from tqdm import tqdm
-
-from config import (
-    ROOT,
-    RAW_MERGE_ORIGINAL,
-    CLEAN_DIR,
-    PROCESSED_DIR
-)
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 from config import (
     ROOT,
@@ -35,6 +30,9 @@ from config import (
 DATA_ROOT = MEDIA_BASE
 METADATA_CSV = ORIGINAL_METADATA_CSV
 OUTPUT_CSV = ENGINEERED_FEATURES_CSV
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger(__name__)
 
 def get_audio_features(path):
     if not path or not path.exists(): return [np.nan] * 10
@@ -58,6 +56,7 @@ def get_audio_features(path):
         feats = [float(rms), float(zcr), float(cent), float(rolloff), float(flux), float(flatness), float(ler), float(bw), tempo, float(np.mean(contrast))]
         return [f if np.isfinite(f) else np.nan for f in feats]
     except Exception as e:
+        logger.error(f"Error extracting audio features from {path}: {e}")
         return [np.nan] * 10
 
 def get_lyrics_features(paths):
@@ -76,8 +75,11 @@ def get_lyrics_features(paths):
         neg_den = len([w for w in words if w in neg_words]) / w_count
         pos_den = len([w for w in words if w in pos_words]) / w_count
         sentiment = (len([w for w in words if w in pos_words]) - len([w for w in words if w in neg_words])) / w_count
-        return [float(w_count), float(len(text)), ttr, avg_w, punc, text.count('!')/w_count, text.count('?')/w_count, 0.3, pos_den, neg_den, sentiment]
-    except: return [np.nan] * 11
+        stopword_ratio = len([w for w in words if w in ENGLISH_STOP_WORDS]) / w_count
+        return [float(w_count), float(len(text)), ttr, avg_w, punc, text.count('!')/w_count, text.count('?')/w_count, float(stopword_ratio), pos_den, neg_den, sentiment]
+    except Exception as e:
+        logger.error(f"Error extracting lyrics features from {path}: {e}")
+        return [np.nan] * 11
 
 def get_cover_features(path):
     if not path or not path.exists(): return [np.nan] * 10
@@ -87,18 +89,33 @@ def get_cover_features(path):
         bright = np.mean(arr, axis=2)
         hsv = PIL.Image.fromarray((arr * 255).astype(np.uint8)).convert('HSV')
         hsv_arr = np.array(hsv)
-        return [np.mean(bright), np.std(bright), np.mean(hsv_arr[:,:,1]), 0.0,
-                np.sum((hsv_arr[:,:,0] < 30) | (hsv_arr[:,:,0] > 150)) / arr.size,
-                np.sum((hsv_arr[:,:,0] >= 30) & (hsv_arr[:,:,0] <= 150)) / arr.size,
-                np.sum(bright < 0.2) / bright.size, np.mean(hsv_arr[:,:,0]), img.width/img.height, np.mean(np.gradient(bright))]
-    except: return [np.nan] * 10
+
+        # Calculate Shannon entropy of the hue histogram (normalized to [0, 1])
+        hue_channel = hsv_arr[:, :, 0].flatten()
+        hist, _ = np.histogram(hue_channel, bins=16, range=(0, 256), density=True)
+        hist = hist[hist > 0]
+        color_entropy = -np.sum(hist * np.log2(hist)) / np.log2(16) # normalized Shannon entropy
+
+        return [
+            float(np.mean(bright)),
+            float(np.std(bright)),
+            float(np.mean(hsv_arr[:, :, 1]) / 255.0),
+            float(color_entropy),
+            float(np.sum((hsv_arr[:, :, 0] < 30) | (hsv_arr[:, :, 0] > 150)) / arr.size),
+            float(np.sum((hsv_arr[:, :, 0] >= 30) & (hsv_arr[:, :, 0] <= 150)) / arr.size),
+            float(np.sum(bright < 0.2) / bright.size),
+            float(np.mean(hsv_arr[:, :, 0])),
+            float(img.width / img.height if img.height > 0 else 1.0),
+            float(np.mean(np.gradient(bright)))
+        ]
+    except Exception as e:
+        logger.error(f"Error extracting cover features from {path}: {e}")
+        return [np.nan] * 10
 
 def main():
     print("Building indices...")
     bridge_df = pd.read_csv(METADATA_CSV)
     mt_to_a = bridge_df.set_index("AllMusic Id")["Audio_Song"].to_dict()
-    mt_to_l = bridge_df.set_index("AllMusic Id")["Lyric_Song"].to_dict()
-    a_to_l = bridge_df.set_index("Audio_Song")["Lyric_Song"].to_dict()
 
     audio_idx, lyrics_idx, covers_idx = {}, {}, {}
     for q in ['Q1', 'Q2', 'Q3', 'Q4']:
@@ -111,13 +128,14 @@ def main():
             covers_idx[p.stem.split('-')[0]] = p
 
         for p in (DATA_ROOT / "lyrics" / q).glob("*.txt"):
-            # Match both L-format (L001-141) and MT-format (MT0002007417)
             stem = re.match(r"(L\d+(?:-\d+)?|MT\d+)", p.name)
             if stem:
                 lyrics_idx[stem.group(1)] = [p]
 
     df = pd.read_csv(CLEAN_DATASET_CSV)
     results = []
+    failed_counts = {"audio": 0, "lyrics": 0, "covers": 0}
+
     print("Generating features...")
     for _, row in tqdm(df.iterrows(), total=len(df)):
         mt_id = row['Audio_Song']
@@ -125,14 +143,22 @@ def main():
         audio_path = audio_idx.get(a_id) or audio_idx.get(mt_id)
         cover_path = covers_idx.get(a_id) or covers_idx.get(mt_id)
 
-        # Lyric_Song in clean_dataset.csv is already MT-format and matches lyrics file stems
         l_id = row.get('Lyric_Song')
         lyric_paths = lyrics_idx.get(l_id)
 
+        audio_feats = get_audio_features(audio_path)
+        if np.isnan(audio_feats[0]): failed_counts["audio"] += 1
+
+        lyrics_feats = get_lyrics_features(lyric_paths)
+        if np.isnan(lyrics_feats[0]): failed_counts["lyrics"] += 1
+
+        cover_feats = get_cover_features(cover_path)
+        if np.isnan(cover_feats[0]): failed_counts["covers"] += 1
+
         results.append([row['Audio_Song'], row.get('Lyric_Song', l_id), row['Quadrant']] +
-                       get_audio_features(audio_path) +
-                       get_lyrics_features(lyric_paths) +
-                       get_cover_features(cover_path))
+                       audio_feats + lyrics_feats + cover_feats)
+
+    print(f"Extraction completed. Failures by domain: {failed_counts}")
 
     cols = (['Audio_Song', 'Lyric_Song', 'Quadrant'] +
             ['audio_rms_energy','audio_zcr','audio_spectral_centroid','audio_spectral_rolloff_85','audio_spectral_flux','audio_spectral_flatness','audio_low_energy_ratio','audio_spectral_bandwidth','audio_tempo_bpm_est','audio_spectral_contrast'] +

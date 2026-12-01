@@ -85,7 +85,7 @@ python src/main.py
 | 1 | **EDA (Sections 2–3)** | `results/eda_*.csv`, `report/figures/*.png` |
 | 2 | **Data Cleaning (Section 4)** | `data/clean/clean_dataset.csv`, `results/cleaning_report.json` |
 | 3 | **Class Distribution (Section 5)** | `results/class_distribution.csv`, `report/figures/class_distribution.png` |
-| 4 | **Engineered Features (Section 10.1)** | `data/processed/engineered_features.csv` (31 features: 13 audio, 11 lyrics, 7 covers) |
+| 4 | **Engineered Features (Section 10.1)** | `data/processed/engineered_features.csv` (31 features: 10 audio, 11 lyrics, 10 covers) |
 | 5 | **Pre-trained Feature Extraction (Section 10.2)** | `results/features/{audio,lyrics,covers}_features.csv` (PANNs CNN14 2048-d, all-MiniLM-L6-v2 384-d, ResNet-50 2048-d) |
 | 6 | **Cleaning Evaluation (Section 6)** | `results/cleaning_evaluation_stats.csv` |
 | 7 | **The Classifier & Baseline (Section 7)** | `results/classifier_stats.json` |
