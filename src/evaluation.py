@@ -1,5 +1,6 @@
 import os
 import atexit
+import multiprocessing
 import shutil
 import numpy as np
 import pandas as pd
@@ -38,13 +39,15 @@ def _get_memory():
 
 
 def _cleanup_cache():
-    """Remove the joblib cache directory on exit."""
+    """Remove the joblib cache directory on exit (main process only)."""
     if _CACHE_DIR.exists():
         shutil.rmtree(_CACHE_DIR, ignore_errors=True)
 
 
-# Register cleanup on exit
-atexit.register(_cleanup_cache)
+# Register cleanup only in the main process: joblib/loky workers import this
+# module too, and a worker exiting must not delete the cache still in use.
+if multiprocessing.current_process().name == "MainProcess":
+    atexit.register(_cleanup_cache)
 
 
 class AdaptivePCAPre(TransformerMixin, BaseEstimator):

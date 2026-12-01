@@ -78,3 +78,8 @@ checkpoints/
 *.upa
 *.upb
 
+
+# Local caches / tooling / run logs
+.joblib_cache/
+.claude/
+results.txt

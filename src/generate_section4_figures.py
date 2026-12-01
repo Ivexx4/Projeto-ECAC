@@ -19,6 +19,8 @@ from sklearn.neighbors import NearestNeighbors
 from PIL import Image
 from mutagen import File as MutagenFile
 import json
+import hashlib
+import imagehash
 
 # Import config
 import sys
@@ -245,9 +247,7 @@ def generate_perceptual_hash_stats():
 
     print(f"  Near-duplicate pairs (Hamming <= 5): {near_pairs}")
 
-
-if __name__ == "__main__":
-    import hashlib
+def main():
     print("Generating Section 4 figures...")
 
     print("\n1. K-Means elbow curve...")
@@ -269,4 +269,7 @@ if __name__ == "__main__":
     except ImportError:
         print("  imagehash not installed, skipping perceptual hash audit")
 
+    
+if __name__ == "__main__":
+    main()
     print("\nDone!")
