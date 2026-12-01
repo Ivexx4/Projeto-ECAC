@@ -53,6 +53,8 @@ from config import (
     ensure_dirs,
 )
 
+from utils import normalize_artist
+
 ensure_dirs()
 
 RAW_DIR = RAW_MERGE_ECAC
@@ -112,10 +114,6 @@ def parse_mixed_date(s: pd.Series) -> pd.Series:
 
 def is_missing_raw(v) -> bool:
     return str(v).strip() in ('', 'nan', 'NaN', 'None')
-
-
-def normalize_artist(s: str) -> str:
-    return re.sub(r'[^a-z0-9]+', '', s.lower())
 
 
 def n_items(v) -> int:

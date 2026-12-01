@@ -28,17 +28,9 @@ from config import (
     AUDIO_FEATURES_CSV,
 )
 
+from utils import normalize_artist, normalize_title
+
 PANNS_CSV = AUDIO_FEATURES_CSV
-
-def normalize_artist(s):
-    if not isinstance(s, str): return ""
-    s_norm = unicodedata.normalize("NFKD", s)
-    s_ascii = s_norm.encode("ascii", "ignore").decode("utf-8")
-    return re.sub(r"[^a-z0-9]+", "", s_ascii.lower())
-
-def normalize_title(s):
-    if not isinstance(s, str): return ""
-    return s.lower().strip()
 
 def get_lyric_hash(lid):
     for q in ['Q1', 'Q2', 'Q3', 'Q4']:

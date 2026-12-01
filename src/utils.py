@@ -83,6 +83,25 @@ def normalize_text_general(s: Optional[str]) -> str:
     return s_clean
 
 
+def normalize_title(s: Optional[str]) -> str:
+    """
+    Title normalization for duplicate detection.
+
+    Simple normalization: lowercase and strip whitespace.
+    Does NOT remove punctuation or collapse internal spaces, as title
+    qualifiers (e.g., "Remastered", "Live") are meaningful for grouping.
+
+    Args:
+        s: Title string (or None)
+
+    Returns:
+        Normalized title string
+    """
+    if not isinstance(s, str):
+        return ""
+    return s.lower().strip()
+
+
 def macro_f1_score(y_true, y_pred) -> float:
     """
     Macro F1 score with zero_division=0.
