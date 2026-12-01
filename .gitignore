@@ -83,3 +83,6 @@ checkpoints/
 .joblib_cache/
 .claude/
 results.txt
+
+# Dataset media files (large, not versioned)
+dataset/dataset/
