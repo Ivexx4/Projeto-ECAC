@@ -34,6 +34,12 @@ Usage:
     python src/main.py
 """
 
+import os
+# Set BLAS thread environment variables to prevent contention on Windows
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 from pathlib import Path
 import sys
 import time

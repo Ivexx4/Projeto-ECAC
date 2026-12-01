@@ -115,9 +115,15 @@ def sanitize(X: np.ndarray) -> np.ndarray:
     return np.where(np.isfinite(X), X, np.nan)
 
 
-def preprocess_pipe() -> Pipeline:
+def preprocess_pipe(high_dim_pretrained=False) -> Pipeline:
+    """Preprocessing pipeline for visualization (full training partition).
+
+    For pre-trained embeddings, use with_mean=False since they are already
+    L2-normalized and centering is expensive/unnecessary.
+    """
+    scaler_kwargs = {"with_mean": False} if high_dim_pretrained else {}
     return Pipeline(
-        [("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]
+        [("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler(**scaler_kwargs))]
     )
 
 
@@ -484,20 +490,22 @@ def run_transform_cv(mats, keepers, y_full, groups_full):
         print(f"\n== {rep}: {n_used} tracks, raw dims={X_all.shape[1]}")
 
         for treatment in ("raw", *(f"pca{d}" for d in PCA_DIMS), "lda3"):
+            # Use with_mean=False for pre-trained embeddings (audio, lyrics, covers, both)
+            high_dim = rep in ("audio", "lyrics", "covers", "both")
             if treatment == "raw":
                 pipe_factory = lambda: build_treatment_pipeline(
-                    "scaled", random_state=RANDOM_STATE
+                    "scaled", random_state=RANDOM_STATE, high_dim_pretrained=high_dim
                 )
             elif treatment == "lda3":
                 pipe_factory = lambda: build_treatment_pipeline(
-                    "lda", random_state=RANDOM_STATE, n_samples=len(y)
+                    "lda", random_state=RANDOM_STATE, n_samples=len(y), high_dim_pretrained=high_dim
                 )
             else:
                 d = min(
                     int(treatment[3:]), X_all.shape[1]
                 )  # cap at n_features (31 engineered)
                 pipe_factory = lambda d=d: build_treatment_pipeline(
-                    "pca", n_components=d, random_state=RANDOM_STATE
+                    "pca", n_components=d, random_state=RANDOM_STATE, high_dim_pretrained=high_dim
                 )
 
             results = nested_cv_evaluation(pipe_factory, X_all, y, groups)
@@ -551,7 +559,8 @@ def make_figures(mats, keepers, y_full, overlap):
     fig, axes = plt.subplots(1, 5, figsize=(18, 3.4))
     for ax, rep in zip(axes, ("engineered", "audio", "lyrics", "covers", "both")):
         X = mats[rep][keepers[rep]]
-        Xs = preprocess_pipe().fit(X).transform(X)
+        high_dim = rep in ("audio", "lyrics", "covers", "both")
+        Xs = preprocess_pipe(high_dim_pretrained=high_dim).fit(X).transform(X)
         n_comp = min(max(PCA_DIMS) + 2, Xs.shape[1])
         pca = PCA(n_components=n_comp, random_state=RANDOM_STATE).fit(Xs)
         ev = np.cumsum(pca.explained_variance_ratio_)

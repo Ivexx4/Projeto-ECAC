@@ -35,6 +35,12 @@ Outputs:
     results/experiment2_4_summary.json
 """
 
+import os
+# Set BLAS thread environment variables to prevent contention on Windows
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 from pathlib import Path
 import json
 import time
@@ -174,7 +180,11 @@ def main():
 
         for treatment in ("raw", "scaled", "pca", "lda"):
             # Pass n_samples so LDA can auto-add PCA pre-reduction for high-dim cases
-            pipe_factory = lambda: build_treatment_pipeline(treatment, random_state=RANDOM_STATE, n_samples=len(y_tr))
+            # Use with_mean=False for FS1/FS2/FS3 (pre-trained embeddings already L2-normalized)
+            high_dim = fs >= 1  # FS0=metadata only, FS1+=pre-trained embeddings
+            pipe_factory = lambda: build_treatment_pipeline(
+                treatment, random_state=RANDOM_STATE, n_samples=len(y_tr), high_dim_pretrained=high_dim
+            )
             results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
 
             macro_f1_mean, macro_f1_std = results["macro_f1"]

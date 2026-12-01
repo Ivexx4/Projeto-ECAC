@@ -637,7 +637,7 @@ Outputs saved to: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECA
   - mi_bar_chart_train.png
   - mi_bar_chart_fullclean.png
 
-[OK] EDA (Sections 2-3) completed in 10 s
+[OK] EDA (Sections 2-3) completed in 12 s
 
 ======================================================================
 STEP: Data Cleaning (Section 4)
@@ -666,7 +666,7 @@ SECTION 4: DATA CLEANING PIPELINE
 [7] Verifying media integrity...
   [train] Audio: 914/914, Lyrics: 914/914, Covers: 825/914
   [test] Audio: 409/409, Lyrics: 409/409, Covers: 389/409
-  MP3 decode: 2216/2216 bitstreams valid, mean 0.0 s/file
+  MP3 decode: 2216/2216 bitstreams valid, mean 0.001 s/file
   Covers: 104/2019 non-square (5.15%), ratios 0.5-2.0
 
 [8] Preparing modeling feature sets...
@@ -683,7 +683,7 @@ CLEANING COMPLETE
 Modeling features: ['Genres', 'Themes', 'Styles', 'Artist', 'Title', 'Relevance', 'Duration_Clean', 'Duration_is_missing']
 Leakage columns EXCLUDED: ['Arousal', 'Valence', 'MoodsAll', 'Moods']
 
-[OK] Data Cleaning (Section 4) completed in 2 s
+[OK] Data Cleaning (Section 4) completed in 4 s
 
 ======================================================================
 STEP: Audit: Duplicates (Section 4.1)
@@ -853,7 +853,7 @@ Target distribution: {0: 366, 2: 347, 1: 112, 3: 89}
 
 Results saved to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\classifier_stats.json
 
-[OK] The Classifier & Baseline (Section 7) completed in 8 s
+[OK] The Classifier & Baseline (Section 7) completed in 9 s
 
 ======================================================================
 STEP: Experiment 1: Validation Protocol (Section 8)
@@ -915,7 +915,7 @@ EVALUATION 2: METADATA + AUDIO FEATURES (PANNs CNN14)
 
 Results saved to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\experiment1_cv_comparison.csv
 
-[OK] Experiment 1: Validation Protocol (Section 8) completed in 225 s
+[OK] Experiment 1: Validation Protocol (Section 8) completed in 220 s
 
 ======================================================================
 STEP: Experiment 2: Effect of Preprocessing (Section 9)
@@ -933,11 +933,11 @@ CONDITION (a): RAW
 
 --- (a) Raw (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.7s (macro-F1=0.2295)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3257)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3517)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3018)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2533)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.2s (macro-F1=0.2295)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3257)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3517)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3018)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.3s (macro-F1=0.2533)
 
 ============================================================
 CONDITION (b): CLEANED
@@ -945,11 +945,11 @@ CONDITION (b): CLEANED
 
 --- (b) Cleaned (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3317)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2819)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3036)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.2950)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2845)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3317)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2819)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3036)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2950)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2845)
 
 ============================================================
 CONDITION (c): CLEANED + IMPUTED (missingness indicators)
@@ -957,11 +957,11 @@ CONDITION (c): CLEANED + IMPUTED (missingness indicators)
 
 --- (c) Cleaned + Imputed (treatment=raw) ---
   Samples: 914, Features: 8, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3295)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2749)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3077)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3276)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.8s (macro-F1=0.2764)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3295)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2749)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3077)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3276)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2764)
 
 ============================================================
 CONDITION (d): CLEANED + IMPUTED + SCALED
@@ -969,71 +969,71 @@ CONDITION (d): CLEANED + IMPUTED + SCALED
 
 --- (d) Cleaned + Imputed + Scaled (treatment=scaled) ---
   Samples: 914, Features: 8, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3189)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3111)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3318)
-    - Outer fold 4/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3556)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.9s (macro-F1=0.2809)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3189)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3111)
+    - Outer fold 3/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3318)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3556)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.8s (macro-F1=0.2809)
 
 FAMILY C1: Duration Sentinels: 88/914 rows changed by the rule
 
 --- C1: Duration Sentinels (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2842)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2933)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3618)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3002)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2983)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.3s (macro-F1=0.2842)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2933)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.3s (macro-F1=0.3618)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3002)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2983)
 
 FAMILY C2: Duration Milliseconds: 53/914 rows changed by the rule
 
 --- C2: Duration Milliseconds (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2714)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3086)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2828)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3027)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2714)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3086)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2828)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.3s (macro-F1=0.3027)
     - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2681)
 
 FAMILY C3: Duration Minutes: 18/914 rows changed by the rule
 
 --- C3: Duration Minutes (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2451)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3100)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3262)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2994)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2544)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2451)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3100)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.3s (macro-F1=0.3262)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.3s (macro-F1=0.2994)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.3s (macro-F1=0.2544)
 
 FAMILY C4: Future Years / 9999: 18/914 rows changed by the rule
 
 --- C4: Future Years / 9999 (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
     - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2518)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3149)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2878)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.3s (macro-F1=0.3149)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2878)
     - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3007)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2497)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.2s (macro-F1=0.2497)
 
 FAMILY C5: Year Parsing: 599/914 rows changed by the rule
 
 --- C5: Year Parsing (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3470)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.1s (macro-F1=0.3470)
     - Outer fold 2/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3275)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3466)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3466)
     - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3511)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2222)
+    - Outer fold 5/5: tuning hyperparameters... done in 2.3s (macro-F1=0.2222)
 
 FAMILY C6: Anachronisms: 605/914 rows changed by the rule
 
 --- C6: Anachronisms (treatment=raw) ---
   Samples: 914, Features: 4, Unique artists: 617
-    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3299)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3243)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3081)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3298)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2621)
+    - Outer fold 1/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3299)
+    - Outer fold 2/5: tuning hyperparameters... done in 2.8s (macro-F1=0.3243)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3081)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3298)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2621)
 
 ============================================================
 FAMILIES C7 / F / H: no effect on the 4 numeric columns (n/a)
@@ -1096,7 +1096,7 @@ SUMMARY: DECISIONS ON LOWERED STEPS (9.5)
 EXPERIMENT 2 COMPLETE
 ======================================================================
 
-[OK] Experiment 2: Effect of Preprocessing (Section 9) completed in 80 s
+[OK] Experiment 2: Effect of Preprocessing (Section 9) completed in 75 s
 
 ======================================================================
 STEP: Experiments 2-4: Pre-trained Features (Section 10)
@@ -1106,41 +1106,81 @@ loading cleaned data and frozen representation blocks...
   extractor blocks: audio=2216, lyrics=2216, covers=2019
 
 == FS0 metadata: blocks=['metadata'], raw dims=3 (metadata 3), tracks with full block=914/914
-    - Outer fold 1/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3044)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3730)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3308)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3002)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2972)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3044)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3730)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3308)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3002)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2972)
   raw      -> macro-F1=0.3211▒0.0286 (best k=3, metric=euclidean, weights=uniform, n=914)
-    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2980)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3379)
-    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3629)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3388)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3768)
-  scaled   -> macro-F1=0.3429▒0.0269 (best k=5, metric=manhattan, weights=distance, n=914)
-    - Outer fold 1/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3244)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3983)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.8s (macro-F1=0.2980)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3379)
     - Outer fold 3/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3629)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.2717)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3346)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3388)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3768)
+  scaled   -> macro-F1=0.3429▒0.0269 (best k=5, metric=manhattan, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3244)
+    - Outer fold 2/5: tuning hyperparameters... done in 2.1s (macro-F1=0.3983)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3629)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.9s (macro-F1=0.2717)
+    - Outer fold 5/5: tuning hyperparameters... done in 2.1s (macro-F1=0.3346)
   pca      -> macro-F1=0.3384▒0.0421 (best k=3, metric=euclidean, weights=distance, n=914)
-    - Outer fold 1/5: tuning hyperparameters... done in 1.9s (macro-F1=0.2947)
-    - Outer fold 2/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3726)
-    - Outer fold 3/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3742)
-    - Outer fold 4/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3732)
-    - Outer fold 5/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3715)
+    - Outer fold 1/5: tuning hyperparameters... done in 2.4s (macro-F1=0.2947)
+    - Outer fold 2/5: tuning hyperparameters... done in 2.2s (macro-F1=0.3726)
+    - Outer fold 3/5: tuning hyperparameters... done in 2.3s (macro-F1=0.3742)
+    - Outer fold 4/5: tuning hyperparameters... done in 2.4s (macro-F1=0.3732)
+    - Outer fold 5/5: tuning hyperparameters... done in 2.4s (macro-F1=0.3715)
   lda      -> macro-F1=0.3573▒0.0313 (best k=5, metric=manhattan, weights=distance, n=914)
 
 == FS1 +audio: blocks=['metadata', 'audio'], raw dims=2051 (metadata 3), tracks with full block=914/914
-    - Outer fold 1/5: tuning hyperparameters... done in 35.8s (macro-F1=0.6409)
-    - Outer fold 2/5: tuning hyperparameters... done in 36.4s (macro-F1=0.6936)
-    - Outer fold 3/5: tuning hyperparameters... done in 36.4s (macro-F1=0.6030)
-    - Outer fold 4/5: tuning hyperparameters... done in 35.7s (macro-F1=0.6232)
-    - Outer fold 5/5: tuning hyperparameters... done in 35.2s (macro-F1=0.6389)
+    - Outer fold 1/5: tuning hyperparameters... done in 17.5s (macro-F1=0.6409)
+    - Outer fold 2/5: tuning hyperparameters... done in 17.8s (macro-F1=0.6936)
+    - Outer fold 3/5: tuning hyperparameters... done in 17.5s (macro-F1=0.6030)
+    - Outer fold 4/5: tuning hyperparameters... done in 17.3s (macro-F1=0.6232)
+    - Outer fold 5/5: tuning hyperparameters... done in 17.4s (macro-F1=0.6389)
   raw      -> macro-F1=0.6399▒0.0301 (best k=3, metric=manhattan, weights=uniform, n=914)
-    - Outer fold 1/5: tuning hyperparameters... done in 40.7s (macro-F1=0.7026)
-    - Outer fold 2/5: tuning hyperparameters... done in 40.3s (macro-F1=0.6442)
-    - Outer fold 3/5: tuning hyperparameters... done in 42.4s (macro-F1=0.6501)
-    - Outer fold 4/5: tuning hyperparameters... done in 40.6s (macro-F1=0.5713)
-    - Outer fold 5/5: tuning hyperparameters... done in 43.4s (macro-F1=0.7132)
+    - Outer fold 1/5: tuning hyperparameters... done in 21.6s (macro-F1=0.7026)
+    - Outer fold 2/5: tuning hyperparameters... done in 21.4s (macro-F1=0.6442)
+    - Outer fold 3/5: tuning hyperparameters... done in 21.3s (macro-F1=0.6501)
+    - Outer fold 4/5: tuning hyperparameters... done in 19.0s (macro-F1=0.5713)
+    - Outer fold 5/5: tuning hyperparameters... done in 18.7s (macro-F1=0.7132)
   scaled   -> macro-F1=0.6563▒0.0506 (best k=5, metric=manhattan, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 15.1s (macro-F1=0.5918)
+    - Outer fold 2/5: tuning hyperparameters... done in 15.4s (macro-F1=0.6033)
+    - Outer fold 3/5: tuning hyperparameters... done in 15.3s (macro-F1=0.5761)
+    - Outer fold 4/5: tuning hyperparameters... done in 17.2s (macro-F1=0.5851)
+    - Outer fold 5/5: tuning hyperparameters... done in 16.2s (macro-F1=0.6702)
+  pca      -> macro-F1=0.6053▒0.0337 (best k=7, metric=euclidean, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 14.3s (macro-F1=0.6509)
+    - Outer fold 2/5: tuning hyperparameters... done in 12.7s (macro-F1=0.6477)
+    - Outer fold 3/5: tuning hyperparameters... done in 13.4s (macro-F1=0.6132)
+    - Outer fold 4/5: tuning hyperparameters... done in 13.6s (macro-F1=0.6154)
+    - Outer fold 5/5: tuning hyperparameters... done in 13.6s (macro-F1=0.6229)
+  lda      -> macro-F1=0.6300▒0.0161 (best k=5, metric=euclidean, weights=uniform, n=914)
+
+== FS2 +lyrics: blocks=['metadata', 'audio', 'lyrics'], raw dims=2435 (metadata 3), tracks with full block=914/914
+    - Outer fold 1/5: tuning hyperparameters... done in 18.2s (macro-F1=0.6925)
+    - Outer fold 2/5: tuning hyperparameters... done in 18.7s (macro-F1=0.7200)
+    - Outer fold 3/5: tuning hyperparameters... done in 18.7s (macro-F1=0.6159)
+    - Outer fold 4/5: tuning hyperparameters... done in 18.4s (macro-F1=0.6313)
+    - Outer fold 5/5: tuning hyperparameters... done in 18.3s (macro-F1=0.6745)
+  raw      -> macro-F1=0.6668▒0.0385 (best k=3, metric=manhattan, weights=uniform, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 21.9s (macro-F1=0.6509)
+    - Outer fold 2/5: tuning hyperparameters... done in 22.1s (macro-F1=0.6811)
+    - Outer fold 3/5: tuning hyperparameters... done in 22.2s (macro-F1=0.6956)
+    - Outer fold 4/5: tuning hyperparameters... done in 22.5s (macro-F1=0.6404)
+    - Outer fold 5/5: tuning hyperparameters... done in 23.8s (macro-F1=0.7079)
+  scaled   -> macro-F1=0.6752▒0.0258 (best k=3, metric=manhattan, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 22.2s (macro-F1=0.6748)
+    - Outer fold 2/5: tuning hyperparameters... done in 19.1s (macro-F1=0.6826)
+    - Outer fold 3/5: tuning hyperparameters... done in 23.2s (macro-F1=0.6478)
+    - Outer fold 4/5: tuning hyperparameters... done in 24.8s (macro-F1=0.5700)
+    - Outer fold 5/5: tuning hyperparameters... done in 24.0s (macro-F1=0.7065)
+  pca      -> macro-F1=0.6563▒0.0471 (best k=5, metric=euclidean, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 19.2s (macro-F1=0.6572)
+    - Outer fold 2/5: tuning hyperparameters... done in 15.8s (macro-F1=0.7115)
+    - Outer fold 3/5: tuning hyperparameters... done in 16.0s (macro-F1=0.7126)
+    - Outer fold 4/5: tuning hyperparameters... done in 16.5s (macro-F1=0.6428)
+    - Outer fold 5/5: tuning hyperparameters... done in 16.4s (macro-F1=0.6916)
+  lda      -> macro-F1=0.6831▒0.0284 (best k=3, metric=manhattan, weights=distance, n=914)
+
+== FS3 +covers: blocks=['metadata', 'audio', 'lyrics', 'covers'], raw dims=4483 (metadata 3), tracks with full block=825/914

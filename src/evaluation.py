@@ -1,17 +1,75 @@
+import os
+import atexit
+import shutil
 import numpy as np
 import pandas as pd
 import time
+from pathlib import Path
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, f1_score, recall_score
-from sklearn.base import clone
+from sklearn.base import clone, BaseEstimator, TransformerMixin
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from joblib import Memory
 
 from config import CV_JOBS
+
+# Set BLAS thread environment variables to prevent contention on Windows
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+# Joblib cache directory (created lazily)
+_CACHE_DIR = Path(__file__).resolve().parents[1] / ".joblib_cache"
+_memory = None
+
+
+def _get_memory():
+    """Get or create the joblib Memory object with the cache directory."""
+    global _memory
+    if _memory is None:
+        _CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        _memory = Memory(location=_CACHE_DIR, verbose=0)
+    return _memory
+
+
+def _cleanup_cache():
+    """Remove the joblib cache directory on exit."""
+    if _CACHE_DIR.exists():
+        shutil.rmtree(_CACHE_DIR, ignore_errors=True)
+
+
+# Register cleanup on exit
+atexit.register(_cleanup_cache)
+
+
+class AdaptivePCAPre(TransformerMixin, BaseEstimator):
+    """PCA pre-reduction that adapts n_components to actual n_features.
+
+    This class must be at module level for joblib to pickle it correctly
+    when used inside a cached Pipeline.
+    """
+    def __init__(self, max_dims=30, random_state=42):
+        self.max_dims = max_dims
+        self.random_state = random_state
+        self.pca_ = None
+
+    def fit(self, X, y=None):
+        n_features = X.shape[1]
+        n_components = min(self.max_dims, n_features - 1)
+        if n_components > 0:
+            self.pca_ = PCA(n_components=n_components, random_state=self.random_state)
+            self.pca_.fit(X)
+        return self
+
+    def transform(self, X):
+        if self.pca_ is not None:
+            return self.pca_.transform(X)
+        return X
 
 # Default hyperparameter grid (shared across all conditions)
 K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31
@@ -25,62 +83,45 @@ PARAM_GRID = {
 }
 
 
-def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_samples=None):
+def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_samples=None,
+                             high_dim_pretrained=False):
     """
     Build a sklearn Pipeline with imputer, optional scaler/PCA/LDA, and kNN.
 
     treatment: one of "raw", "scaled", "pca", "lda"
     n_components: for PCA (float 0-1 or int), for LDA it's C-1 (auto)
     n_samples: number of training samples (used to auto-limit LDA dimensions via PCA first)
+    high_dim_pretrained: if True, use StandardScaler(with_mean=False) for pre-trained
+                         embeddings (PANNs, ResNet, SBERT) that are already L2-normalized.
+                         This avoids the expensive centering pass while keeping the protocol.
     """
     steps = []
     steps.append(("imputer", SimpleImputer(strategy="median", keep_empty_features=True)))
 
+    # Use with_mean=False for high-dim pre-trained embeddings (already ~L2 normalized)
+    scaler_kwargs = {"with_mean": False} if high_dim_pretrained else {}
+
     if treatment == "raw":
         pass  # only imputer
     elif treatment == "scaled":
-        steps.append(("scaler", StandardScaler()))
+        steps.append(("scaler", StandardScaler(**scaler_kwargs)))
     elif treatment == "pca":
-        steps.append(("scaler", StandardScaler()))
+        steps.append(("scaler", StandardScaler(**scaler_kwargs)))
         steps.append(("pca", PCA(n_components=n_components if n_components else 0.95,
                                   random_state=random_state)))
     elif treatment == "lda":
-        steps.append(("scaler", StandardScaler()))
+        steps.append(("scaler", StandardScaler(**scaler_kwargs)))
         # When n_samples is provided and features >> n_samples, add PCA first to avoid
         # singular/near-singular within-class scatter matrix and O(d^3) cost
         if n_samples is not None:
             max_lda_dims = min(n_samples - 1, 30)  # Reduced to 30 for faster convergence
-            # PCA will be added dynamically in fit_transform to adapt to n_features
-            # Use a custom step that handles the dimension check
-            from sklearn.base import BaseEstimator, TransformerMixin
-
-            class AdaptivePCAPre(TransformerMixin, BaseEstimator):
-                """PCA pre-reduction that adapts n_components to actual n_features."""
-                def __init__(self, max_dims=30, random_state=42):
-                    self.max_dims = max_dims
-                    self.random_state = random_state
-                    self.pca_ = None
-
-                def fit(self, X, y=None):
-                    n_features = X.shape[1]
-                    n_components = min(self.max_dims, n_features - 1)
-                    if n_components > 0:
-                        self.pca_ = PCA(n_components=n_components, random_state=self.random_state)
-                        self.pca_.fit(X)
-                    return self
-
-                def transform(self, X):
-                    if self.pca_ is not None:
-                        return self.pca_.transform(X)
-                    return X
-
             steps.append(("pca_pre", AdaptivePCAPre(max_dims=max_lda_dims, random_state=random_state)))
         steps.append(("lda", LinearDiscriminantAnalysis()))
     else:
         raise ValueError(f"Unknown treatment: {treatment}")
 
     steps.append(("knn", KNeighborsClassifier()))
-    return Pipeline(steps)
+    return Pipeline(steps, memory=_get_memory())
 
 
 def nested_cv_evaluation(pipeline_factory, X, y, groups,
@@ -157,7 +198,7 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
             pipe, param_grid,
             cv=inner_cv,
             scoring="f1_macro",
-            n_jobs=1,
+            n_jobs=CV_JOBS,
             return_train_score=False
         )
         clf.fit(X_tr, y_tr, groups=groups_tr)
