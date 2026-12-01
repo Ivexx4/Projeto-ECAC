@@ -4,6 +4,14 @@ Centralized configuration for the ECAC Music Emotion Recognition project.
 All paths, constants, and hyperparameters are defined here to ensure
 consistency across the entire pipeline.
 """
+import warnings
+warnings.filterwarnings(
+    "error",
+    message="Skipping features without any observed values.*",
+    category=UserWarning,
+)
+
+
 from pathlib import Path
 
 # ============================================================
@@ -15,9 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # DATA DIRECTORIES
 # ============================================================
 # Raw data (as provided by the dataset)
-RAW_DIR = ROOT / "dataset" / "build" /"MERGE_ECAC"
+# Raw data (as provided by the dataset)
+RAW_DIR = ROOT / "dataset" / "build" / "MERGE_ECAC"
 RAW_MERGE_ECAC = RAW_DIR / "merge_ecac"
 RAW_MERGE_ORIGINAL = RAW_DIR / "merge_original"
+TRUTH_DIR = RAW_DIR / "truth"
 
 # Cleaned / processed data
 CLEAN_DIR = ROOT / "data" / "clean"

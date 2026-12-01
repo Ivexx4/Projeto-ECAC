@@ -29,12 +29,16 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-CLEAN_DIR = ROOT / "data" / "clean"
-RESULTS_DIR = ROOT / "results"
-REPORT_DIR = ROOT / "report"
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-(REPORT_DIR / "tables").mkdir(parents=True, exist_ok=True)
+from config import (
+    ROOT,
+    CLEAN_DIR,
+    RESULTS_DIR,
+    REPORT_DIR,
+    REPORT_TABLES_DIR,
+    ensure_dirs,
+)
+
+ensure_dirs()
 
 QUADS = ['Q1', 'Q2', 'Q3', 'Q4']
 

@@ -17,14 +17,18 @@ from PIL import Image
 import imagehash
 import networkx as nx
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS_DIR = ROOT / "results"
-METADATA_CSV = ROOT / "data" / "raw" / "merge_ecac" / "metadata.csv"
-TEST_SONGS_CSV = ROOT / "data" / "raw" / "merge_ecac" / "test_songs.csv"
-AUDIO_DIR = ROOT / "dataset" / "dataset" / "audio"
-LYRICS_DIR = ROOT / "dataset" / "dataset" / "lyrics"
-COVERS_DIR = ROOT / "dataset" / "dataset" / "album_covers"
-PANNS_CSV = RESULTS_DIR / "features" / "audio_panns.csv"
+from config import (
+    ROOT,
+    RESULTS_DIR,
+    METADATA_CSV,
+    TEST_SONGS_CSV,
+    AUDIO_DIR,
+    LYRICS_DIR,
+    COVERS_DIR,
+    AUDIO_FEATURES_CSV,
+)
+
+PANNS_CSV = AUDIO_FEATURES_CSV
 
 def normalize_artist(s):
     if not isinstance(s, str): return ""

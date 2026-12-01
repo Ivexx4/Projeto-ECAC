@@ -2,8 +2,9 @@ import pandas as pd
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS_DIR = ROOT / "results"
+from config import ROOT, RESULTS_DIR, REPORT_DIR, REPORT_TABLES_DIR, ensure_dirs
+
+ensure_dirs()
 
 def update_table_data():
     print("Reading generated results from results/...")

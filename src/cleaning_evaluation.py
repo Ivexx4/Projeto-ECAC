@@ -41,14 +41,21 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "raw" / "merge_ecac"
-TRUTH_DIR = ROOT / "data" / "raw" / "truth"
-CLEAN_DIR = ROOT / "data" / "clean"
-RESULTS_DIR = ROOT / "results"
-REPORT_DIR = Path(ROOT / "report")
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-(REPORT_DIR / "tables").mkdir(parents=True, exist_ok=True)
+from config import (
+    ROOT,
+    RAW_DIR,
+    RAW_MERGE_ECAC,
+    TRUTH_DIR,
+    CLEAN_DIR,
+    RESULTS_DIR,
+    REPORT_DIR,
+    REPORT_TABLES_DIR,
+    ensure_dirs,
+)
+
+ensure_dirs()
+
+RAW_DIR = RAW_MERGE_ECAC
 
 # Thresholds ported from src/cleaning.py (the pipeline under audit)
 MS_UPPER_BOUND = 5000
