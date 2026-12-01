@@ -57,6 +57,7 @@ import time
 import numpy as np
 import pandas as pd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -75,9 +76,19 @@ from sklearn.preprocessing import StandardScaler
 
 # Import centralized config and utilities
 from config import (
-    ROOT, RESULTS_DIR, REPORT_DIR, REPORT_TABLES_DIR, REPORT_SECTIONS_DIR,
-    ENGINEERED_FEATURES_CSV, RANDOM_STATE, TARGET_COL, ARTIST_COL,
-    K_GRID, METRIC_GRID, WEIGHT_GRID, PARAM_GRID,
+    ROOT,
+    RESULTS_DIR,
+    REPORT_DIR,
+    REPORT_TABLES_DIR,
+    REPORT_SECTIONS_DIR,
+    ENGINEERED_FEATURES_CSV,
+    RANDOM_STATE,
+    TARGET_COL,
+    ARTIST_COL,
+    K_GRID,
+    METRIC_GRID,
+    WEIGHT_GRID,
+    PARAM_GRID,
 )
 from utils import normalize_artist
 from evaluation import build_treatment_pipeline, nested_cv_evaluation
@@ -85,7 +96,7 @@ from pretrained_features_experiment import load_blocks
 
 FIG_DIR = REPORT_DIR / "figures"
 
-TOP_N = 10          # kept-set size of every selection method
+TOP_N = 10  # kept-set size of every selection method
 PCA_DIMS = [5, 10, 50, 100]
 QUADRANT_COLORS = {"Q1": "#1f77b4", "Q2": "#ff7f0e", "Q3": "#2ca02c", "Q4": "#d62728"}
 METHOD_LABELS = {
@@ -105,8 +116,9 @@ def sanitize(X: np.ndarray) -> np.ndarray:
 
 
 def preprocess_pipe() -> Pipeline:
-    return Pipeline([("imp", SimpleImputer(strategy="median")),
-                     ("sc", StandardScaler())])
+    return Pipeline(
+        [("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]
+    )
 
 
 def build_engineered_matrix(train_df):
@@ -120,8 +132,9 @@ def build_engineered_matrix(train_df):
     duplicate 'not_found' AllMusic Id entries.
     """
     eng = pd.read_csv(ROOT / "data" / "processed" / "engineered_features.csv")
-    feat_cols = [c for c in eng.columns
-                 if c not in ("Audio_Song", "Lyric_Song", "Quadrant")]
+    feat_cols = [
+        c for c in eng.columns if c not in ("Audio_Song", "Lyric_Song", "Quadrant")
+    ]
     eng_idx = eng.set_index("Audio_Song")[feat_cols]
     raw = eng_idx.reindex(train_df["Audio_Song"]).to_numpy()
     # rows with no engineered values at all (the ~87 ids the bridge does
@@ -151,7 +164,8 @@ def build_representations(train_df, audio, lyrics, covers):
     cover_mask = train_df["Audio_Song"].isin(covers.index).to_numpy()
     X_covers_full = np.full((len(train_df), covers.shape[1]), np.nan)
     X_covers_full[cover_mask] = sanitize(
-        covers.reindex(train_df.loc[cover_mask, "Audio_Song"]).to_numpy())
+        covers.reindex(train_df.loc[cover_mask, "Audio_Song"]).to_numpy()
+    )
 
     mats = {
         "engineered": X_eng,
@@ -184,10 +198,13 @@ def selection_round(X_tr, y_tr):
     t_mi = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    rfe = RFE(estimator=RandomForestClassifier(n_estimators=200,
-                                               random_state=RANDOM_STATE,
-                                               n_jobs=1),
-              n_features_to_select=TOP_N, step=5)
+    rfe = RFE(
+        estimator=RandomForestClassifier(
+            n_estimators=200, random_state=RANDOM_STATE, n_jobs=1
+        ),
+        n_features_to_select=TOP_N,
+        step=5,
+    )
     rfe.fit(Xs, y_tr)
     rfe_kept = np.argsort(rfe.ranking_)[:TOP_N]
     t_rfe = time.perf_counter() - t0
@@ -195,41 +212,57 @@ def selection_round(X_tr, y_tr):
 
     t0 = time.perf_counter()
     lr = OneVsRestClassifier(
-        LogisticRegression(penalty="l1", C=0.5, solver="liblinear",
-                           random_state=RANDOM_STATE,
-                           max_iter=5000)).fit(Xs, y_tr)
-    l1_kept = np.argsort(-np.abs(np.stack(
-        [est.coef_ for est in lr.estimators_])).max(axis=(0, 1)))[:TOP_N]
+        LogisticRegression(
+            penalty="l1",
+            C=0.5,
+            solver="liblinear",
+            random_state=RANDOM_STATE,
+            max_iter=5000,
+        )
+    ).fit(Xs, y_tr)
+    l1_kept = np.argsort(
+        -np.abs(np.stack([est.coef_ for est in lr.estimators_])).max(axis=(0, 1))
+    )[:TOP_N]
     t_l1 = time.perf_counter() - t0
 
-    kept = {"all": np.arange(X_tr.shape[1]),
-            "mi": np.sort(mi_kept),
-            "rfe": np.sort(rfe_kept),
-            "l1": np.sort(l1_kept)}
+    kept = {
+        "all": np.arange(X_tr.shape[1]),
+        "mi": np.sort(mi_kept),
+        "rfe": np.sort(rfe_kept),
+        "l1": np.sort(l1_kept),
+    }
     return kept, {"mi": t_mi, "rfe": t_rfe, "l1": t_l1}, rfe_fits
 
 
 def build_selection_pipeline_factory(selected_indices):
     """Return a pipeline factory for the given selected feature indices."""
+
     def factory():
-        pipe = Pipeline([
-            ("selector", _ColumnSelector(selected_indices)),
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-            ("knn", KNeighborsClassifier()),
-        ])
+        pipe = Pipeline(
+            [
+                ("selector", _ColumnSelector(selected_indices)),
+                ("imputer", SimpleImputer(strategy="median")),
+                ("scaler", StandardScaler()),
+                ("knn", KNeighborsClassifier()),
+            ]
+        )
         return pipe
+
     return factory
 
 
 class _ColumnSelector:
     """Simple transformer to select specific columns."""
+
     def __init__(self, indices):
         self.indices = np.asarray(indices)
+
     def fit(self, X, y=None):
         return self
+
     def transform(self, X):
         return X[:, self.indices]
+
     def fit_transform(self, X, y=None):
         return X[:, self.indices]
 
@@ -259,14 +292,22 @@ def run_selection_cv(X_all, y, groups, feature_names):
             sel = kept[m]
             pipe_factory = build_selection_pipeline_factory(sel)
             results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
-            fold_selection_results[m].append({
-                "fold": len(fold_selection_results[m]),
-                "kept_indices": sel.tolist(),
-                "best_k": results["best_params_per_fold"]["knn__n_neighbors"].mode()[0],
-                "best_metric": results["best_params_per_fold"]["knn__metric"].mode()[0],
-                "best_weights": results["best_params_per_fold"]["knn__weights"].mode()[0],
-                "macro_f1": results["macro_f1"][0],
-            })
+            fold_selection_results[m].append(
+                {
+                    "fold": len(fold_selection_results[m]),
+                    "kept_indices": sel.tolist(),
+                    "best_k": results["best_params_per_fold"][
+                        "knn__n_neighbors"
+                    ].mode()[0],
+                    "best_metric": results["best_params_per_fold"][
+                        "knn__metric"
+                    ].mode()[0],
+                    "best_weights": results["best_params_per_fold"][
+                        "knn__weights"
+                    ].mode()[0],
+                    "macro_f1": results["macro_f1"][0],
+                }
+            )
 
     # Now run full nested CV for each method using the per-fold selections
     # For the final CV scores, we need to re-run with the per-fold selections
@@ -286,27 +327,31 @@ def run_selection_cv(X_all, y, groups, feature_names):
 
         # For "all", it's straightforward - just run nested CV with all features
         if m == "all":
-            pipe_factory = lambda: build_treatment_pipeline("scaled", random_state=RANDOM_STATE)
+            pipe_factory = lambda: build_treatment_pipeline(
+                "scaled", random_state=RANDOM_STATE
+            )
             results = nested_cv_evaluation(pipe_factory, X_all, y, groups)
             best_params = results["best_params_per_fold"]
             best_k = int(best_params["knn__n_neighbors"].mode()[0])
             best_metric = best_params["knn__metric"].mode()[0]
             best_weights = best_params["knn__weights"].mode()[0]
-            rows.append({
-                "method": METHOD_LABELS[m],
-                "k": best_k,
-                "best_metric": best_metric,
-                "best_weights": best_weights,
-                "n_features_kept": int(n_feat),
-                "macro_f1_mean": round(float(results["macro_f1"][0]), 4),
-                "macro_f1_std": round(float(results["macro_f1"][1]), 4),
-                "accuracy_mean": round(float(results["accuracy"][0]), 4),
-                "accuracy_std": round(float(results["accuracy"][1]), 4),
-                "recall_Q1": round(float(results["recall_per_class"][0][0]), 4),
-                "recall_Q2": round(float(results["recall_per_class"][0][1]), 4),
-                "recall_Q3": round(float(results["recall_per_class"][0][2]), 4),
-                "recall_Q4": round(float(results["recall_per_class"][0][3]), 4),
-            })
+            rows.append(
+                {
+                    "method": METHOD_LABELS[m],
+                    "k": best_k,
+                    "best_metric": best_metric,
+                    "best_weights": best_weights,
+                    "n_features_kept": int(n_feat),
+                    "macro_f1_mean": round(float(results["macro_f1"][0]), 4),
+                    "macro_f1_std": round(float(results["macro_f1"][1]), 4),
+                    "accuracy_mean": round(float(results["accuracy"][0]), 4),
+                    "accuracy_std": round(float(results["accuracy"][1]), 4),
+                    "recall_Q1": round(float(results["recall_per_class"][0][0]), 4),
+                    "recall_Q2": round(float(results["recall_per_class"][0][1]), 4),
+                    "recall_Q3": round(float(results["recall_per_class"][0][2]), 4),
+                    "recall_Q4": round(float(results["recall_per_class"][0][3]), 4),
+                }
+            )
         else:
             # For selection methods, we run a custom nested CV where selection
             # is done inside each outer fold, then kNN is tuned inside the inner fold
@@ -352,16 +397,19 @@ def run_selection_cv(X_all, y, groups, feature_names):
                 # Train final model on full outer training data with best params
                 # and evaluate on outer validation
                 from sklearn.base import clone
+
                 final_pipe = clone(pipe_factory())
                 final_pipe.set_params(
                     knn__n_neighbors=best_k,
                     knn__metric=best_metric,
-                    knn__weights=best_weights
+                    knn__weights=best_weights,
                 )
                 final_pipe.fit(X_tr_outer, y_tr_outer)
                 pred = final_pipe.predict(X_va_outer)
 
-                fold_f1.append(f1_score(y_va_outer, pred, average="macro", zero_division=0))
+                fold_f1.append(
+                    f1_score(y_va_outer, pred, average="macro", zero_division=0)
+                )
                 fold_acc.append(accuracy_score(y_va_outer, pred))
                 recall = recall_score(y_va_outer, pred, average=None, zero_division=0)
                 fold_recall.append(recall)
@@ -370,43 +418,54 @@ def run_selection_cv(X_all, y, groups, feature_names):
                 fold_best_weights.append(best_weights)
 
             fold_recall = np.array(fold_recall)
-            rows.append({
-                "method": METHOD_LABELS[m],
-                "k": int(np.median(fold_best_k)),  # representative k
-                "best_metric": pd.Series(fold_best_metric).mode()[0],
-                "best_weights": pd.Series(fold_best_weights).mode()[0],
-                "n_features_kept": int(n_feat),
-                "macro_f1_mean": round(float(np.mean(fold_f1)), 4),
-                "macro_f1_std": round(float(np.std(fold_f1)), 4),
-                "accuracy_mean": round(float(np.mean(fold_acc)), 4),
-                "accuracy_std": round(float(np.std(fold_acc)), 4),
-                "recall_Q1": round(float(np.mean(fold_recall[:, 0])), 4),
-                "recall_Q2": round(float(np.mean(fold_recall[:, 1])), 4),
-                "recall_Q3": round(float(np.mean(fold_recall[:, 2])), 4),
-                "recall_Q4": round(float(np.mean(fold_recall[:, 3])), 4),
-            })
+            rows.append(
+                {
+                    "method": METHOD_LABELS[m],
+                    "k": int(np.median(fold_best_k)),  # representative k
+                    "best_metric": pd.Series(fold_best_metric).mode()[0],
+                    "best_weights": pd.Series(fold_best_weights).mode()[0],
+                    "n_features_kept": int(n_feat),
+                    "macro_f1_mean": round(float(np.mean(fold_f1)), 4),
+                    "macro_f1_std": round(float(np.std(fold_f1)), 4),
+                    "accuracy_mean": round(float(np.mean(fold_acc)), 4),
+                    "accuracy_std": round(float(np.std(fold_acc)), 4),
+                    "recall_Q1": round(float(np.mean(fold_recall[:, 0])), 4),
+                    "recall_Q2": round(float(np.mean(fold_recall[:, 1])), 4),
+                    "recall_Q3": round(float(np.mean(fold_recall[:, 2])), 4),
+                    "recall_Q4": round(float(np.mean(fold_recall[:, 3])), 4),
+                }
+            )
 
     # Overlap table: kept in how many of the 5 folds; plus the MI score of
     # the whole training partition (Section 3 estimator) as a reference.
-    mi_full = mutual_info_classif(preprocess_pipe().fit(X_all).transform(X_all),
-                                  y, n_neighbors=3, random_state=RANDOM_STATE)
+    mi_full = mutual_info_classif(
+        preprocess_pipe().fit(X_all).transform(X_all),
+        y,
+        n_neighbors=3,
+        random_state=RANDOM_STATE,
+    )
     overlap = []
     for j, name in enumerate(feature_names):
         mi_k = int(sum(j in fk for fk in fold_kept["mi"]))
         rf_k = int(sum(j in fk for fk in fold_kept["rfe"]))
         l1_k = int(sum(j in fk for fk in fold_kept["l1"]))
-        overlap.append({
-            "feature": name,
-            "mi_score_train": round(float(mi_full[j]), 4),
-            "kept_mi_folds": mi_k,
-            "kept_rfe_folds": rf_k,
-            "kept_l1_folds": l1_k,
-            # survives a method if kept in a majority of the 5 folds
-            "survived_all_three": int(min(mi_k, rf_k, l1_k) >= 3),
-        })
-    overlap.sort(key=lambda r: (-r["survived_all_three"],
-                               -min(r["kept_mi_folds"], r["kept_rfe_folds"],
-                                    r["kept_l1_folds"])))
+        overlap.append(
+            {
+                "feature": name,
+                "mi_score_train": round(float(mi_full[j]), 4),
+                "kept_mi_folds": mi_k,
+                "kept_rfe_folds": rf_k,
+                "kept_l1_folds": l1_k,
+                # survives a method if kept in a majority of the 5 folds
+                "survived_all_three": int(min(mi_k, rf_k, l1_k) >= 3),
+            }
+        )
+    overlap.sort(
+        key=lambda r: (
+            -r["survived_all_three"],
+            -min(r["kept_mi_folds"], r["kept_rfe_folds"], r["kept_l1_folds"]),
+        )
+    )
     n_folds = 5
     costs = {m: round(clocks[m] / n_folds, 3) for m in ("mi", "rfe", "l1")}
     costs["rfe_fits_per_fold"] = round(rfe_fits_total / n_folds, 1)
@@ -426,12 +485,20 @@ def run_transform_cv(mats, keepers, y_full, groups_full):
 
         for treatment in ("raw", *(f"pca{d}" for d in PCA_DIMS), "lda3"):
             if treatment == "raw":
-                pipe_factory = lambda: build_treatment_pipeline("scaled", random_state=RANDOM_STATE)
+                pipe_factory = lambda: build_treatment_pipeline(
+                    "scaled", random_state=RANDOM_STATE
+                )
             elif treatment == "lda3":
-                pipe_factory = lambda: build_treatment_pipeline("lda", random_state=RANDOM_STATE, n_samples=len(y))
+                pipe_factory = lambda: build_treatment_pipeline(
+                    "lda", random_state=RANDOM_STATE, n_samples=len(y)
+                )
             else:
-                d = min(int(treatment[3:]), X_all.shape[1])  # cap at n_features (31 engineered)
-                pipe_factory = lambda d=d: build_treatment_pipeline("pca", n_components=d, random_state=RANDOM_STATE)
+                d = min(
+                    int(treatment[3:]), X_all.shape[1]
+                )  # cap at n_features (31 engineered)
+                pipe_factory = lambda d=d: build_treatment_pipeline(
+                    "pca", n_components=d, random_state=RANDOM_STATE
+                )
 
             results = nested_cv_evaluation(pipe_factory, X_all, y, groups)
 
@@ -449,24 +516,28 @@ def run_transform_cv(mats, keepers, y_full, groups_full):
                 d = int(treatment[3:])
                 dims_desc = f"{min(d, X_all.shape[1])} dims"
 
-            rows.append({
-                "representation": rep,
-                "treatment": treatment,
-                "k": best_k,
-                "best_metric": best_metric,
-                "best_weights": best_weights,
-                "dims_out": dims_desc,
-                "n_tracks_used": n_used,
-                "macro_f1_mean": round(float(results["macro_f1"][0]), 4),
-                "macro_f1_std": round(float(results["macro_f1"][1]), 4),
-                "accuracy_mean": round(float(results["accuracy"][0]), 4),
-                "accuracy_std": round(float(results["accuracy"][1]), 4),
-                "recall_Q1": round(float(results["recall_per_class"][0][0]), 4),
-                "recall_Q2": round(float(results["recall_per_class"][0][1]), 4),
-                "recall_Q3": round(float(results["recall_per_class"][0][2]), 4),
-                "recall_Q4": round(float(results["recall_per_class"][0][3]), 4),
-            })
-            print(f"  {rep:10s} {treatment:6s} -> k={best_k} macro-F1={results['macro_f1'][0]:.4f}±{results['macro_f1'][1]:.4f} ({dims_desc})")
+            rows.append(
+                {
+                    "representation": rep,
+                    "treatment": treatment,
+                    "k": best_k,
+                    "best_metric": best_metric,
+                    "best_weights": best_weights,
+                    "dims_out": dims_desc,
+                    "n_tracks_used": n_used,
+                    "macro_f1_mean": round(float(results["macro_f1"][0]), 4),
+                    "macro_f1_std": round(float(results["macro_f1"][1]), 4),
+                    "accuracy_mean": round(float(results["accuracy"][0]), 4),
+                    "accuracy_std": round(float(results["accuracy"][1]), 4),
+                    "recall_Q1": round(float(results["recall_per_class"][0][0]), 4),
+                    "recall_Q2": round(float(results["recall_per_class"][0][1]), 4),
+                    "recall_Q3": round(float(results["recall_per_class"][0][2]), 4),
+                    "recall_Q4": round(float(results["recall_per_class"][0][3]), 4),
+                }
+            )
+            print(
+                f"  {rep:10s} {treatment:6s} -> k={best_k} macro-F1={results['macro_f1'][0]:.4f}±{results['macro_f1'][1]:.4f} ({dims_desc})"
+            )
     return rows
 
 
@@ -493,10 +564,12 @@ def make_figures(mats, keepers, y_full, overlap):
         ax.set_ylim(0, 1.02)
         ax.tick_params(labelsize=8)
     axes[0].set_ylabel("cumulative explained variance", fontsize=9)
-    fig.suptitle("Explained variance by component, per representation "
-                 "(fit on the training partition; dashed = target dims "
-                 "5/10/50/100, dotted = 95%)",
-                 fontsize=10)
+    fig.suptitle(
+        "Explained variance by component, per representation "
+        "(fit on the training partition; dashed = target dims "
+        "5/10/50/100, dotted = 95%)",
+        fontsize=10,
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(FIG_DIR / "ev_curves.png", dpi=200)
     plt.close(fig)
@@ -509,12 +582,21 @@ def make_figures(mats, keepers, y_full, overlap):
         p2 = PCA(n_components=2, random_state=RANDOM_STATE).fit_transform(Xs)
         l2 = LinearDiscriminantAnalysis(n_components=2).fit(Xs, y).transform(Xs)
         fig, axes = plt.subplots(1, 2, figsize=(9, 4.2))
-        for ax, P, title in ((axes[0], p2, "PCA, 2 components"),
-                             (axes[1], l2, "LDA, 2 of 3 components")):
+        for ax, P, title in (
+            (axes[0], p2, "PCA, 2 components"),
+            (axes[1], l2, "LDA, 2 of 3 components"),
+        ):
             for q in ("Q1", "Q2", "Q3", "Q4"):
-                m = (y == q)
-                ax.scatter(P[m, 0], P[m, 1], s=9, color=QUADRANT_COLORS[q],
-                           label=q, alpha=0.7, edgecolors="none")
+                m = y == q
+                ax.scatter(
+                    P[m, 0],
+                    P[m, 1],
+                    s=9,
+                    color=QUADRANT_COLORS[q],
+                    label=q,
+                    alpha=0.7,
+                    edgecolors="none",
+                )
             ax.set_title(f"{rep} -- {title}", fontsize=10)
             ax.set_xlabel("component 1", fontsize=9)
             ax.set_ylabel("component 2", fontsize=9)
@@ -526,14 +608,21 @@ def make_figures(mats, keepers, y_full, overlap):
 
     # (c) overlap bar chart
     df = pd.DataFrame(overlap)
-    order = df.iloc[np.argsort(-np.minimum.reduce([
-        df["kept_mi_folds"], df["kept_rfe_folds"], df["kept_l1_folds"]]))]
+    order = df.iloc[
+        np.argsort(
+            -np.minimum.reduce(
+                [df["kept_mi_folds"], df["kept_rfe_folds"], df["kept_l1_folds"]]
+            )
+        )
+    ]
     fig, ax = plt.subplots(figsize=(12, 4.5))
     xs = np.arange(len(order))
     w = 0.27
-    series = (("kept_mi_folds", "MI filter", "#1f77b4"),
-              ("kept_rfe_folds", "RFE wrapper", "#ff7f0e"),
-              ("kept_l1_folds", "L1 embedded", "#2ca02c"))
+    series = (
+        ("kept_mi_folds", "MI filter", "#1f77b4"),
+        ("kept_rfe_folds", "RFE wrapper", "#ff7f0e"),
+        ("kept_l1_folds", "L1 embedded", "#2ca02c"),
+    )
     for i, (col, lab, c) in enumerate(series):
         ax.bar(xs + (i - 1) * w, order[col], width=w, label=lab, color=c)
         for j, v in enumerate(order[col]):
@@ -542,8 +631,11 @@ def make_figures(mats, keepers, y_full, overlap):
     ax.set_xticks(xs + w)
     ax.set_xticklabels(order["feature"], rotation=90, fontsize=7)
     ax.set_ylabel("kept in N of 5 folds", fontsize=9)
-    ax.set_title("Feature selection agreement: kept in how many folds, per method "
-                 "(features ordered by least-agreeing method)", fontsize=10)
+    ax.set_title(
+        "Feature selection agreement: kept in how many folds, per method "
+        "(features ordered by least-agreeing method)",
+        fontsize=10,
+    )
     ax.legend(fontsize=9, frameon=False)
     ax.set_ylim(0, 5.6)
     fig.tight_layout()
@@ -556,48 +648,68 @@ def main():
     t0 = time.time()
     print("loading cleaned data and frozen representation blocks...")
     train_df, test_df, audio, lyrics, covers = load_blocks()
-    print(f"  train rows: {len(train_df)}, test rows: {len(test_df)} "
-          f"(test partition unused in this experiment)")
+    print(
+        f"  train rows: {len(train_df)}, test rows: {len(test_df)} "
+        f"(test partition unused in this experiment)"
+    )
     y_full = train_df["Quadrant"].to_numpy()
     groups_full = train_df["Artist"].apply(normalize_artist).to_numpy()
 
     mats, keepers, feat_cols, n_missing = build_representations(
-        train_df, audio, lyrics, covers)
-    print(f"  engineered matrix: {len(train_df)} rows, {len(feat_cols)} features, "
-          f"{n_missing} rows with unresolvable features (imputed in-fold)")
+        train_df, audio, lyrics, covers
+    )
+    print(
+        f"  engineered matrix: {len(train_df)} rows, {len(feat_cols)} features, "
+        f"{n_missing} rows with unresolvable features (imputed in-fold)"
+    )
 
     # ---- Part A: selection on the engineered features
     eng_keep = keepers["engineered"]
     X_sel = mats["engineered"][eng_keep]
     y_sel, g_sel = y_full[eng_keep], groups_full[eng_keep]
-    print(f"\n== Part A: selection on {len(feat_cols)} engineered features "
-          f"({len(X_sel)} tracks)")
+    print(
+        f"\n== Part A: selection on {len(feat_cols)} engineered features "
+        f"({len(X_sel)} tracks)"
+    )
     sel_rows, overlap, costs = run_selection_cv(X_sel, y_sel, g_sel, feat_cols)
     sel_df = pd.DataFrame(sel_rows)
     best_by_method = {}
     for lab in sel_df["method"].unique():
         sub = sel_df[sel_df["method"] == lab]
         r = sub.loc[sub["macro_f1_mean"].idxmax()]
-        best_by_method[lab] = {"k": int(r["k"]),
-                               "macro_f1_mean": r["macro_f1_mean"],
-                               "macro_f1_std": r["macro_f1_std"]}
-        print(f"  {lab:22s} -> best k={int(r['k'])} "
-              f"macro-F1={r['macro_f1_mean']:.4f} (+/- {r['macro_f1_std']:.4f})")
+        best_by_method[lab] = {
+            "k": int(r["k"]),
+            "macro_f1_mean": r["macro_f1_mean"],
+            "macro_f1_std": r["macro_f1_std"],
+        }
+        print(
+            f"  {lab:22s} -> best k={int(r['k'])} "
+            f"macro-F1={r['macro_f1_mean']:.4f} (+/- {r['macro_f1_std']:.4f})"
+        )
     survived = [r["feature"] for r in overlap if r["survived_all_three"]]
     print(f"  features surviving all three methods: {survived}")
-    print(f"  per-fold wall clock (s): MI={costs['mi']}, RFE={costs['rfe']} "
-          f"({costs['rfe_fits_per_fold']:.0f} fits), L1={costs['l1']}")
+    print(
+        f"  per-fold wall clock (s): MI={costs['mi']}, RFE={costs['rfe']} "
+        f"({costs['rfe_fits_per_fold']:.0f} fits), L1={costs['l1']}"
+    )
 
     # ---- Part B: transformations
     tr_rows = run_transform_cv(mats, keepers, y_full, groups_full)
     tr_df = pd.DataFrame(tr_rows)
-    summary = (tr_df.sort_values(["representation", "treatment", "macro_f1_mean"],
-                                 ascending=[True, True, False])
-               .groupby(["representation", "treatment"], as_index=False).first())
+    summary = (
+        tr_df.sort_values(
+            ["representation", "treatment", "macro_f1_mean"],
+            ascending=[True, True, False],
+        )
+        .groupby(["representation", "treatment"], as_index=False)
+        .first()
+    )
     for (rep, tr), grp in summary.groupby(["representation", "treatment"], sort=False):
         g = grp.sort_values("macro_f1_mean", ascending=False).head(1).iloc[0]
-        print(f"  {rep:10s} {tr:6s} -> k={int(g['k'])} "
-              f"macro-F1={g['macro_f1_mean']:.4f} ({g['dims_out']})")
+        print(
+            f"  {rep:10s} {tr:6s} -> k={int(g['k'])} "
+            f"macro-F1={g['macro_f1_mean']:.4f} ({g['dims_out']})"
+        )
 
     # ---- figures
     make_figures(mats, keepers, y_full, overlap)
@@ -605,32 +717,40 @@ def main():
     # ---- outputs
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     sel_df.to_csv(RESULTS_DIR / "experiment5_selection_cv.csv", index=False)
-    pd.DataFrame(overlap).to_csv(RESULTS_DIR / "experiment5_selection_overlap.csv",
-                                 index=False)
+    pd.DataFrame(overlap).to_csv(
+        RESULTS_DIR / "experiment5_selection_overlap.csv", index=False
+    )
     tr_df.to_csv(RESULTS_DIR / "experiment5_transform_cv.csv", index=False)
     summary.to_csv(RESULTS_DIR / "experiment5_transform_summary.csv", index=False)
     best_overall = tr_df.loc[tr_df["macro_f1_mean"].idxmax()]
-    (RESULTS_DIR / "experiment5_summary.json").write_text(json.dumps({
-        "elapsed_seconds": round(time.time() - t0, 1),
-        "protocol": "5-fold GroupKFold by normalized artist on the training partition; "
-                    "test partition unused (frozen until Section 14)",
-        "k_grid": list(range(1, 32, 2)),
-        "metric_grid": ["euclidean", "manhattan"],
-        "weight_grid": ["uniform", "distance"],
-        "selection": {
-            "top_n": TOP_N,
-            "n_tracks": int(len(X_sel)),
-            "n_features": int(X_sel.shape[1]),
-            "overlap_rule": "a feature survives a method if kept in >=3 of 5 folds; "
-                           "survived_all_three requires all three methods",
-            "survived_all_three": survived,
-            "per_fold_wall_clock_seconds": costs,
-            "best_macro_f1": best_by_method,
-        },
-        "transform_best_per_treatment": summary.to_dict(orient="records"),
-        "overall_transform_best": best_overall.to_dict(),
-        "n_tracks_used": {k: int(v.sum()) for k, v in keepers.items()},
-    }, indent=2, default=str), encoding="utf-8")
+    (RESULTS_DIR / "experiment5_summary.json").write_text(
+        json.dumps(
+            {
+                "elapsed_seconds": round(time.time() - t0, 1),
+                "protocol": "5-fold GroupKFold by normalized artist on the training partition; "
+                "test partition unused (frozen until Section 14)",
+                "k_grid": list(range(1, 32, 2)),
+                "metric_grid": ["euclidean", "manhattan"],
+                "weight_grid": ["uniform", "distance"],
+                "selection": {
+                    "top_n": TOP_N,
+                    "n_tracks": int(len(X_sel)),
+                    "n_features": int(X_sel.shape[1]),
+                    "overlap_rule": "a feature survives a method if kept in >=3 of 5 folds; "
+                    "survived_all_three requires all three methods",
+                    "survived_all_three": survived,
+                    "per_fold_wall_clock_seconds": costs,
+                    "best_macro_f1": best_by_method,
+                },
+                "transform_best_per_treatment": summary.to_dict(orient="records"),
+                "overall_transform_best": best_overall.to_dict(),
+                "n_tracks_used": {k: int(v.sum()) for k, v in keepers.items()},
+            },
+            indent=2,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
     print(f"\nfigures in {FIG_DIR}; results in {RESULTS_DIR}")
     print(f"done in {time.time() - t0:.0f} s")
 

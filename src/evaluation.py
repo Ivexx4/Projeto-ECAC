@@ -49,14 +49,14 @@ def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_sa
         # When n_samples is provided and features >> n_samples, add PCA first to avoid
         # singular/near-singular within-class scatter matrix and O(d^3) cost
         if n_samples is not None:
-            max_lda_dims = min(n_samples - 1, 100)  # safe upper bound before LDA
+            max_lda_dims = min(n_samples - 1, 30)  # Reduced to 30 for faster convergence
             # PCA will be added dynamically in fit_transform to adapt to n_features
             # Use a custom step that handles the dimension check
             from sklearn.base import BaseEstimator, TransformerMixin
 
             class AdaptivePCAPre(TransformerMixin, BaseEstimator):
                 """PCA pre-reduction that adapts n_components to actual n_features."""
-                def __init__(self, max_dims=100, random_state=42):
+                def __init__(self, max_dims=30, random_state=42):
                     self.max_dims = max_dims
                     self.random_state = random_state
                     self.pca_ = None

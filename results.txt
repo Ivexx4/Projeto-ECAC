@@ -1,0 +1,1146 @@
+======================================================================
+ECAC MUSIC EMOTION RECOGNITION ù FULL PIPELINE
+======================================================================
+Root directory: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC
+Results directory: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results
+
+======================================================================
+STEP: EDA (Sections 2-3)
+======================================================================
+================================================================================
+EXPLORATORY DATA ANALYSIS - ECAC MUSIC EMOTION RECOGNITION
+Sections 2 (Data Understanding) and 3 (Exploratory Analysis)
+================================================================================
+
+Loading data...
+metadata.csv: 1348 rows, 27 cols
+av_values.csv: 1323 rows, 4 cols
+Merged (full): 1348 rows, 29 cols
+
+================================================================================
+SECTION 2.1: COLUMN CONTENT, ROLE, AND TYPOLOGY
+================================================================================
+
+Column classification (per DATA_DICTIONARY.md and project brief):
+--------------------------------------------------------------------------------
+
+Identifiers (8): 8 columns
+  Audio_Song                     Source: metadata.csv, av_values.csv
+  Lyric_Song                     Source: metadata.csv, av_values.csv
+  AllMusic Id                    Source: metadata.csv
+  Artist                         Source: metadata.csv
+  Title                          Source: metadata.csv
+  SampleURL                      Source: metadata.csv
+  AppearancesTrackIDs            Source: metadata.csv
+  AppearancesAlbumIDs            Source: metadata.csv
+
+Physical/Temporal Measurements (5): 5 columns
+  Duration                       Source: metadata.csv
+  ActualYear                     Source: metadata.csv
+  LowestYear                     Source: metadata.csv
+  Year                           Source: metadata.csv
+  Relevance                      Source: metadata.csv
+
+Psychometric/Taxonomic (14: 7 tags + 7 weights): 9 columns
+  Genres                         Source: metadata.csv
+  GenreWeights                   Source: metadata.csv
+  Moods                          Source: metadata.csv
+  MoodsAll                       Source: metadata.csv
+  MoodsAllWeights                Source: metadata.csv
+  Themes                         Source: metadata.csv
+  ThemeWeights                   Source: metadata.csv
+  Styles                         Source: metadata.csv
+  StyleWeights                   Source: metadata.csv
+
+Target (1): 1 columns
+  Quadrant                       Source: metadata.csv
+
+Target and Administrative (6): 4 columns
+  AllMusic Extraction Date       Source: metadata.csv
+  Sample                         Source: metadata.csv
+  num_Genres                     Source: metadata.csv
+  num_MoodsAll                   Source: metadata.csv
+
+Target Continuous (2: Arousal, Valence): 2 columns
+  Arousal                        Source: av_values.csv
+  Valence                        Source: av_values.csv
+
+Total columns in merged: 29
+Columns from metadata.csv: 27
+Columns from av_values.csv: 4
+
+Missing rates for target/admin columns:
+  Quadrant                       0.0% null
+  AllMusic Extraction Date       0.0% null
+  Sample                         9.3% null
+  num_Genres                     99.3% null
+  num_MoodsAll                   99.3% null
+
+================================================================================
+SECTION 2.2: RELATIONAL INTEGRITY OF THE FOUR SOURCES
+================================================================================
+
+1. Metadata-Target Join (metadata.csv <-> av_values.csv):
+   Unique Audio_Song in metadata: 1323
+   Unique Audio_Song in av_values: 1323
+   Intersection: 1323
+   In metadata only: 0
+   In av_values only: 0
+   Merged (deduplicated): 1323 unique tracks
+
+2. Multimedia Coverage:
+   Audio files (MP3): 0
+   Lyric files (TXT): 0
+   Cover files (JPG): 0
+   Clean tracks (merged_dedup): 1323
+   Missing audio: 1323
+   Missing lyrics: 1323
+   Missing covers: 1323
+
+3. Methodological Consequence:
+   The multimodal pipeline never discards tracks due to missing covers,
+   relying instead on neutral latent imputation or conditional processing.
+
+================================================================================
+SECTION 2.3: PRIOR SUSPICION OF TARGET LEAKAGE VIA DOCUMENTATION
+================================================================================
+
+Critical reading of DATA_DICTIONARY.md and Louro et al. (2026) prior to computation:
+established the following a priori list of suspect columns:
+
+1. CRITICAL SUSPICION / FATAL LEAKAGE:
+   - MoodsAll: MERGE annotations project AllMusic tags onto Russell's axes
+     via Warriner et al.'s norms for 13,915 English lemmas [4].
+   - Moods: Reduced vocabulary derived from MoodsAll; retains target information.
+
+2. INTERMEDIATE SUSPICION:
+   - Genres: Strong a priori correlations with affect (e.g., 'Classical' -> Q4,
+     'Metal' -> Q2). Not definitional but highly predictive.
+   - Styles: Similar to Genres; style tags carry emotional connotations.
+   - Themes: Thematic tags (e.g., 'Love', 'Death', 'Celebration') directly map
+     to valence/arousal regions.
+
+3. NO THEORETICAL RISK (require empirical testing):
+   - Physical attributes: Duration, ActualYear, Relevance
+   - Administrative: AllMusic Extraction Date, Sample, num_Genres, num_MoodsAll
+   - Identifiers: Audio_Song, Lyric_Song, AllMusic Id, Artist, Title,
+     SampleURL, AppearancesTrackIDs, AppearancesAlbumIDs
+   - Temporal: Year, LowestYear (release dates, not composition)
+
+Recorded before any computation. This list will be compared with empirical MI in Section 3.4.
+After deduplication: 1323 unique tracks (was 1348 rows)
+Test partition: 409 rows, 409 unique tracks
+Train partition: 914 rows, 914 unique tracks
+Test Quadrant distribution:
+Quadrant
+Q1    159
+Q2     56
+Q3    153
+Q4     41
+Name: count, dtype: int64
+Train Quadrant distribution:
+Quadrant
+Q1    366
+Q2    112
+Q3    347
+Q4     89
+Name: count, dtype: int64
+Clean corpus (full): 1323 unique tracks
+
+================================================================================
+SECTION 3.1: DESCRIBE EVERY COLUMN
+================================================================================
+================================================================================
+1. COLUMN-BY-COLUMN DESCRIPTION (Train Partition (N=914), N=914)
+================================================================================
+
+--- Audio_Song ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 914
+  Top values:
+Audio_Song
+A165            1
+MT0002007417    1
+MT0009740290    1
+MT0028445777    1
+MT0033974184    1
+
+--- Lyric_Song ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 914
+  Top values:
+Lyric_Song
+L165            1
+MT0002007417    1
+MT0009740290    1
+MT0028445777    1
+MT0033974184    1
+
+--- Quadrant ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 4
+  Top values:
+Quadrant
+Q1    366
+Q3    347
+Q2    112
+Q4     89
+
+--- AllMusic Id ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 911
+  Top values:
+AllMusic Id
+not_found       4
+MT0007860263    1
+MT0010715611    1
+MT0011870505    1
+MT0010100278    1
+
+--- AllMusic Extraction Date ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 2
+  Top values:
+AllMusic Extraction Date
+Old    843
+New     71
+
+--- Artist ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 655
+  Top values:
+Artist
+Billie Holiday    17
+Jimmy  Reed        8
+The Beatles        8
+Al Green           7
+Prince             7
+
+--- Title ---
+  Type: object | Nulls: 0 (0.0%) | Unique: 898
+  Top values:
+Title
+Billie's Blues                   3
+Somewhere                        2
+South America, Take It Away!     2
+Save Me                          2
+I'm With a Crowd But So Alone    2
+
+--- Relevance ---
+  Type: float64 | Nulls: 157 (17.2%) | Unique: 757
+  Stats: min=1.010, max=1.840, mean=1.063, median=1.039
+
+--- Year ---
+  Type: object | Nulls: 114 (12.5%) | Unique: 487
+  Top values:
+Year
+1983-??-??    10
+1991-??-??     8
+1958-??-??     8
+1989-??-??     8
+1997-??-??     8
+
+--- LowestYear ---
+  Type: object | Nulls: 314 (34.4%) | Unique: 371
+  Top values:
+LowestYear
+1994-??-??    8
+1989-??-??    7
+1992-??-??    7
+1963-??-??    7
+1984-??-??    7
+
+--- Duration ---
+  Type: float64 | Nulls: 184 (20.1%) | Unique: 272
+  Stats: min=-1.000, max=367000.000, mean=13233.909, median=197.000
+
+--- Moods ---
+  Type: object | Nulls: 71 (7.8%) | Unique: 731
+  Top values:
+Moods
+Negative,Nervous/Jittery          22
+Greasy,Lazy,Uncompromising         9
+Anguished/Distraught,Gloomy        8
+Anguished/Distraught,Naive         5
+Greasy,Lazy,Messy,Sparse,Weary     5
+
+--- MoodsAll ---
+  Type: object | Nulls: 20 (2.2%) | Unique: 809
+  Top values:
+MoodsAll
+Aggressive,Belligerent,Boisterous,Lively,Negative,Nervous/Jittery,Pulsing,Strong                                                                                                            11
+Brash,Bravado,Confrontational,Earnest,Greasy,Gritty,Lazy,Organic,Plaintive,Reflective,Street-Smart,Swaggering,Uncompromising                                                                10
+Carefree,Earnest,Earthy,Freewheeling,Greasy,Laid-Back/Mellow,Lazy,Light,Messy,Organic,Playful,Refined,Relaxed,Reserved,Self-Conscious,Soothing,Sparse,Street-Smart,Swaggering,Warm,Weary     7
+Aggressive,Belligerent,Lively,Negative,Nervous/Jittery,Pulsing,Strong                                                                                                                        4
+Happy,Romantic,Rousing                                                                                                                                                                       3
+
+--- MoodsAllWeights ---
+  Type: object | Nulls: 23 (2.5%) | Unique: 617
+  Top values:
+MoodsAllWeights
+5,5,5,5,5          39
+5,5,5,5,5,5,5      26
+5,5,5,5,5,5,5,5    21
+5,5,5,5,5,5        18
+5,5,5,5            16
+
+--- Genres ---
+  Type: object | Nulls: 125 (13.7%) | Unique: 116
+  Top values:
+Genres
+Pop/Rock               197
+Country                 72
+R&B                     51
+Electronic,Pop/Rock     43
+Rap                     30
+
+--- GenreWeights ---
+  Type: object | Nulls: 21 (2.3%) | Unique: 88
+  Top values:
+GenreWeights
+9      302
+8       72
+7       64
+5,5     61
+9,9     60
+
+--- Themes ---
+  Type: object | Nulls: 146 (16.0%) | Unique: 628
+  Top values:
+Themes
+Feeling Blue,Hanging Out,Introspection,Jealousy    10
+Feeling Blue,Hanging Out,Relaxation,Summer         10
+Seduction,Sex                                       7
+Breakup,Feeling Blue,Heartache                      5
+Christmas Party,Holidays                            5
+
+--- ThemeWeights ---
+  Type: object | Nulls: 146 (16.0%) | Unique: 252
+  Top values:
+ThemeWeights
+9,9,9,9      87
+9,9,9        72
+5,5,5,5,5    23
+9,9,9,9,9    22
+9,9          20
+
+--- Styles ---
+  Type: object | Nulls: 80 (8.8%) | Unique: 582
+  Top values:
+Styles
+Honky Tonk,Traditional Country                                                                                         10
+Contemporary Country,New Traditionalist                                                                                10
+Acoustic Texas Blues,Country Blues,Regional Blues,Texas Blues                                                          10
+Classic Female Blues,Swing,Torch Songs,Traditional Pop,Vocal Jazz                                                       8
+Blues Revival,Chicago Blues,Early R&B,Electric Blues,Electric Chicago Blues,Electric Harmonica Blues,Regional Blues     7
+
+--- StyleWeights ---
+  Type: object | Nulls: 80 (8.8%) | Unique: 265
+  Top values:
+StyleWeights
+9,9      51
+9,9,9    38
+5,9      28
+5,5,5    27
+5,5      26
+
+--- AppearancesTrackIDs ---
+  Type: object | Nulls: 107 (11.7%) | Unique: 807
+  Top values:
+AppearancesTrackIDs
+MT0001802307,MT0004761949,MT0012023721,MT0036279387,MT0044460844,MT0044641386,MT0044737023                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  1
+MT0002007417,MT0033924988                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   1
+MT0000097948,MT0006106958,MT0006392619,MT0007272485,MT0008052841,MT0009413955,MT0011201447,MT0011219152,MT0011481728,MT0011571651,MT0011874345,MT0012321340,MT0012344282,MT0012787362,MT0012809354,MT0013115262,MT0014182008,MT0014936613,MT0014938898,MT0014967540,MT0015068677,MT0015193724,MT0015344639,MT0015357897,MT0015623403,MT0018918450,MT0026999559,MT0027144518,MT0027275420,MT0028342968,MT0028448661,MT0028610523,MT0029128862,MT0030005995,MT0030290290,MT0032782706,MT0033698980,MT0039155996,MT0040493531,MT0040603450,MT0041748629,MT0041814467,MT0042828752,MT0044190448,MT0045312199    1
+MT0000636025,MT0000844891,MT0003060428,MT0003425030,MT0003783881,MT0005509060,MT0005548502,MT0007026599,MT0008507049,MT0011007548,MT0011970218,MT0018040605,MT0031826295,MT0035677319,MT0036592180,MT0038595013,MT0038595152,MT0051379981,MT0052884655                                                                                                                                                                                                                                                                                                                                                      1
+MT0007860263                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                1
+
+--- AppearancesAlbumIDs ---
+  Type: object | Nulls: 107 (11.7%) | Unique: 780
+  Top values:
+AppearancesAlbumIDs
+MW0000645476                                           4
+MW0000030325                                           3
+MW0000046245,MW0000090208,MW0000090208,MW0000214068    3
+MW0000584890,MW0000584890,MW0000584890,MW0000584890    2
+MW0000706281,MW0000706281                              2
+
+--- Sample ---
+  Type: float64 | Nulls: 71 (7.8%) | Unique: 2
+  Stats: min=0.000, max=1.000, mean=0.994, median=1.000
+
+--- SampleURL ---
+  Type: object | Nulls: 76 (8.3%) | Unique: 838
+  Top values:
+SampleURL
+http://rovimusic.rovicorp.com/playback.mp3?c=c2GZWpTvUqtarhFNJLQZQ5jWf7KriH64XH0cLbjLrOY=&f=I    1
+http://rovimusic.rovicorp.com/playback.mp3?c=jZxZsGdhvx1Nv7O8SEzZ6vQIxMnXLaW9NvEpt_rvU6E=&f=J    1
+http://rovimusic.rovicorp.com/playback.mp3?c=KINmpb8FlQQdm0frwUyic2jIb8Tr8vVfGLIuM5x_WSg=&f=J    1
+http://rovimusic.rovicorp.com/playback.mp3?c=_1hI0wTNFOZljcehV1JbdfQIxMnXLaW9NvEpt_rvU6E=&f=I    1
+http://rovimusic.rovicorp.com/playback.mp3?c=tHuDTpbRU1TJBIpoWH3-76wfpsQHuOlGC4-o-yXc8Os=&f=J    1
+
+--- ActualYear ---
+  Type: object | Nulls: 210 (23.0%) | Unique: 69
+  Top values:
+ActualYear
+2005    36
+2003    35
+2000    33
+1998    32
+2001    31
+
+--- num_Genres ---
+  Type: float64 | Nulls: 904 (98.9%) | Unique: 3
+  Stats: min=0.000, max=2.000, mean=1.200, median=1.000
+
+--- num_MoodsAll ---
+  Type: float64 | Nulls: 904 (98.9%) | Unique: 8
+  Stats: min=0.000, max=23.000, mean=11.200, median=12.500
+
+--- Arousal ---
+  Type: float64 | Nulls: 0 (0.0%) | Unique: 269
+  Stats: min=0.062, max=0.975, mean=0.494, median=0.506
+
+--- Valence ---
+  Type: float64 | Nulls: 0 (0.0%) | Unique: 305
+  Stats: min=0.075, max=0.988, mean=0.521, median=0.494
+
+--- Duration_Clean ---
+  Type: float64 | Nulls: 205 (22.4%) | Unique: 236
+  Stats: min=0.000, max=656.000, mean=186.628, median=193.000
+
+--- ActualYear_Clean ---
+  Type: float64 | Nulls: 211 (23.1%) | Unique: 68
+  Stats: min=0.000, max=9999.000, mean=2051.128, median=1997.000
+
+================================================================================
+GENERATING HISTOGRAMS FOR NUMERIC COLUMNS
+================================================================================
+  Saved: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\histograms_numeric.png
+
+================================================================================
+SECTION 3.2: EMPTY / CONSTANT / MISLEADING COLUMNS
+================================================================================
+
+================================================================================
+2. DATA QUALITY: EMPTY / CONSTANT COLUMNS
+================================================================================
+
+Completely empty (100% null): None
+Constant (nunique=1): None
+Near-constant (nunique=2, one value >95%):
+  Sample: null%=7.8%, dominant%=99.4%
+
+================================================================================
+3. DATA QUALITY: SEMANTIC MISMATCHES (name vs content)
+================================================================================
+  - Duration: 21 negative values, 53 values >1000s (7.3%) - likely mixed units (ms vs s)
+  - Year: Mixed formats (DD/MM/YYYY and YYYY-??-??)
+  - LowestYear: Mixed formats (DD/MM/YYYY and YYYY-??-??)
+  - num_Genres: 98.9% null (effectively empty)
+  - num_MoodsAll: 98.9% null (effectively empty)
+  - Genres/GenreWeights: 8 rows have tag/weight count mismatch
+  - MoodsAll/MoodsAllWeights: 8 rows have tag/weight count mismatch
+  - Themes/ThemeWeights: 6 rows have tag/weight count mismatch
+  - Styles/StyleWeights: 8 rows have tag/weight count mismatch
+  - Moods/MoodsAll: 276 rows have identical values (Moods not actually reduced)
+  - Anacronismos: 43 rows have ActualYear < LowestYear
+
+================================================================================
+SECTION 3.3: MUTUAL INFORMATION WITH QUADRANT (Train Partition, N=914)
+================================================================================
+
+================================================================================
+4. MUTUAL INFORMATION WITH QUADRANT (target)
+================================================================================
+  Target classes: ['Q1' 'Q2' 'Q3' 'Q4']
+  Class distribution: {0: 366, 1: 112, 2: 347, 3: 89}
+  Target entropy H(Y): 1.218 nats
+
+Rank  Column                         MI (nats)  %H(Y)    Type         Null%   Unique  Note
+----------------------------------------------------------------------------------------------------
+1     Arousal                        0.9312     76.4%    numeric      0.0     269     
+2     Valence                        0.9111     74.8%    numeric      0.0     305     
+3     Genres                         0.2742     22.5%    categorical  13.7    116     
+4     Relevance                      0.2179     17.9%    numeric      17.2    757     
+5     Artist                         0.2029     16.7%    categorical  0.0     655     
+6     Styles                         0.1942     15.9%    categorical  8.8     582     
+7     MoodsAllWeights                0.1331     10.9%    categorical  2.5     617     
+8     Moods                          0.1307     10.7%    categorical  7.8     731     
+9     Themes                         0.1192     9.8%     categorical  16.0    628     
+10    StyleWeights                   0.1076     8.8%     categorical  8.8     265     
+11    MoodsAll                       0.0930     7.6%     categorical  2.2     809     
+12    GenreWeights                   0.0914     7.5%     categorical  2.3     88      
+13    Year                           0.0827     6.8%     categorical  12.5    487     
+14    ThemeWeights                   0.0708     5.8%     categorical  16.0    252     
+15    LowestYear                     0.0701     5.8%     categorical  34.4    371     
+16    ActualYear_Clean               0.0510     4.2%     numeric      23.1    68      
+17    Duration_Clean                 0.0412     3.4%     numeric      22.4    236     
+18    Duration                       0.0378     3.1%     numeric      20.1    272     
+19    ActualYear                     0.0315     2.6%     categorical  23.0    69      
+20    AppearancesAlbumIDs            0.0287     2.4%     categorical  11.7    780      (ID column - spurious MI)
+21    num_MoodsAll                   0.0158     1.3%     numeric      98.9    8       
+22    num_Genres                     0.0132     1.1%     numeric      98.9    3       
+23    Title                          0.0108     0.9%     categorical  0.0     898      (ID column - spurious MI)
+24    Sample                         0.0095     0.8%     numeric      7.8     2       
+25    SampleURL                      0.0022     0.2%     categorical  8.3     838      (ID column - spurious MI)
+26    AllMusic Id                    0.0010     0.1%     categorical  0.0     911      (ID column - spurious MI)
+27    Lyric_Song                     0.0000     0.0%     categorical  0.0     914      (ID column - spurious MI)
+28    Audio_Song                     0.0000     0.0%     categorical  0.0     914      (ID column - spurious MI)
+29    AllMusic Extraction Date       0.0000     0.0%     categorical  0.0     2       
+30    AppearancesTrackIDs            0.0000     0.0%     categorical  11.7    807      (ID column - spurious MI)
+
+================================================================================
+GENERATING MI BAR CHART (Train)
+================================================================================
+  Saved: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\mi_bar_chart_train.png
+
+================================================================================
+SECTION 3.3b: MUTUAL INFORMATION WITH QUADRANT (Clean Corpus, N=1323)
+================================================================================
+
+================================================================================
+4. MUTUAL INFORMATION WITH QUADRANT (target)
+================================================================================
+  Target classes: ['Q1' 'Q2' 'Q3' 'Q4']
+  Class distribution: {0: 525, 1: 168, 2: 500, 3: 130}
+  Target entropy H(Y): 1.225 nats
+
+Rank  Column                         MI (nats)  %H(Y)    Type         Null%   Unique  Note
+----------------------------------------------------------------------------------------------------
+1     Arousal                        0.9352     76.4%    numeric      0.0     330     
+2     Valence                        0.9194     75.1%    numeric      0.0     361     
+3     Artist                         0.2566     21.0%    categorical  0.0     835     
+4     Genres                         0.2387     19.5%    categorical  12.9    196     
+5     Styles                         0.2149     17.5%    categorical  10.1    770     
+6     Relevance                      0.1847     15.1%    numeric      18.4    1079    
+7     Moods                          0.1437     11.7%    categorical  9.4     1020    
+8     Themes                         0.1422     11.6%    categorical  14.0    899     
+9     MoodsAllWeights                0.1420     11.6%    categorical  1.9     854     
+10    MoodsAll                       0.1135     9.3%     categorical  1.7     1151    
+11    StyleWeights                   0.1093     8.9%     categorical  10.1    323     
+12    Year                           0.1000     8.2%     categorical  14.7    614     
+13    LowestYear                     0.0845     6.9%     categorical  37.6    463     
+14    ThemeWeights                   0.0732     6.0%     categorical  14.0    320     
+15    GenreWeights                   0.0716     5.8%     categorical  1.6     110     
+16    ActualYear_Clean               0.0458     3.7%     numeric      23.2    70      
+17    ActualYear                     0.0413     3.4%     categorical  23.1    71      
+18    AppearancesAlbumIDs            0.0294     2.4%     categorical  14.1    1097     (ID column - spurious MI)
+19    Title                          0.0154     1.3%     categorical  0.0     1294     (ID column - spurious MI)
+20    Duration_Clean                 0.0125     1.0%     numeric      22.3    276     
+21    Duration                       0.0120     1.0%     numeric      20.5    322     
+22    SampleURL                      0.0035     0.3%     categorical  10.1    1190     (ID column - spurious MI)
+23    AppearancesTrackIDs            0.0020     0.2%     categorical  14.1    1137     (ID column - spurious MI)
+24    AllMusic Id                    0.0008     0.1%     categorical  0.0     1320     (ID column - spurious MI)
+25    AllMusic Extraction Date       0.0003     0.0%     categorical  0.0     2       
+26    Audio_Song                     0.0000     0.0%     categorical  0.0     1323     (ID column - spurious MI)
+27    Lyric_Song                     0.0000     0.0%     categorical  0.0     1323     (ID column - spurious MI)
+28    Sample                         0.0000     0.0%     numeric      9.4     2       
+29    num_MoodsAll                   0.0000     0.0%     numeric      99.2    8       
+30    num_Genres                     0.0000     0.0%     numeric      99.2    3       
+
+================================================================================
+GENERATING MI BAR CHART (FullClean)
+================================================================================
+  Saved: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\mi_bar_chart_fullclean.png
+
+================================================================================
+SECTION 3.4: COMPARISON WITH PRIOR SUSPICION (Section 2.3)
+================================================================================
+
+Prior suspicion vs. empirical MI (Train):
+--------------------------------------------------------------------------------
+  MoodsAll                  MI=0.093 nats (7.6% H(Y)) - low
+  Moods                     MI=0.131 nats (10.7% H(Y)) - low
+  Genres                    MI=0.274 nats (22.5% H(Y)) - moderate
+  Styles                    MI=0.194 nats (15.9% H(Y)) - low
+  Themes                    MI=0.119 nats (9.8% H(Y)) - low
+
+No-risk columns with unexpectedly high MI:
+
+Critical suspicion confirmed: 0/2 columns
+Proportion of leakage identifiable by documentation alone: 0%
+
+================================================================================
+SECTION 3.5: ARTIST CONCENTRATION AND TRAIN/TEST OVERLAP
+================================================================================
+
+================================================================================
+5. CONTINUOUS VARIABLE MEANS PER QUADRANT
+================================================================================
+          Arousal  Valence  Relevance  Duration_Clean  ActualYear_Clean
+Quadrant                                                               
+Q1          0.627    0.769      1.089         188.359          2047.965
+Q2          0.568    0.292      1.031         190.718          2066.716
+Q3          0.369    0.287      1.043         187.821          2065.549
+Q4          0.340    0.701      1.071         167.180          1985.788
+
+Arousal/Valence ranges per quadrant:
+  Q1: Arousal [0.501, 0.975] | Valence [0.532, 0.988]
+  Q2: Arousal [0.506, 0.938] | Valence [0.075, 0.399]
+  Q3: Arousal [0.131, 0.485] | Valence [0.138, 0.494]
+  Q4: Arousal [0.062, 0.477] | Valence [0.552, 0.800]
+
+================================================================================
+6. IDENTIFIER FORMAT ANALYSIS
+================================================================================
+Audio_Song formats: MT=843, A=71, Other=0
+Audio_Song == Lyric_Song: 843 match, 71 mismatch
+AllMusic Id == 'not_found': 4
+
+================================================================================
+7. ARTIST CONCENTRATION AND TRAIN/TEST OVERLAP
+================================================================================
+Total unique artists: 835
+Artists with 1 track: 637 (76.3%)
+Artists with >=2 tracks: 198 (23.7%)
+Top artists:
+Artist
+Billie Holiday     22
+Ella Fitzgerald    14
+The Beatles        13
+Madonna            12
+Elvis Presley      12
+Jimmy  Reed        11
+Megadeth           10
+Slayer             10
+Al Green            9
+Tom Waits           9
+
+Train artists: 655
+Test artists: 284
+Shared artists: 104
+Train-only artists: 551
+Test-only artists: 180
+
+Test songs sharing artist with train: 200 / 409 (48.90%)
+Test songs sharing artist (normalized): 219 / 409 (53.55%)
+
+================================================================================
+8. GENERATING CORRELATION PLOTS
+================================================================================
+  Saved: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\correlation_matrix.png
+  Saved: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\pairwise_scatter_matrix.png
+
+MI scores (train) saved to: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\mutual_information_scores_train.csv
+MI scores (full clean) saved to: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\mutual_information_scores_full.csv
+Artist overlap stats saved to: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\artist_overlap_stats.csv
+
+================================================================================
+GENERATING COLUMN SUMMARY TABLE (tab_column_summary.tex)
+================================================================================
+  Wrote: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\..\report\tables\tab_column_summary.tex
+
+================================================================================
+ANALYSIS COMPLETE - Sections 2 and 3
+================================================================================
+Outputs saved to: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results
+  - mutual_information_scores_train.csv
+  - mutual_information_scores_full.csv
+  - artist_overlap_stats.csv
+  - correlation_matrix.png
+  - pairwise_scatter_matrix.png
+  - histograms_numeric.png
+  - mi_bar_chart_train.png
+  - mi_bar_chart_fullclean.png
+
+[OK] EDA (Sections 2-3) completed in 10 s
+
+======================================================================
+STEP: Data Cleaning (Section 4)
+======================================================================
+============================================================
+SECTION 4: DATA CLEANING PIPELINE
+============================================================
+
+[1] Loading raw data...
+  Metadata: (1348, 27), AV values: (1323, 4), Test songs: (409, 2)
+
+[2] Removing duplicate Audio_Song clones and splitting...
+  Duplicates: 1348 -> 1323 (25 clones removed)
+  Train: 914 tracks, Test: 409 tracks
+
+[3] Auditing artist variants and train/test overlap...
+  Artist audit: 27 spelling-variant groups, 31 capitalization groups, 111 shared artists (of 271 test artists; 223 test tracks)
+
+[4] Cleaning physical/temporal columns...
+
+[5] Auditing missing values and fitting imputation on train...
+
+[6] Auditing outliers (Tukey / Z / MAD / K-Means / DBSCAN)...
+  [train] Outlier audit: Relevance_outliers_tukey_train=36, Relevance_outliers_z_train=7, Relevance_outliers_mad_train=28, Duration_Clean_outliers_tukey_train=12, Duration_Clean_outliers_z_train=1, Duration_Clean_outliers_mad_train=4, ActualYear_Clean_outliers_tukey_train=26, ActualYear_Clean_outliers_z_train=1, ActualYear_Clean_outliers_mad_train=19, LowestYear_Parsed_outliers_tukey_train=10, LowestYear_Parsed_outliers_z_train=0, LowestYear_Parsed_outliers_mad_train=18
+
+[7] Verifying media integrity...
+  [train] Audio: 914/914, Lyrics: 914/914, Covers: 825/914
+  [test] Audio: 409/409, Lyrics: 409/409, Covers: 389/409
+  MP3 decode: 2216/2216 bitstreams valid, mean 0.0 s/file
+  Covers: 104/2019 non-square (5.15%), ratios 0.5-2.0
+
+[8] Preparing modeling feature sets...
+  [train] Modeling shape: (914, 9)
+  [test] Modeling shape: (409, 9)
+  Wrote: C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\tables\tab_cleaning_audit.tex
+
+Saved clean_dataset.csv + parquets to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\data\clean
+Saved audit to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\cleaning_report.json
+
+============================================================
+CLEANING COMPLETE
+============================================================
+Modeling features: ['Genres', 'Themes', 'Styles', 'Artist', 'Title', 'Relevance', 'Duration_Clean', 'Duration_is_missing']
+Leakage columns EXCLUDED: ['Arousal', 'Valence', 'MoodsAll', 'Moods']
+
+[OK] Data Cleaning (Section 4) completed in 2 s
+
+======================================================================
+STEP: Audit: Duplicates (Section 4.1)
+======================================================================
+Total rows: 1348
+Potential Artist+Title duplicates (groups): 27
+
+Tracks with qualifiers/parens: 106
+
+Computing hashes for all files (this might take a second)...
+
+Artist normalization effect:
+Raw unique artists: 835
+Normalized unique artists: 777
+Number of normalized groups containing multiple raw spellings: 58
+
+[OK] Audit: Duplicates (Section 4.1) completed in 1 s
+
+======================================================================
+STEP: Audit: Detailed Duplicates (Section 4.1)
+======================================================================
+Exact Audio_Song clones (A1): 50 rows involved
+Artist + Title normalized duplicate groups: 27
+Lyric Hash duplicate groups: 28 (affecting 56 tracks)
+
+Cross-Boundary Leakage Analysis:
+  Shared Artists (Train <-> Test): 111
+  Test tracks sharing an artist with train: 227 out of 416
+  Exact Audio_Song overlap between Train and Test: 0
+  Exact Lyric_Song overlap between Train and Test: 0
+  Shared Lyric Content Hash between Train and Test: 3
+
+[OK] Audit: Detailed Duplicates (Section 4.1) completed in 0 s
+
+======================================================================
+STEP: Class Distribution (Section 5)
+======================================================================
+============================================================
+SECTION 5: CLASS DISTRIBUTION & BLIND BASELINE
+============================================================
+
+[5.1] Training partition (N=914):
+  Q1: 366 (40.04%)
+  Q2: 112 (12.25%)
+  Q3: 347 (37.96%)
+  Q4: 89 (9.74%)
+  Imbalance ratio: 4.11:1 (train), 4.04:1 (global)
+
+[5.2] Null-model majority accuracy (train): 40.04%
+
+[5.3] Blind majority classifier (y = Q1):
+  global accuracy = 0.4004 (40.04%)
+  Macro-F1 = 0.1430
+  Q1: P=0.4004 R=1.0000
+  Q2: P=0.0000 R=0.0000
+  Q3: P=0.0000 R=0.0000
+  Q4: P=0.0000 R=0.0000
+
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\class_distribution_stats.csv
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\tables\tab_class_dist.tex
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\class_distribution.png
+
+[OK] Class Distribution (Section 5) completed in 0 s
+
+======================================================================
+STEP: Engineered Features (Section 10.1)
+======================================================================
+[skip] data\processed\engineered_features.csv already exists ù skipping engineered feature extraction
+
+======================================================================
+STEP: Feature Extraction (Section 10.2)
+======================================================================
+All pre-trained feature files already exist ù skipping extraction:
+  [skip] results\features\audio_panns.csv
+  [skip] results\features\lyrics_sbert.csv
+  [skip] results\features\covers_resnet50.csv
+
+======================================================================
+STEP: Cleaning Evaluation (Section 6)
+======================================================================
+============================================================
+SECTION 6: CLEANING EVALUATION
+============================================================
+
+[6.1] Per-family audit:
+defect                                                       desc  n_truth  flagged  tp  precision  recall
+    A1                       Exact duplicate rows (clone removed)       25       25  25      1.000   1.000
+    A2                     Artist spelling-variant groups (audit)      120      213 114      0.535   0.950
+    A3                             Title alteration (no detector)       90        0   0      0.000   0.000
+    B1                                    duration missing (MNAR)      180      271 180      0.664   1.000
+    B2                                 release year missing (MAR)      220      306 220      0.719   1.000
+    B3                                   genre tags missing (MAR)      150      171 150      0.877   1.000
+    B4                                   relevance missing (MCAR)      120      244 120      0.492   1.000
+    C1                                   Duration in milliseconds       60       71  60      0.845   1.000
+    C2                                        Duration in minutes       25       25  25      1.000   1.000
+    C3                             Sentinel codes (-1 / 0 / 9999)       70      144  60      0.417   0.857
+    C4                               Future (not-yet-valid) years       15       28  15      0.536   1.000
+    C6                            Anachronism (year < LowestYear)       40       55  40      0.727   1.000
+    C7                                   Tag/weight list mismatch       44      194  44      0.227   1.000
+     F                   Rows removed from catalog (out of reach)      893        0   0      0.000   0.000
+    H1         4D Multivariant shift (DBSCAN noise, train-fitted)        1       23   0      0.000   0.000
+    H2 Relational discrepancy (Isolation Forest 4D, train-fitted)        1       36   1      0.028   1.000
+    H3    Record beyond duration range (univariate, train-fitted)        1       44   1      0.023   1.000
+    H4          Relevance beyond scale (univariate, train-fitted)        1      160   1      0.006   1.000
+    H5       Year before catalog start (univariate, train-fitted)        1       28   1      0.036   1.000
+
+  DBSCAN noise points: 23 (H1/H2 recalled: [0.0, 1.0])
+
+[6.2] Alarms absent from the audit record:
+       track                                                                                      song                               flag      value                  category
+MT0001435061                                              Michael Bloomfield --- ``It's My Own Fault''             Tukey flag on Duration      656 s Legitimate domain extreme
+MT0008493270                                         Laurie Anderson --- ``O Superman (For Massenet)''             Tukey flag on Duration      507 s Legitimate domain extreme
+MT0000603187                                                            Peter Gabriel --- ``I Grieve''             Tukey flag on Duration      444 s Legitimate domain extreme
+MT0007795217                                                              Bob Dylan --- ``I Want You''          Outlier flag on Relevance      1.501 Legitimate domain extreme
+MT0028116568                                              Frank Sinatra --- ``Strangers in the Night''          Outlier flag on Relevance      1.501 Legitimate domain extreme
+MT0007071481                                                                   Onyx --- ``Bacdafucup''          Short-track subpopulation       48 s    Specific subpopulation
+MT0006434833                                                       Misconduct --- ``Shut the Fuck Up''          Short-track subpopulation       62 s    Specific subpopulation
+MT0007081433                                                Johnny Cash --- ``Run Softly, Blue River''                num\_Genres missing        ---     Genuine catalog error
+MT0003300388 Louis Armstrong --- ``Stormy Weather [Index0:breakdown/index1:complete Alternative Take'' Non-standard date (``14/08/1957'') 14/08/1957     Genuine catalog error
+MT0010100279                                                           The Beatles --- ``Lovely Rita'' Non-standard date (``01/06/1967'') 01/06/1967     Genuine catalog error
+
+[6.3] Duration imputation (n=180, train N=914, pool n=431):
+  Simple Mean (train fold)                         est=211.65197215777263 MAE=   79.62  RMSE=  134.28  bias=  -67.13
+  Simple Median (train fold)                       est=203.0              MAE=   85.01  RMSE=  138.80  bias=  -75.78
+  KNN Imputer (k=5, Relevance, ActualYear_c)       est=220.1793590831289  MAE=   75.18  RMSE=  125.79  bias=  -58.60
+  Adopted: train-fold median + Duration_is_missing est=203.0              MAE=   85.01  RMSE=  138.80  bias=  -75.78
+
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\cleaning_evaluation_stats.csv
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\cleaning_absent_alarms.csv
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\tables\tab_benchmark_defects.tex
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\tables\tab_question_6_2.tex
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\tables\tab_imputation_duration.tex
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\cleaning_recall_by_defect.png
+Saved C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\report\cleaning_pr_curve.png
+
+[OK] Cleaning Evaluation (Section 6) completed in 1 s
+
+======================================================================
+STEP: The Classifier & Baseline (Section 7)
+======================================================================
+Training data: 914 samples, 7 features
+Features: ['Duration', 'ActualYear', 'LowestYear', 'Relevance', 'Sample', 'num_Genres', 'num_MoodsAll']
+Missing values per feature: [184 211 315 157  71 904 904]
+Target distribution: {0: 366, 2: 347, 1: 112, 3: 89}
+
+--- 7.1 Baseline: k=5 (Euclidean, Uniform) ---
+  Fold 1: Acc=0.4262, Macro-F1=0.2711
+  Fold 2: Acc=0.3825, Macro-F1=0.2816
+  Fold 3: Acc=0.3989, Macro-F1=0.2540
+  Fold 4: Acc=0.3989, Macro-F1=0.2503
+  Fold 5: Acc=0.3901, Macro-F1=0.2712
+  Mean: Acc=39.93% ▒ 1.48%, Macro-F1=0.2657 ▒ 0.0117
+
+--- 7.2 Nested CV: Hyperparameters chosen per fold ---
+  Fold 1: best_k=3, metric=euclidean, weights=distance, Acc=0.3333, Macro-F1=0.2529
+  Fold 2: best_k=3, metric=manhattan, weights=distance, Acc=0.3661, Macro-F1=0.3028
+  Fold 3: best_k=5, metric=manhattan, weights=uniform, Acc=0.3770, Macro-F1=0.2525
+  Fold 4: best_k=1, metric=manhattan, weights=uniform, Acc=0.3825, Macro-F1=0.3205
+  Fold 5: best_k=3, metric=euclidean, weights=distance, Acc=0.3846, Macro-F1=0.3215
+  Mean: Acc=36.87% ▒ 1.88%, Macro-F1=0.2900 ▒ 0.0312
+
+--- 7.3 WRONG: GridSearch on all data, then evaluate on same folds ---
+  Best params (on all data): {'knn__metric': 'manhattan', 'knn__n_neighbors': 3, 'knn__weights': 'uniform'}
+  Biased eval: Acc=40.92% ▒ 2.15%, Macro-F1=0.3239 ▒ 0.0437
+  GridSearchCV best_score_ (optimistic): Macro-F1=0.3239
+  Selection bias (wrong - nested): Acc=4.05%, Macro-F1=0.0338
+
+Results saved to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\classifier_stats.json
+
+[OK] The Classifier & Baseline (Section 7) completed in 8 s
+
+======================================================================
+STEP: Experiment 1: Validation Protocol (Section 8)
+======================================================================
+Training data: 914 samples
+Metadata features: 7 (['Duration', 'ActualYear', 'LowestYear', 'Relevance', 'Sample', 'num_Genres', 'num_MoodsAll'])
+Audio-augmented features: 2055
+Missing values per metadata feature: {0: 184, 1: 211, 2: 315, 3: 157, 4: 71, 5: 904, 6: 904}
+Target distribution: {0: 366, 2: 347, 1: 112, 3: 89}
+Unique artists (normalized): 617
+
+========================================================
+EVALUATION 1: METADATA FEATURES ONLY
+========================================================
+
+--- StratifiedKFold (Metadata) (Nested CV) ---
+  Fold 1: best_k=3, metric=euclidean, weights=distance, Acc=0.3333, Macro-F1=0.2529
+  Fold 2: best_k=3, metric=manhattan, weights=distance, Acc=0.3661, Macro-F1=0.3028
+  Fold 3: best_k=5, metric=manhattan, weights=uniform, Acc=0.3770, Macro-F1=0.2525
+  Fold 4: best_k=1, metric=manhattan, weights=uniform, Acc=0.3825, Macro-F1=0.3205
+  Fold 5: best_k=3, metric=euclidean, weights=distance, Acc=0.3846, Macro-F1=0.3215
+  Mean: Acc=36.87% ▒ 1.88%, Macro-F1=0.2900 ▒ 0.0312
+
+--- GroupKFold (Metadata) (Nested CV) ---
+  Fold 1: best_k=3, metric=euclidean, weights=distance, Acc=0.4372, Macro-F1=0.3470
+  Fold 2: best_k=1, metric=manhattan, weights=uniform, Acc=0.3825, Macro-F1=0.3198
+  Fold 3: best_k=1, metric=manhattan, weights=uniform, Acc=0.4208, Macro-F1=0.3433
+  Fold 4: best_k=3, metric=manhattan, weights=uniform, Acc=0.4208, Macro-F1=0.3359
+  Fold 5: best_k=3, metric=euclidean, weights=distance, Acc=0.3462, Macro-F1=0.2222
+  Mean: Acc=40.15% ▒ 3.30%, Macro-F1=0.3136 ▒ 0.0467
+
+--- Metadata Gap between protocols ---
+  Macro-F1 gap: 0.0236 (2.36%)
+  Accuracy gap: 3.28%
+
+========================================================
+EVALUATION 2: METADATA + AUDIO FEATURES (PANNs CNN14)
+========================================================
+
+--- StratifiedKFold (Metadata+Audio) (Nested CV) ---
+  Fold 1: best_k=1, metric=manhattan, weights=uniform, Acc=0.6339, Macro-F1=0.5484
+  Fold 2: best_k=1, metric=manhattan, weights=uniform, Acc=0.6284, Macro-F1=0.5702
+  Fold 3: best_k=1, metric=manhattan, weights=uniform, Acc=0.6831, Macro-F1=0.5734
+  Fold 4: best_k=5, metric=manhattan, weights=distance, Acc=0.6940, Macro-F1=0.5830
+  Fold 5: best_k=1, metric=manhattan, weights=uniform, Acc=0.6044, Macro-F1=0.5410
+  Mean: Acc=64.87% ▒ 3.41%, Macro-F1=0.5632 ▒ 0.0158
+
+--- GroupKFold (Metadata+Audio) (Nested CV) ---
+  Fold 1: best_k=13, metric=manhattan, weights=distance, Acc=0.6831, Macro-F1=0.5301
+  Fold 2: best_k=9, metric=manhattan, weights=distance, Acc=0.7049, Macro-F1=0.5920
+  Fold 3: best_k=3, metric=manhattan, weights=distance, Acc=0.6721, Macro-F1=0.5459
+  Fold 4: best_k=1, metric=manhattan, weights=uniform, Acc=0.6393, Macro-F1=0.5586
+  Fold 5: best_k=1, metric=manhattan, weights=uniform, Acc=0.6044, Macro-F1=0.5359
+  Mean: Acc=66.08% ▒ 3.52%, Macro-F1=0.5525 ▒ 0.0220
+
+--- Audio Gap between protocols ---
+  Macro-F1 gap: 0.0107 (1.07%)
+  Accuracy gap: 1.21%
+
+Results saved to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\experiment1_cv_comparison.csv
+
+[OK] Experiment 1: Validation Protocol (Section 8) completed in 225 s
+
+======================================================================
+STEP: Experiment 2: Effect of Preprocessing (Section 9)
+======================================================================
+======================================================================
+EXPERIMENT 2: EFFECT OF PREPROCESSING (Section 9)
+======================================================================
+
+Loaded training data: 914 tracks
+Loaded test data: 409 tracks (HELD OUT ù never used)
+
+============================================================
+CONDITION (a): RAW
+============================================================
+
+--- (a) Raw (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.7s (macro-F1=0.2295)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3257)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3517)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3018)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2533)
+
+============================================================
+CONDITION (b): CLEANED
+============================================================
+
+--- (b) Cleaned (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3317)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2819)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3036)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.2950)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2845)
+
+============================================================
+CONDITION (c): CLEANED + IMPUTED (missingness indicators)
+============================================================
+
+--- (c) Cleaned + Imputed (treatment=raw) ---
+  Samples: 914, Features: 8, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3295)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2749)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3077)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3276)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.8s (macro-F1=0.2764)
+
+============================================================
+CONDITION (d): CLEANED + IMPUTED + SCALED
+============================================================
+
+--- (d) Cleaned + Imputed + Scaled (treatment=scaled) ---
+  Samples: 914, Features: 8, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3189)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3111)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3318)
+    - Outer fold 4/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3556)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.9s (macro-F1=0.2809)
+
+FAMILY C1: Duration Sentinels: 88/914 rows changed by the rule
+
+--- C1: Duration Sentinels (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2842)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2933)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3618)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3002)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2983)
+
+FAMILY C2: Duration Milliseconds: 53/914 rows changed by the rule
+
+--- C2: Duration Milliseconds (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2714)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3086)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2828)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3027)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2681)
+
+FAMILY C3: Duration Minutes: 18/914 rows changed by the rule
+
+--- C3: Duration Minutes (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.6s (macro-F1=0.2451)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3100)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3262)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2994)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2544)
+
+FAMILY C4: Future Years / 9999: 18/914 rows changed by the rule
+
+--- C4: Future Years / 9999 (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2518)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3149)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2878)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3007)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2497)
+
+FAMILY C5: Year Parsing: 599/914 rows changed by the rule
+
+--- C5: Year Parsing (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3470)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3275)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3466)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3511)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2222)
+
+FAMILY C6: Anachronisms: 605/914 rows changed by the rule
+
+--- C6: Anachronisms (treatment=raw) ---
+  Samples: 914, Features: 4, Unique artists: 617
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3299)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3243)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3081)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3298)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2621)
+
+============================================================
+FAMILIES C7 / F / H: no effect on the 4 numeric columns (n/a)
+============================================================
+
+============================================================
+FULL CLEANING (all C* + F; C7/F/H are no-ops on the 4 columns)
+============================================================
+
+Saved: preprocessing_impact_main.csv, preprocessing_impact_families.csv, preprocessing_impact_ordering.csv, preprocessing_impact.csv
+Detailed results saved to C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results\preprocessing_impact_detailed.json
+
+======================================================================
+SUMMARY: MAIN (4 cumulative conditions)
+======================================================================
+                     stage  macro_f1_mean  macro_f1_std  f1_diff_mean  f1_diff_std f1_diff_sig  accuracy_mean  acc_diff_mean acc_diff_sig  best_k best_metric best_weights
+                       Raw       0.292412      0.045161           NaN          NaN         NaN      39.492584            NaN          NaN       5   manhattan      uniform
+                   Cleaned       0.299324      0.017951      0.006912     0.055620       noise      38.836846      -0.655738        noise       3   manhattan      uniform
+         Cleaned + Imputed       0.303203      0.023769      0.003879     0.015000       noise      40.037831       1.200985        noise       3   euclidean      uniform
+Cleaned + Imputed + Scaled       0.319654      0.024578      0.016451     0.017061       noise      42.997058       2.959227        noise       1   euclidean     distance
+
+======================================================================
+SUMMARY: ORDERING CASE (9.3)
+======================================================================
+                                condition  macro_f1_mean  f1_diff_mean  f1_diff_std f1_diff_sig
+    A: impute-then-clean (= main (a) Raw)       0.292412           NaN          NaN           ù
+B: clean-then-impute (= main (b) Cleaned)       0.299324      0.006912      0.05562       noise
+  Raw Duration median (contaminated):  197.0
+  Cleaned Duration median (corrected): 205.0
+  n_sentinel_or_ms_values_in_raw = 134
+  scale-then-impute: infeasible: sklearn StandardScaler rejects NaN; the imputer must precede the scaler (documented, not run)
+
+======================================================================
+SUMMARY: DEFECT FAMILIES (9.4)
+======================================================================
+             defect_family  macro_f1_mean  macro_f1_std  f1_diff_mean  f1_diff_std f1_diff_sig  accuracy_mean  best_k                                                                                                                    note
+        Baseline (A1 only)       0.292412      0.045161           NaN          NaN         NaN      39.492584     5.0                                                                                                                     NaN
+    C1: Duration Sentinels       0.307583      0.027691      0.015171     0.031713       noise      39.167117     5.0                                                                                        88/914 rows changed by this rule
+ C2: Duration Milliseconds       0.286734      0.016307     -0.005679     0.036999       noise      38.723954     5.0                                                                                        53/914 rows changed by this rule
+      C3: Duration Minutes       0.287003      0.031728     -0.005409     0.014172       noise      37.742149     1.0                                                                                        18/914 rows changed by this rule
+   C4: Future Years / 9999       0.280990      0.026152     -0.011423     0.028459       noise      38.071218     1.0                                                                                        18/914 rows changed by this rule
+          C5: Year Parsing       0.318874      0.049030      0.026461     0.052417       noise      40.802858     3.0                                                                                       599/914 rows changed by this rule
+          C6: Anachronisms       0.310831      0.025649      0.018418     0.047208       noise      40.371104     1.0 605/914 rows changed by this rule; alignment reassigned 43/914 ActualYear values; C5 parse enters as prerequisite input
+ C7: Tag/Weight Mismatches            NaN           NaN           NaN          NaN         n/a            NaN     NaN                                          touches Genres/Moods/Themes/Styles tag-weight pairs, not the 4 numeric columns
+ F: Drop Low-Value Columns            NaN           NaN           NaN          NaN         n/a            NaN     NaN                            drops num_Genres, num_MoodsAll, AllMusic Extraction Date, Sample ù not the 4 numeric columns
+  H: Outliers (Audit Only)            NaN           NaN           NaN          NaN         n/a            NaN     NaN                                                                                   audit only; no rows or values changed
+Full Cleaning (All C* + F)       0.299324      0.017951      0.006912     0.055620       noise      38.836846     3.0                                                                        identical matrix to main condition (b) 'Cleaned'
+
+======================================================================
+SUMMARY: DECISIONS ON LOWERED STEPS (9.5)
+======================================================================
+  (a) Raw -> (b) Cleaned: dF1=+0.0069 (std 0.0556, noise), dAcc=-0.66 (std 1.78, noise) [real drop: False, kept: True]
+      reason: cleaning is kept: it removes unit/sentinel defects and is prerequisite for correct imputation; the small F1 dip is within noise while accuracy rises
+  (b) Cleaned -> (c) Cleaned + Imputed: dF1=+0.0039 (std 0.0150, noise), dAcc=+1.20 (std 1.60, noise) [real drop: False, kept: True]
+      reason: kept: median imputation is present in every pipeline (kNN cannot run with NaN); the indicators only document the imputation mechanism at (near) zero cost
+  (c) Cleaned + Imputed -> (d) Cleaned + Imputed + Scaled: dF1=+0.0165 (std 0.0171, noise), dAcc=+2.96 (std 3.85, noise) [real drop: False, kept: True]
+      reason: kept: the only condition with a real improvement; standardization equalizes feature scales for distance metrics
+
+======================================================================
+EXPERIMENT 2 COMPLETE
+======================================================================
+
+[OK] Experiment 2: Effect of Preprocessing (Section 9) completed in 80 s
+
+======================================================================
+STEP: Experiments 2-4: Pre-trained Features (Section 10)
+======================================================================
+loading cleaned data and frozen representation blocks...
+  train rows: 914, test rows: 409
+  extractor blocks: audio=2216, lyrics=2216, covers=2019
+
+== FS0 metadata: blocks=['metadata'], raw dims=3 (metadata 3), tracks with full block=914/914
+    - Outer fold 1/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3044)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3730)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.4s (macro-F1=0.3308)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.5s (macro-F1=0.3002)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.4s (macro-F1=0.2972)
+  raw      -> macro-F1=0.3211▒0.0286 (best k=3, metric=euclidean, weights=uniform, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.5s (macro-F1=0.2980)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3379)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3629)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3388)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.6s (macro-F1=0.3768)
+  scaled   -> macro-F1=0.3429▒0.0269 (best k=5, metric=manhattan, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3244)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3983)
+    - Outer fold 3/5: tuning hyperparameters... done in 1.7s (macro-F1=0.3629)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.7s (macro-F1=0.2717)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.8s (macro-F1=0.3346)
+  pca      -> macro-F1=0.3384▒0.0421 (best k=3, metric=euclidean, weights=distance, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 1.9s (macro-F1=0.2947)
+    - Outer fold 2/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3726)
+    - Outer fold 3/5: tuning hyperparameters... done in 2.0s (macro-F1=0.3742)
+    - Outer fold 4/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3732)
+    - Outer fold 5/5: tuning hyperparameters... done in 1.9s (macro-F1=0.3715)
+  lda      -> macro-F1=0.3573▒0.0313 (best k=5, metric=manhattan, weights=distance, n=914)
+
+== FS1 +audio: blocks=['metadata', 'audio'], raw dims=2051 (metadata 3), tracks with full block=914/914
+    - Outer fold 1/5: tuning hyperparameters... done in 35.8s (macro-F1=0.6409)
+    - Outer fold 2/5: tuning hyperparameters... done in 36.4s (macro-F1=0.6936)
+    - Outer fold 3/5: tuning hyperparameters... done in 36.4s (macro-F1=0.6030)
+    - Outer fold 4/5: tuning hyperparameters... done in 35.7s (macro-F1=0.6232)
+    - Outer fold 5/5: tuning hyperparameters... done in 35.2s (macro-F1=0.6389)
+  raw      -> macro-F1=0.6399▒0.0301 (best k=3, metric=manhattan, weights=uniform, n=914)
+    - Outer fold 1/5: tuning hyperparameters... done in 40.7s (macro-F1=0.7026)
+    - Outer fold 2/5: tuning hyperparameters... done in 40.3s (macro-F1=0.6442)
+    - Outer fold 3/5: tuning hyperparameters... done in 42.4s (macro-F1=0.6501)
+    - Outer fold 4/5: tuning hyperparameters... done in 40.6s (macro-F1=0.5713)
+    - Outer fold 5/5: tuning hyperparameters... done in 43.4s (macro-F1=0.7132)
+  scaled   -> macro-F1=0.6563▒0.0506 (best k=5, metric=manhattan, weights=distance, n=914)
