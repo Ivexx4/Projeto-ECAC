@@ -24,10 +24,17 @@ from config import (
     PROCESSED_DIR
 )
 
-DATA_ROOT = ROOT / "dataset"/"dataset"
-CLEAN_DATASET_CSV = CLEAN_DIR / "clean_dataset.csv"
-METADATA_CSV = RAW_MERGE_ORIGINAL / "metadata.csv"
-OUTPUT_CSV = PROCESSED_DIR / "engineered_features.csv"
+from config import (
+    ROOT,
+    MEDIA_BASE,
+    CLEAN_DATASET_CSV,
+    ORIGINAL_METADATA_CSV,
+    ENGINEERED_FEATURES_CSV,
+)
+
+DATA_ROOT = MEDIA_BASE
+METADATA_CSV = ORIGINAL_METADATA_CSV
+OUTPUT_CSV = ENGINEERED_FEATURES_CSV
 
 def get_audio_features(path):
     if not path or not path.exists(): return [np.nan] * 10

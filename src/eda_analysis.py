@@ -26,15 +26,31 @@ warnings.filterwarnings('ignore')
 # ============================================================
 # CONFIGURATION
 # ============================================================
-PROJECT_ROOT = Path(__file__).parent.parent
-DATA_DIR = PROJECT_ROOT / "dataset" / "build" /"MERGE_ECAC"/ "merge_ecac"
-METADATA_PATH = DATA_DIR / "metadata.csv"
-AV_VALUES_PATH = DATA_DIR / "av_values.csv"
-TEST_SONGS_PATH = DATA_DIR / "test_songs.csv"
-MERGE_ORIGINAL_DIR = PROJECT_ROOT / "dataset" / "build" /"MERGE_ECAC"/ "merge_original"
-MEDIA_DIR = PROJECT_ROOT / "dataset" / "build" /"MERGE_ECAC"
-OUTPUT_DIR = PROJECT_ROOT / "results"
-OUTPUT_DIR.mkdir(exist_ok=True)
+from config import (
+    ROOT,
+    RAW_DIR,
+    RAW_MERGE_ECAC,
+    RAW_MERGE_ORIGINAL,
+    METADATA_CSV,
+    AV_VALUES_CSV,
+    TEST_SONGS_CSV,
+    RESULTS_DIR,
+    ensure_dirs,
+)
+
+PROJECT_ROOT = ROOT
+DATA_DIR = RAW_MERGE_ECAC
+
+METADATA_PATH = METADATA_CSV
+AV_VALUES_PATH = AV_VALUES_CSV
+TEST_SONGS_PATH = TEST_SONGS_CSV
+
+MERGE_ORIGINAL_DIR = RAW_MERGE_ORIGINAL
+MEDIA_DIR = RAW_DIR
+
+OUTPUT_DIR = RESULTS_DIR
+
+ensure_dirs()
 
 # Column role classification per Section 2.1
 COLUMN_ROLES = {
