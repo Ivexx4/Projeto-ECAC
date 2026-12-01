@@ -1198,3 +1198,33 @@ loading cleaned data and frozen representation blocks...
   scaled   -> macro-F1=0.5999▒0.0365 (best k=5, metric=manhattan, weights=distance, n=825)
     - Outer fold 1/5: tuning hyperparameters... done in 38.4s (macro-F1=0.5556)
     - Outer fold 2/5: tuning hyperparameters... done in 33.0s (macro-F1=0.5148)
+    - Outer fold 3/5: tuning hyperparameters... done in 33.9s (macro-F1=0.5347)
+    - Outer fold 4/5: tuning hyperparameters... done in 32.4s (macro-F1=0.5851)
+    - Outer fold 5/5: tuning hyperparameters... done in 34.2s (macro-F1=0.6022)
+  pca      -> macro-F1=0.5585▒0.0319 (best k=1, metric=euclidean, weights=distance, n=825)
+    - Outer fold 1/5: tuning hyperparameters... done in 26.4s (macro-F1=0.6650)
+    - Outer fold 2/5: tuning hyperparameters... done in 23.7s (macro-F1=0.6340)
+    - Outer fold 3/5: tuning hyperparameters... done in 27.0s (macro-F1=0.6149)
+    - Outer fold 4/5: tuning hyperparameters... done in 30.7s (macro-F1=0.6423)
+    - Outer fold 5/5: tuning hyperparameters... done in 27.8s (macro-F1=0.6461)
+  lda      -> macro-F1=0.6405▒0.0163 (best k=13, metric=euclidean, weights=distance, n=825)
+
+== best configuration per feature set (CV macro-F1)==
+ feature_set treatment  best_k best_metric best_weights  macro_f1_mean  macro_f1_std  accuracy_mean  accuracy_std  recall_Q1  recall_Q2  recall_Q3  recall_Q4  n_tracks_used
+FS0 metadata       lda       5   manhattan     distance         0.3573        0.0313         0.4771        0.0360     0.5917     0.2390     0.5468     0.0507            914
+  FS1 +audio    scaled       5   manhattan     distance         0.6563        0.0506         0.7648        0.0389     0.8692     0.7996     0.8038     0.1502            914
+ FS2 +lyrics       lda       3   manhattan     distance         0.6831        0.0284         0.7845        0.0251     0.8710     0.8701     0.8219     0.1825            914
+ FS3 +covers       lda      13   euclidean     distance         0.6405        0.0163         0.7661        0.0146     0.8986     0.8196     0.7846     0.0845            825
+
+done in 1448 s; results in C:\Users\ivoro\OneDrive\Ambiente de Trabalho\LECD\3║ Ano\ECAC\results
+
+[OK] Experiments 2-4: Pre-trained Features (Section 10) completed in 1448 s
+
+======================================================================
+STEP: Experiment 5: Feature Selection & Transformation (Section 11)
+======================================================================
+loading cleaned data and frozen representation blocks...
+  train rows: 914, test rows: 409 (test partition unused in this experiment)
+  engineered matrix: 914 rows, 31 features, 89 rows with unresolvable features (imputed in-fold)
+
+== Part A: selection on 31 engineered features (825 tracks)
