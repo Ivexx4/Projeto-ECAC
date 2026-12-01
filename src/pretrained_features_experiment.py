@@ -36,12 +36,12 @@ Outputs:
 """
 
 import os
+
 # Set BLAS thread environment variables to prevent contention on Windows
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-from pathlib import Path
 import json
 import time
 
@@ -50,7 +50,8 @@ import pandas as pd
 
 # Import centralized config and utilities
 from config import (
-    ROOT, RESULTS_DIR, RANDOM_STATE,
+    RESULTS_DIR,
+    RANDOM_STATE,
 )
 from data_io import load_modeling_data, get_target_and_groups
 from experiment_utils import format_metrics_row
@@ -97,13 +98,15 @@ def main():
     print("loading cleaned data and frozen representation blocks...")
     train_df, test_df, audio, lyrics, covers = load_modeling_data()
     print(f"  train rows: {len(train_df)}, test rows: {len(test_df)}")
-    print(f"  extractor blocks: audio={len(audio)}, lyrics={len(lyrics)}, covers={len(covers)}")
+    print(
+        f"  extractor blocks: audio={len(audio)}, lyrics={len(lyrics)}, covers={len(covers)}"
+    )
 
     fs_names = {0: "FS0 metadata", 1: "FS1 +audio", 2: "FS2 +lyrics", 3: "FS3 +covers"}
     y_raw, groups = get_target_and_groups(train_df)
 
     # Centralized target encoding
-    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    quadrant_map = {"Q1": 0, "Q2": 1, "Q3": 2, "Q4": 3}
     y = np.array([quadrant_map.get(q, -1) for q in y_raw])
 
     # Ensure all labels were mapped
@@ -112,10 +115,14 @@ def main():
 
     cv_rows = []
     for fs in (0, 1, 2, 3):
-        X_tr, names, base_dim, keep = compose_features(train_df, audio, lyrics, covers, fs)
+        X_tr, names, base_dim, keep = compose_features(
+            train_df, audio, lyrics, covers, fs
+        )
         cov = int(keep.sum())
-        print(f"\n== {fs_names[fs]}: blocks={names}, raw dims={X_tr.shape[1]} "
-              f"(metadata {base_dim}), tracks with full block={cov}/{len(train_df)}")
+        print(
+            f"\n== {fs_names[fs]}: blocks={names}, raw dims={X_tr.shape[1]} "
+            f"(metadata {base_dim}), tracks with full block={cov}/{len(train_df)}"
+        )
 
         y_tr = y[keep.to_numpy()]
         groups_tr = groups[keep.to_numpy()]
@@ -125,42 +132,59 @@ def main():
             # Use with_mean=False for FS1/FS2/FS3 (pre-trained embeddings already L2-normalized)
             high_dim = fs >= 1  # FS0=metadata only, FS1+=pre-trained embeddings
             pipe_factory = lambda: build_treatment_pipeline(
-                treatment, random_state=RANDOM_STATE, n_samples=len(y_tr), high_dim_pretrained=high_dim
+                treatment,
+                random_state=RANDOM_STATE,
+                n_samples=len(y_tr),
+                high_dim_pretrained=high_dim,
             )
             results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
 
-            cv_rows.append(format_metrics_row(results, {
-                "feature_set": fs_names[fs],
-                "treatment": treatment,
-                "n_tracks_used": int(len(y_tr))
-            }))
+            cv_rows.append(
+                format_metrics_row(
+                    results,
+                    {
+                        "feature_set": fs_names[fs],
+                        "treatment": treatment,
+                        "n_tracks_used": int(len(y_tr)),
+                    },
+                )
+            )
 
             macro_f1_mean, macro_f1_std = results["macro_f1"]
-            best_hp = format_metrics_row(results) # Just to reuse the logic for printing if needed, or I can just use results
-            print(f"  {treatment:8s} -> macro-F1={macro_f1_mean:.4f}±{macro_f1_std:.4f} "
-                  f"(best k={cv_rows[-1]['best_k']}, metric={cv_rows[-1]['best_metric']}, weights={cv_rows[-1]['best_weights']}, n={len(y_tr)})")
+            print(
+                f"  {treatment:8s} -> macro-F1={macro_f1_mean:.4f}±{macro_f1_std:.4f} "
+                f"(best k={cv_rows[-1]['best_k']}, metric={cv_rows[-1]['best_metric']}, weights={cv_rows[-1]['best_weights']}, n={len(y_tr)})"
+            )
 
     cv_df = pd.DataFrame(cv_rows)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     cv_df.to_csv(RESULTS_DIR / "experiment2_4_cv.csv", index=False)
 
     # Per-feature-set best configuration
-    best_rows = (cv_df.sort_values(["feature_set", "macro_f1_mean"], ascending=[True, False])
-                 .groupby("feature_set", as_index=False).first())
+    best_rows = (
+        cv_df.sort_values(["feature_set", "macro_f1_mean"], ascending=[True, False])
+        .groupby("feature_set", as_index=False)
+        .first()
+    )
     summary = {
         "elapsed_seconds": round(time.time() - t0, 1),
         "protocol": "5-fold GroupKFold by normalized artist on the training partition; "
-                    "nested CV for hyperparameter selection (k, metric, weights)",
+        "nested CV for hyperparameter selection (k, metric, weights)",
         "k_grid": list(range(1, 32, 2)),
         "metric_grid": ["euclidean", "manhattan"],
         "weight_grid": ["uniform", "distance"],
         "best_per_feature_set": best_rows.to_dict(orient="records"),
-        "n_blocks": {"audio": int(len(audio)), "lyrics": int(len(lyrics)),
-                     "covers": int(len(covers))},
-        "train_rows": int(len(train_df)), "test_rows": int(len(test_df)),
+        "n_blocks": {
+            "audio": int(len(audio)),
+            "lyrics": int(len(lyrics)),
+            "covers": int(len(covers)),
+        },
+        "train_rows": int(len(train_df)),
+        "test_rows": int(len(test_df)),
     }
     (RESULTS_DIR / "experiment2_4_summary.json").write_text(
-        json.dumps(summary, indent=2, default=str), encoding="utf-8")
+        json.dumps(summary, indent=2, default=str), encoding="utf-8"
+    )
     print("\n== best configuration per feature set (CV macro-F1)==")
     print(best_rows.to_string(index=False))
     print(f"\ndone in {time.time() - t0:.0f} s; results in {RESULTS_DIR}")

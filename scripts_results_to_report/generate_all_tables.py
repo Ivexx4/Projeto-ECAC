@@ -9,7 +9,6 @@ Clears the 'report/tables' directory before starting.
 
 from pathlib import Path
 import pandas as pd
-import shutil
 
 # Paths configuration
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,44 +119,6 @@ def _meanacc(mcol, scol):
     if m != m:
         return "—"
     return f"{m:.2f} ± {s:.2f}"
-
-def build_preprocessing_table(csv_path, label_suffix, caption, cols):
-    """Compact fixed-column table for the Experiment 2 (Section 9) CSVs.
-
-    ``cols`` is a list of (column_name, header, formatter_or_None) — a None
-    formatter prints the cell as-is. Numbers are rounded to 3–4 decimals and
-    the table is footnotesize, so it fits the page width.
-    """
-    df = pd.read_csv(csv_path).fillna({})
-    spec = "l" * len(cols)
-    head = " & ".join(f"\\textbf{{{tex_escape(h)}}}" for _, h, _ in cols)
-    lines = [
-        r"\begin{table}[htbp]",
-        r"    \centering",
-        r"    \footnotesize",
-        f"    \\caption{{{tex_escape(caption)}}}",
-        f"    \\label{{tab:{csv_path.stem}{label_suffix}}}",
-        f"    \\begin{{tabular}}{{{spec}}}",
-        r"        \toprule",
-        f"        {head} \\",
-        r"        \midrule",
-    ]
-    for _, row in df.iterrows():
-        cells = []
-        for c, _, fmt in cols:
-            val = row.get(c, "")
-            if fmt is None:
-                cells.append(tex_escape(val))
-            else:
-                cells.append(fmt(row))
-        lines.append("        " + " & ".join(cells) + r" \\")
-    lines.extend([
-        r"        \bottomrule",
-        r"    \end{tabular}",
-        r"\end{table}",
-        ""
-    ])
-    return "\n".join(lines)
 
 def build_preprocessing_tables():
     """Regenerate the three COMPACT Experiment 2 tables from results/.

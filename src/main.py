@@ -35,11 +35,13 @@ Usage:
 """
 
 import os
+
 # Set BLAS thread environment variables to prevent contention on Windows
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
+import importlib
 from pathlib import Path
 import sys
 import time
@@ -49,20 +51,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from config import (
-    ensure_dirs, ROOT, RESULTS_DIR,
-    AUDIO_FEATURES_CSV, LYRICS_FEATURES_CSV, COVERS_FEATURES_CSV,
-    ENGINEERED_FEATURES_CSV, MEDIA_BASE,
+    ensure_dirs,
+    ROOT,
+    RESULTS_DIR,
+    AUDIO_FEATURES_CSV,
+    LYRICS_FEATURES_CSV,
+    COVERS_FEATURES_CSV,
+    ENGINEERED_FEATURES_CSV,
+    MEDIA_BASE,
 )
+
 
 # Compatibility shim: librosa 0.10+ made `size` keyword-only in pad_center,
 # but torchlibrosa 0.0.2 calls it positionally. Patch at runtime before
 # ecac_extractors is imported.
 def _patch_librosa_pad_center():
     import librosa.util
+
     _original_pad_center = librosa.util.pad_center
+
     def _patched_pad_center(data, size, axis=-1, **kwargs):
         return _original_pad_center(data, size=size, axis=axis, **kwargs)
+
     librosa.util.pad_center = _patched_pad_center
+
 
 _patch_librosa_pad_center()
 
@@ -70,111 +82,121 @@ _patch_librosa_pad_center()
 EXTRACTION_OUTPUTS = [AUDIO_FEATURES_CSV, LYRICS_FEATURES_CSV, COVERS_FEATURES_CSV]
 
 
-def run_step(name: str, module_name: str, func_name: str = "main") -> bool:
-    """Import and run a step, reporting timing. Returns True on success, False on failure."""
-    print(f"\n{'='*70}")
+def run_step(name: str, action) -> bool:
+    """Run a pipeline step and report its timing and result."""
+    print(f"\n{'=' * 70}")
     print(f"STEP: {name}")
-    print(f"{'='*70}")
+    print(f"{'=' * 70}")
     t0 = time.time()
     try:
-        module = __import__(module_name)
-        getattr(module, func_name)()
+        if action() is False:
+            print(f"\n[FAILED] {name}")
+            return False
         print(f"\n[OK] {name} completed in {time.time() - t0:.0f} s")
         return True
     except Exception as e:
         print(f"\n[FAILED] {name}: {e}")
         import traceback
+
         traceback.print_exc()
         return False
+
+
+def run_module(module_name: str, func_name: str = "main"):
+    """Return a callable that imports and runs a module function."""
+
+    def action():
+        module = importlib.import_module(module_name)
+        getattr(module, func_name)()
+
+    return action
 
 
 def run_engineered_features() -> bool:
-    """Run hand-crafted feature extraction (Section 10.1) unless the output
-    CSV already exists. The step iterates over ~1300 media files and takes
-    ~25 minutes, so it is skipped when its output is already on disk."""
-    print(f"\n{'='*70}")
-    print(f"STEP: 6. Engineered Features (Section 10.1)")
-    print(f"{'='*70}")
-
+    """Run hand-crafted feature extraction unless its output already exists."""
     if ENGINEERED_FEATURES_CSV.is_file():
-        print(f"[skip] {ENGINEERED_FEATURES_CSV.relative_to(ROOT)} already exists — skipping engineered feature extraction")
+        print(
+            f"[skip] {ENGINEERED_FEATURES_CSV.relative_to(ROOT)} already exists — skipping engineered feature extraction"
+        )
         return True
-
-    t0 = time.time()
-    try:
-        module = __import__("engineered_features")
-        module.main()
-        print(f"\n[OK] Engineered Features completed in {time.time() - t0:.0f} s")
-        return True
-    except Exception as e:
-        print(f"\n[FAILED] Engineered Features: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+    run_module("engineered_features")()
+    return True
 
 
 def run_extraction() -> bool:
-    """Run the pre-trained feature extractors (Section 10.2) unless all three
-    output CSVs already exist. Extraction is the slowest step of the whole
-    pipeline (model download + per-file embedding), so it is skipped when the
-    frozen representations are already on disk."""
-    print(f"\n{'='*70}")
-    print(f"STEP: 7. Feature Extraction (Section 10.2)")
-    print(f"{'='*70}")
-
+    """Run pre-trained extractors unless all three output CSVs already exist."""
     missing = [p for p in EXTRACTION_OUTPUTS if not p.is_file()]
     if not missing:
         print("All pre-trained feature files already exist — skipping extraction:")
         for p in EXTRACTION_OUTPUTS:
             print(f"  [skip] {p.relative_to(ROOT)}")
         return True
-
-    # Make sure the media tree is present before attempting extraction
     if not MEDIA_BASE.is_dir():
         print(f"[ERROR] media base directory not found: {MEDIA_BASE}")
-        print("Pre-trained feature extraction requires the dataset folder "
-              "dataset/dataset/{audio,lyrics,album_covers}.")
+        print(
+            "Pre-trained feature extraction requires the dataset folder "
+            "dataset/dataset/{audio,lyrics,album_covers}."
+        )
         return False
+    from ecac_extractors.cli import main as extractor_main
 
-    t0 = time.time()
-    try:
-        from ecac_extractors.cli import main as extractor_main
-        rc = extractor_main([
+    rc = extractor_main(
+        [
             "extract",
-            "--media", str(MEDIA_BASE),
-            "--out", str(RESULTS_DIR / "features"),
-            "--domains", "audio", "lyrics", "covers",
-        ])
-        if rc:
-            print(f"\n[FAILED] extractor CLI returned exit code {rc}")
-            return False
-        print(f"\n[OK] Feature Extraction completed in {time.time() - t0:.0f} s")
-        return True
-    except Exception as e:
-        print(f"\n[FAILED] Feature Extraction: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+            "--media",
+            str(MEDIA_BASE),
+            "--out",
+            str(RESULTS_DIR / "features"),
+            "--domains",
+            "audio",
+            "lyrics",
+            "covers",
+        ]
+    )
+    if rc:
+        raise RuntimeError(f"extractor CLI returned exit code {rc}")
+    return True
 
 
 # Unified single list of pipeline steps
 STEPS = [
-    {"name": "1. EDA (Sections 2-3)", "module": "eda_analysis", "func": "main"},
-    {"name": "2. Data Cleaning (Section 4)", "module": "cleaning", "func": "main"},
-    {"name": "3. Audit: Duplicates (Section 4.1)", "module": "audit_duplicates", "func": "run_duplicate_audit"},
-    {"name": "4. Audit: Detailed Duplicates (Section 4.1)", "module": "detailed_duplicate_audit", "func": "compute_hashes_detailed"},
-    {"name": "5. Class Distribution (Section 5)", "module": "class_distribution", "func": "main"},
-    {"name": "6. Engineered Features (Section 10.1)", "runner": run_engineered_features},
-    {"name": "7. Feature Extraction (Section 10.2)", "runner": run_extraction},
-    {"name": "8. Cleaning Evaluation (Section 6)", "module": "cleaning_evaluation", "func": "main"},
-    {"name": "9. The Classifier & Baseline (Section 7)", "module": "the_classifier", "func": "main"},
-    {"name": "10. Experiment 1: Validation Protocol (Section 8)", "module": "validation_protocol_experiment", "func": "main"},
-    {"name": "11. Experiment 2: Effect of Preprocessing (Section 9)", "module": "preprocessing_impact_experiment", "func": "main"},
-    {"name": "12. Experiments 2-4: Pre-trained Features (Section 10)", "module": "pretrained_features_experiment", "func": "main"},
-    {"name": "13. Experiment 5: Feature Selection & Transformation (Section 11)", "module": "feature_selection_experiment", "func": "main"},
-    {"name": "14. Tag Encoding Experiment (Section 10.5)", "module": "tag_encoding_experiment", "func": "main"},
-    {"name": "15. Generate All Required Results", "module": "generate_all_required_results", "func": "main"},
-    {"name": "16. Generate Section 4 Figures", "module": "generate_section4_figures", "func": "main"},
+    ("1. EDA (Sections 2-3)", run_module("eda_analysis")),
+    ("2. Data Cleaning (Section 4)", run_module("cleaning")),
+    (
+        "3. Audit: Duplicates (Section 4.1)",
+        run_module("audit_duplicates", "run_duplicate_audit"),
+    ),
+    (
+        "4. Audit: Detailed Duplicates (Section 4.1)",
+        run_module("detailed_duplicate_audit", "compute_hashes_detailed"),
+    ),
+    ("5. Class Distribution (Section 5)", run_module("class_distribution")),
+    ("6. Engineered Features (Section 10.1)", run_engineered_features),
+    ("7. Feature Extraction (Section 10.2)", run_extraction),
+    ("8. Cleaning Evaluation (Section 6)", run_module("cleaning_evaluation")),
+    ("9. The Classifier & Baseline (Section 7)", run_module("the_classifier")),
+    (
+        "10. Experiment 1: Validation Protocol (Section 8)",
+        run_module("validation_protocol_experiment"),
+    ),
+    (
+        "11. Experiment 2: Effect of Preprocessing (Section 9)",
+        run_module("preprocessing_impact_experiment"),
+    ),
+    (
+        "12. Experiments 2-4: Pre-trained Features (Section 10)",
+        run_module("pretrained_features_experiment"),
+    ),
+    (
+        "13. Experiment 5: Feature Selection & Transformation (Section 11)",
+        run_module("feature_selection_experiment"),
+    ),
+    (
+        "14. Tag Encoding Experiment (Section 10.5)",
+        run_module("tag_encoding_experiment"),
+    ),
+    ("15. Generate All Required Results", run_module("generate_all_required_results")),
+    ("16. Generate Section 4 Figures", run_module("generate_section4_figures")),
 ]
 
 
@@ -189,13 +211,8 @@ def main():
     print(f"Results directory: {RESULTS_DIR}")
 
     results = {}
-    for step in STEPS:
-        name = step["name"]
-        if "runner" in step:
-            ok = step["runner"]()
-        else:
-            ok = run_step(name, step["module"], step.get("func", "main"))
-
+    for name, action in STEPS:
+        ok = run_step(name, action)
         results[name] = ok
         if not ok:
             print(f"\nPipeline stopped at failed step: {name}")

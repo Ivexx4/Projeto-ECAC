@@ -13,23 +13,16 @@ Requirements:
 - Justification of inclusion/exclusion based on leakage and availability (16.4).
 """
 
-import pandas as pd
-import numpy as np
-import json
 from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.model_selection import GroupKFold
 
 # Import centralized config and utilities
-from config import (
-    RESULTS_DIR, CLEAN_DIR, TARGET_COL, ARTIST_COL, RANDOM_STATE,
-    K_GRID, METRIC_GRID, WEIGHT_GRID
-)
+from config import RESULTS_DIR, TARGET_COL, ARTIST_COL, RANDOM_STATE
 from utils import normalize_artist, save_json, print_section
 from evaluation import nested_cv_evaluation
+
 
 def comma_tokenizer(s):
     """Split comma-separated strings and strip whitespace."""
@@ -37,19 +30,28 @@ def comma_tokenizer(s):
         return []
     return [t.strip() for t in s.split(",") if t.strip()]
 
+
 def build_tag_pipeline():
     """
     Build a pipeline that encodes tags and then applies kNN.
     The CountVectorizer(binary=True) acts as a MultiLabelBinarizer.
     """
-    return Pipeline([
-        ("vectorizer", CountVectorizer(tokenizer=comma_tokenizer,
-                                       token_pattern=None,
-                                       binary=True,
-                                       min_df=2)), # Ignore tags that appear only once to reduce noise/dimensionality
-        ("scaler", StandardScaler(with_mean=False)), # StandardScaler with sparse=True needs with_mean=False
-        ("knn", KNeighborsClassifier())
-    ])
+    return Pipeline(
+        [
+            (
+                "vectorizer",
+                CountVectorizer(
+                    tokenizer=comma_tokenizer, token_pattern=None, binary=True, min_df=2
+                ),
+            ),  # Ignore tags that appear only once to reduce noise/dimensionality
+            (
+                "scaler",
+                StandardScaler(with_mean=False),
+            ),  # StandardScaler with sparse=True needs with_mean=False
+            ("knn", KNeighborsClassifier()),
+        ]
+    )
+
 
 def run_tag_experiment(df, column_name):
     """Run nested CV for a specific tag column."""
@@ -73,8 +75,7 @@ def run_tag_experiment(df, column_name):
         return build_tag_pipeline()
 
     results = nested_cv_evaluation(
-        pipeline_factory, X, y, groups,
-        random_state=RANDOM_STATE
+        pipeline_factory, X, y, groups, random_state=RANDOM_STATE
     )
 
     return {
@@ -83,8 +84,11 @@ def run_tag_experiment(df, column_name):
         "macro_f1_std": results["macro_f1"][1],
         "accuracy_mean": results["accuracy"][0],
         "accuracy_std": results["accuracy"][1],
-        "best_params_per_fold": results["best_params_per_fold"].to_dict(orient="records"),
+        "best_params_per_fold": results["best_params_per_fold"].to_dict(
+            orient="records"
+        ),
     }
+
 
 def main():
     print_section("Experiment 10.5: Metadata Tag Encoding")
@@ -93,6 +97,7 @@ def main():
     # We only use the training partition (914 songs) as per project rules.
     # The test set (409) is held out.
     from preprocessing_impact_experiment import load_raw_metadata
+
     train, _, _ = load_raw_metadata()
 
     tag_columns = ["Genres", "Themes", "Styles", "Moods", "MoodsAll"]
@@ -112,7 +117,10 @@ def main():
     print(f"{'Column':<12} | {'Macro-F1':<15} | {'Accuracy':<15}")
     print("-" * 46)
     for res in results:
-        print(f"{res['column']:<12} | {res['macro_f1_mean']:.4f} ± {res['macro_f1_std']:.3f} | {res['accuracy_mean']:.4f} ± {res['accuracy_std']:.3f}")
+        print(
+            f"{res['column']:<12} | {res['macro_f1_mean']:.4f} ± {res['macro_f1_std']:.3f} | {res['accuracy_mean']:.4f} ± {res['accuracy_std']:.3f}"
+        )
+
 
 if __name__ == "__main__":
     main()

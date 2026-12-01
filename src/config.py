@@ -4,6 +4,7 @@ Centralized configuration for the ECAC Music Emotion Recognition project.
 All paths, constants, and hyperparameters are defined here to ensure
 consistency across the entire pipeline.
 """
+
 from pathlib import Path
 
 # ============================================================
@@ -85,24 +86,32 @@ EXPERIMENT5_TRANSFORM_SUMMARY_JSON = RESULTS_DIR / "experiment5_transform_summar
 # REPORT LATEX TABLE FILES
 # ============================================================
 TAB_CLEANING_AUDIT_TEX = REPORT_TABLES_DIR / "tab_cleaning_audit.tex"
-TAB_PREPROCESSING_IMPACT_MAIN_TEX = REPORT_TABLES_DIR / "tab_preprocessing_impact_main.tex"
-TAB_PREPROCESSING_IMPACT_ORDERING_TEX = REPORT_TABLES_DIR / "tab_preprocessing_impact_ordering.tex"
-TAB_PREPROCESSING_IMPACT_FAMILIES_TEX = REPORT_TABLES_DIR / "tab_preprocessing_impact_families.tex"
-TAB_EXPERIMENT5_TRANSFORM_SUMMARY_TEX = REPORT_TABLES_DIR / "tab_experiment5_transform_summary.tex"
+TAB_PREPROCESSING_IMPACT_MAIN_TEX = (
+    REPORT_TABLES_DIR / "tab_preprocessing_impact_main.tex"
+)
+TAB_PREPROCESSING_IMPACT_ORDERING_TEX = (
+    REPORT_TABLES_DIR / "tab_preprocessing_impact_ordering.tex"
+)
+TAB_PREPROCESSING_IMPACT_FAMILIES_TEX = (
+    REPORT_TABLES_DIR / "tab_preprocessing_impact_families.tex"
+)
+TAB_EXPERIMENT5_TRANSFORM_SUMMARY_TEX = (
+    REPORT_TABLES_DIR / "tab_experiment5_transform_summary.tex"
+)
 
 # ============================================================
 # THRESHOLDS & CONSTANTS (from Section 4)
 # ============================================================
 # Duration cleaning
-MS_UPPER_BOUND = 5000          # duration > 5000 s is stored in milliseconds
-MINUTES_UPPER = 15             # 0 < duration < 15 s is stored in minutes
+MS_UPPER_BOUND = 5000  # duration > 5000 s is stored in milliseconds
+MINUTES_UPPER = 15  # 0 < duration < 15 s is stored in minutes
 
 # Year cleaning
-FUTURE_YEAR_MAX = 2026         # release years above the current study window
+FUTURE_YEAR_MAX = 2026  # release years above the current study window
 SENTINEL_VALUES = (-1.0, 0.0, 9999.0)
 
 # Cover aspect ratio
-COVER_SQUARE_TOL = 0.05        # aspect ratio within [0.95, 1.05] is treated as square
+COVER_SQUARE_TOL = 0.05  # aspect ratio within [0.95, 1.05] is treated as square
 
 # Outlier detection
 KMEANS_K = 4
@@ -114,17 +123,23 @@ MODZ_MAX = 3.5
 
 # Column role classification (from Section 2.1)
 IDENTIFIER_COLS = [
-    'Audio_Song', 'Lyric_Song', 'AllMusic Id', 'Title', 'Artist',
-    'AppearancesTrackIDs', 'AppearancesAlbumIDs', 'SampleURL'
+    "Audio_Song",
+    "Lyric_Song",
+    "AllMusic Id",
+    "Title",
+    "Artist",
+    "AppearancesTrackIDs",
+    "AppearancesAlbumIDs",
+    "SampleURL",
 ]
-ALLMUSIC_ID_COL = 'AllMusic Id'
-LEAKAGE_COLS = ['Arousal', 'Valence', 'MoodsAll', 'Moods']
+ALLMUSIC_ID_COL = "AllMusic Id"
+LEAKAGE_COLS = ["Arousal", "Valence", "MoodsAll", "Moods"]
 
 # ============================================================
 # MODELING CONSTANTS
 # ============================================================
-TARGET_COL = 'Quadrant'
-ARTIST_COL = 'Artist'
+TARGET_COL = "Quadrant"
+ARTIST_COL = "Artist"
 RANDOM_STATE = 42
 
 # Parallelism for GridSearchCV. Capped instead of -1 because on Windows
@@ -134,7 +149,7 @@ RANDOM_STATE = 42
 CV_JOBS = 2
 
 # Hyperparameter grid (shared across all experiments)
-K_GRID = list(range(1, 32, 2))         # odd k from 1 to 31 (16 values)
+K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31 (16 values)
 METRIC_GRID = ["euclidean", "manhattan"]
 WEIGHT_GRID = ["uniform", "distance"]
 
@@ -156,7 +171,9 @@ AUDIO_SAMPLE_RATE = 32000
 AUDIO_WINDOW_SECONDS = 10.0
 AUDIO_DIMENSION = 2048
 AUDIO_CHECKPOINT_NAME = "Cnn14_mAP=0.431.pth"
-AUDIO_CHECKPOINT_URL = "https://zenodo.org/record/3987831/files/Cnn14_mAP%3D0.431.pth?download=1"
+AUDIO_CHECKPOINT_URL = (
+    "https://zenodo.org/record/3987831/files/Cnn14_mAP%3D0.431.pth?download=1"
+)
 
 # Lyrics: all-MiniLM-L6-v2
 LYRICS_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
@@ -173,13 +190,17 @@ COVERS_DIMENSION = 2048
 # FS2: FS1 + lyrics (all-MiniLM-L6-v2, 384 dims)
 # FS3: FS2 + covers (ResNet-50, 2048 dims)
 
-BASE_FEATURE_COLS = ['Relevance', 'Duration_Clean']
+BASE_FEATURE_COLS = ["Relevance", "Duration_Clean"]
 BASE_FEATURE_DIM = 3  # Relevance, Duration_Clean, Duration_is_missing
 
 # Experiment 2 feature sets (Section 9)
 RAW_FEATURES = ["Duration", "ActualYear", "LowestYear", "Relevance"]
-CLEANED_FEATURES = ["Duration_Clean", "ActualYear_Clean",
-                    "LowestYear_Parsed", "Relevance"]
+CLEANED_FEATURES = [
+    "Duration_Clean",
+    "ActualYear_Clean",
+    "LowestYear_Parsed",
+    "Relevance",
+]
 
 # ============================================================
 # TREATMENTS
@@ -191,13 +212,22 @@ CLEANED_FEATURES = ["Duration_Clean", "ActualYear_Clean",
 
 TREATMENTS = ["raw", "scaled", "pca", "lda"]
 
+
 # ============================================================
 # UTILITY FUNCTIONS
 # ============================================================
 def ensure_dirs():
     """Create all required output directories."""
-    for d in [CLEAN_DIR, PROCESSED_DIR, RESULTS_DIR, FEATURES_DIR, REPORT_TABLES_DIR, REPORT_SECTIONS_DIR]:
+    for d in [
+        CLEAN_DIR,
+        PROCESSED_DIR,
+        RESULTS_DIR,
+        FEATURES_DIR,
+        REPORT_TABLES_DIR,
+        REPORT_SECTIONS_DIR,
+    ]:
         d.mkdir(parents=True, exist_ok=True)
+
 
 def get_feature_set_name(fs: int) -> str:
     """Get human-readable name for feature set."""
@@ -208,6 +238,7 @@ def get_feature_set_name(fs: int) -> str:
         3: "FS3 +covers",
     }
     return names.get(fs, f"FS{fs}")
+
 
 def get_treatment_name(treatment: str) -> str:
     """Get human-readable name for treatment."""

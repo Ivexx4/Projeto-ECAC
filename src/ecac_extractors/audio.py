@@ -10,6 +10,7 @@ What this extractor does to a recording (the facts needed for Section 10.4):
      and 14 kHz, then the network) and keeps the 2048 activations of its penultimate layer;
   5. summarises the windows of the song by their mean (and, on request, their standard deviation).
 """
+
 from __future__ import annotations
 
 import csv
@@ -23,8 +24,10 @@ SAMPLE_RATE = 32000
 WINDOW_SECONDS = 10.0
 DIMENSION = 2048
 CHECKPOINT_NAME = "Cnn14_mAP=0.431.pth"
-CHECKPOINT_URL = "https://zenodo.org/record/3987831/files/Cnn14_mAP%3D0.431.pth?download=1"
-CHECKPOINT_SHA256 = None    # fill in with the value recorded in models_used.json after the first verified download
+CHECKPOINT_URL = (
+    "https://zenodo.org/record/3987831/files/Cnn14_mAP%3D0.431.pth?download=1"
+)
+CHECKPOINT_SHA256 = None  # fill in with the value recorded in models_used.json after the first verified download
 
 CARD = {
     "model": "PANNs CNN14 (32 kHz)",
@@ -40,33 +43,44 @@ def load_audio(path, sample_rate: int = SAMPLE_RATE):
     """Decoded, mono, resampled waveform (float32), and what the file was before."""
     import soundfile as sf
     import soxr
+
     try:
         data, file_rate = sf.read(str(path), dtype="float32", always_2d=True)
-    except Exception:                       # formats libsndfile cannot read: librosa falls back on audioread/ffmpeg
+    except (
+        Exception
+    ):  # formats libsndfile cannot read: librosa falls back on audioread/ffmpeg
         import librosa
+
         y, file_rate = librosa.load(str(path), sr=None, mono=False)
         data = np.atleast_2d(y).T.astype(np.float32)
     channels = data.shape[1]
     y = data.mean(axis=1)
     if file_rate != sample_rate:
         y = soxr.resample(y, file_rate, sample_rate, quality="HQ")
-    info = {"file_sample_rate": int(file_rate), "file_channels": int(channels),
-            "seconds": round(len(y) / sample_rate, 3)}
+    info = {
+        "file_sample_rate": int(file_rate),
+        "file_channels": int(channels),
+        "seconds": round(len(y) / sample_rate, 3),
+    }
     return np.ascontiguousarray(y, dtype=np.float32), info
 
 
-def split_windows(y: np.ndarray, sample_rate: int = SAMPLE_RATE, seconds: float = WINDOW_SECONDS) -> np.ndarray:
+def split_windows(
+    y: np.ndarray, sample_rate: int = SAMPLE_RATE, seconds: float = WINDOW_SECONDS
+) -> np.ndarray:
     n = int(round(seconds * sample_rate))
     if len(y) <= n:
         return y[None, :]
     starts = list(range(0, len(y) - n + 1, n))
     if starts[-1] + n < len(y):
         starts.append(len(y) - n)
-    return np.stack([y[s:s + n] for s in starts])
+    return np.stack([y[s : s + n] for s in starts])
 
 
 def audioset_labels() -> list[str]:
-    with open(Path(__file__).with_name("audioset_labels.csv"), newline="", encoding="utf-8") as f:
+    with open(
+        Path(__file__).with_name("audioset_labels.csv"), newline="", encoding="utf-8"
+    ) as f:
         return [row["display_name"] for row in csv.DictReader(f)]
 
 
@@ -75,18 +89,28 @@ class AudioEmbedder:
 
     dimension = DIMENSION
 
-    def __init__(self, device: str = "auto", models_folder=None, window_seconds: float = WINDOW_SECONDS):
+    def __init__(
+        self,
+        device: str = "auto",
+        models_folder=None,
+        window_seconds: float = WINDOW_SECONDS,
+    ):
         import torch
         from .cnn14 import Cnn14
+
         self.device = resolve_device(device)
         self.window_seconds = window_seconds
         self.model = Cnn14()
         self.checkpoint = None
         if not RANDOM_WEIGHTS:
-            path = download(CHECKPOINT_URL, models_dir(models_folder) / CHECKPOINT_NAME, CHECKPOINT_SHA256)
+            path = download(
+                CHECKPOINT_URL,
+                models_dir(models_folder) / CHECKPOINT_NAME,
+                CHECKPOINT_SHA256,
+            )
             try:
                 state = torch.load(path, map_location="cpu", weights_only=True)
-            except Exception:               # the published file also holds training bookkeeping
+            except Exception:  # the published file also holds training bookkeeping
                 state = torch.load(path, map_location="cpu", weights_only=False)
             self.model.load_state_dict(state["model"] if "model" in state else state)
             self.checkpoint = {"file": str(path), "sha256": sha256(path)}
@@ -96,7 +120,10 @@ class AudioEmbedder:
     def windows(self, waveform: np.ndarray):
         """Embeddings (n_windows, 2048) and tag probabilities (n_windows, 527) of a 32 kHz mono waveform."""
         import torch
-        x = torch.from_numpy(split_windows(waveform, SAMPLE_RATE, self.window_seconds)).to(self.device)
+
+        x = torch.from_numpy(
+            split_windows(waveform, SAMPLE_RATE, self.window_seconds)
+        ).to(self.device)
         with torch.inference_mode():
             embedding, tags = self.model(x)
         return embedding.cpu().numpy(), tags.cpu().numpy()
@@ -124,6 +151,11 @@ class AudioEmbedder:
         return [(self.labels[i], float(p[i])) for i in np.argsort(-p)[:k]]
 
     def card(self) -> dict:
-        return dict(CARD, checkpoint=self.checkpoint, sample_rate=SAMPLE_RATE,
-                    window_seconds=self.window_seconds, mel_bands="64, from 50 Hz to 14 kHz",
-                    summary="mean over the windows of the song")
+        return dict(
+            CARD,
+            checkpoint=self.checkpoint,
+            sample_rate=SAMPLE_RATE,
+            window_seconds=self.window_seconds,
+            mel_bands="64, from 50 Hz to 14 kHz",
+            summary="mean over the windows of the song",
+        )

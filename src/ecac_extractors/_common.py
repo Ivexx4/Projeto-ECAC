@@ -1,4 +1,5 @@
 """Helpers shared by the three extractors: devices, the model folder, files, CSV output with resume, and the run record."""
+
 from __future__ import annotations
 
 import csv
@@ -12,18 +13,25 @@ import urllib.request
 from pathlib import Path
 
 PACKAGE_VERSION = "1.0"
-RANDOM_WEIGHTS = os.environ.get("ECAC_EXTRACTORS_RANDOM_WEIGHTS") == "1"   # only for testing the code offline
+RANDOM_WEIGHTS = (
+    os.environ.get("ECAC_EXTRACTORS_RANDOM_WEIGHTS") == "1"
+)  # only for testing the code offline
 
 
 def models_dir(path=None) -> Path:
     """Folder where the downloaded weights are kept: the argument, else $ECAC_MODELS_DIR, else ~/.cache/ecac_extractors."""
-    p = Path(path or os.environ.get("ECAC_MODELS_DIR") or Path.home() / ".cache" / "ecac_extractors")
+    p = Path(
+        path
+        or os.environ.get("ECAC_MODELS_DIR")
+        or Path.home() / ".cache" / "ecac_extractors"
+    )
     p.mkdir(parents=True, exist_ok=True)
     return p
 
 
 def resolve_device(device: str = "auto") -> str:
     import torch
+
     if device == "auto":
         return "cuda" if torch.cuda.is_available() else "cpu"
     return device
@@ -42,6 +50,7 @@ def download(url: str, target: Path, expected_sha256: str | None = None) -> Path
     target = Path(target)
     if not target.exists():
         from tqdm.auto import tqdm
+
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_name(target.name + ".part")
         print(f"downloading {target.name} from {url}", file=sys.stderr)
@@ -53,7 +62,9 @@ def download(url: str, target: Path, expected_sha256: str | None = None) -> Path
                     bar.update(len(block))
         tmp.replace(target)
     if expected_sha256 and sha256(target) != expected_sha256:
-        raise RuntimeError(f"{target} does not have the expected SHA-256; delete it and download it again")
+        raise RuntimeError(
+            f"{target} does not have the expected SHA-256; delete it and download it again"
+        )
     return target
 
 
@@ -62,8 +73,11 @@ def find_files(folder, extensions) -> list[Path]:
     folder = Path(folder)
     if not folder.is_dir():
         raise FileNotFoundError(f"no folder {folder}")
-    files = [p for p in folder.rglob("*")
-             if p.is_file() and p.suffix.lower() in extensions and not p.name.startswith(".")]
+    files = [
+        p
+        for p in folder.rglob("*")
+        if p.is_file() and p.suffix.lower() in extensions and not p.name.startswith(".")
+    ]
     return sorted(files, key=lambda p: (p.stem, str(p)))
 
 
@@ -79,7 +93,9 @@ class RowWriter:
             with open(self.path, newline="", encoding="utf-8") as f:
                 reader = csv.reader(f)
                 if next(reader, None) != self.header:
-                    raise SystemExit(f"{self.path} exists with other columns: move it away or use another --out")
+                    raise SystemExit(
+                        f"{self.path} exists with other columns: move it away or use another --out"
+                    )
                 self.done = {row[0] for row in reader if len(row) == len(self.header)}
             self._f = open(self.path, "a", newline="", encoding="utf-8")
             self._w = csv.writer(self._f)
@@ -108,15 +124,30 @@ class RowWriter:
 
 def environment() -> dict:
     versions = {}
-    for name in ("numpy", "torch", "torchvision", "torchlibrosa", "sentence_transformers", "transformers",
-                 "huggingface_hub", "soundfile", "soxr", "librosa", "PIL"):
+    for name in (
+        "numpy",
+        "torch",
+        "torchvision",
+        "torchlibrosa",
+        "sentence_transformers",
+        "transformers",
+        "huggingface_hub",
+        "soundfile",
+        "soxr",
+        "librosa",
+        "PIL",
+    ):
         try:
             module = __import__(name)
             versions[name] = getattr(module, "__version__", "?")
         except Exception:
             versions[name] = None
-    return {"ecac_extractors": PACKAGE_VERSION, "python": sys.version.split()[0],
-            "platform": platform.platform(), "libraries": versions}
+    return {
+        "ecac_extractors": PACKAGE_VERSION,
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "libraries": versions,
+    }
 
 
 def record_run(out_dir, domain: str, info: dict) -> Path:

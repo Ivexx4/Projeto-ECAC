@@ -79,13 +79,21 @@ import pandas as pd
 
 # Import centralized config and utilities
 from config import (
-    ROOT, RAW_DIR, RESULTS_DIR, CLEAN_DIR,
-    METADATA_CSV, AV_VALUES_CSV, TEST_SONGS_CSV,
-    MS_UPPER_BOUND, MINUTES_UPPER, SENTINEL_VALUES,
-    RAW_FEATURES, CLEANED_FEATURES,
-    K_GRID, METRIC_GRID, WEIGHT_GRID,
-    TARGET_COL, ARTIST_COL,
-    EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
+    RESULTS_DIR,
+    METADATA_CSV,
+    AV_VALUES_CSV,
+    TEST_SONGS_CSV,
+    MS_UPPER_BOUND,
+    MINUTES_UPPER,
+    SENTINEL_VALUES,
+    RAW_FEATURES,
+    K_GRID,
+    METRIC_GRID,
+    WEIGHT_GRID,
+    TARGET_COL,
+    ARTIST_COL,
+    EXPECTED_TRAIN_SIZE,
+    EXPECTED_TEST_SIZE,
     RANDOM_STATE,
 )
 from utils import normalize_artist
@@ -100,12 +108,15 @@ from cleaning import (
 # ============================================================
 # UNIFIED COLUMN SCHEMA (same 4 logical columns in every condition)
 # ============================================================
-LOGICAL_FEATURES: List[str] = list(RAW_FEATURES)  # Duration, ActualYear, LowestYear, Relevance
+LOGICAL_FEATURES: List[str] = list(
+    RAW_FEATURES
+)  # Duration, ActualYear, LowestYear, Relevance
 INDICATOR_FEATURES: List[str] = [c + "_is_missing" for c in LOGICAL_FEATURES]
 
 # ============================================================
 # DATA LOADING (unchanged contract: A1 dedup + official split)
 # ============================================================
+
 
 def load_raw_metadata():
     """Load raw metadata and av_values, merge, return (train, test, full)."""
@@ -114,18 +125,20 @@ def load_raw_metadata():
     test = pd.read_csv(TEST_SONGS_CSV, dtype=str, keep_default_na=False)
 
     # Remove duplicates first (A1)
-    meta = meta.drop_duplicates(subset=['Audio_Song'], keep='first').reset_index(drop=True)
-    av = av.drop_duplicates(subset=['Audio_Song'], keep='first').reset_index(drop=True)
+    meta = meta.drop_duplicates(subset=["Audio_Song"], keep="first").reset_index(
+        drop=True
+    )
+    av = av.drop_duplicates(subset=["Audio_Song"], keep="first").reset_index(drop=True)
 
     # Split train/test using official test_songs.csv
-    test_ids = set(test['Audio_Song'].unique())
-    train_meta = meta[~meta['Audio_Song'].isin(test_ids)].reset_index(drop=True)
-    test_meta = meta[meta['Audio_Song'].isin(test_ids)].reset_index(drop=True)
-    train_av = av[~av['Audio_Song'].isin(test_ids)].reset_index(drop=True)
-    test_av = av[av['Audio_Song'].isin(test_ids)].reset_index(drop=True)
+    test_ids = set(test["Audio_Song"].unique())
+    train_meta = meta[~meta["Audio_Song"].isin(test_ids)].reset_index(drop=True)
+    test_meta = meta[meta["Audio_Song"].isin(test_ids)].reset_index(drop=True)
+    train_av = av[~av["Audio_Song"].isin(test_ids)].reset_index(drop=True)
+    test_av = av[av["Audio_Song"].isin(test_ids)].reset_index(drop=True)
 
-    train = pd.merge(train_meta, train_av, on=['Audio_Song', 'Lyric_Song'], how='left')
-    test = pd.merge(test_meta, test_av, on=['Audio_Song', 'Lyric_Song'], how='left')
+    train = pd.merge(train_meta, train_av, on=["Audio_Song", "Lyric_Song"], how="left")
+    test = pd.merge(test_meta, test_av, on=["Audio_Song", "Lyric_Song"], how="left")
     full = pd.concat([train, test], ignore_index=True)
     return train, test, full
 
@@ -133,6 +146,7 @@ def load_raw_metadata():
 # ============================================================
 # FEATURE MATRIX BUILDERS (no fitted statistic anywhere)
 # ============================================================
+
 
 def to_numeric_matrix(df: pd.DataFrame, cols: list) -> np.ndarray:
     """Column-wise pd.to_numeric coercion. No fitted statistics: leak-free."""
@@ -153,6 +167,7 @@ def missing_indicators(X: np.ndarray, cols: list):
 # ---- single-rule transformers (one per defect family of Section 4) ----
 # Each returns a DataFrame with the SAME 4 logical column names, with only
 # that family's rule applied to the column(s) it affects.
+
 
 def duration_sentinels_only(series: pd.Series) -> pd.Series:
     """C1 alone: legacy sentinels -1, 0, 9999 -> NaN. No other rule."""
@@ -203,82 +218,95 @@ def build_cleaned_columns(df: pd.DataFrame) -> pd.DataFrame:
     alignment) without calling clean_physical_temporal, so every step
     stays traceable to one documented rule."""
     d = df.copy()
-    d["Duration_Clean"] = clean_duration(d["Duration"])            # C1+C2+C3
-    d["ActualYear_Clean"] = clean_actual_year(d["ActualYear"])    # C4
-    d["LowestYear_Parsed"] = parse_mixed_dates(d["LowestYear"])   # C5
-    d = align_anachronisms(d)                                      # C6
+    d["Duration_Clean"] = clean_duration(d["Duration"])  # C1+C2+C3
+    d["ActualYear_Clean"] = clean_actual_year(d["ActualYear"])  # C4
+    d["LowestYear_Parsed"] = parse_mixed_dates(d["LowestYear"])  # C5
+    d = align_anachronisms(d)  # C6
     return d
 
 
 def full_cleaning_matrix(df: pd.DataFrame) -> pd.DataFrame:
     """All C* rules on the 4 logical columns (C7/F/H are no-ops here)."""
     c = build_cleaned_columns(df)
-    return pd.DataFrame({
-        LOGICAL_FEATURES[0]: c["Duration_Clean"],
-        LOGICAL_FEATURES[1]: c["ActualYear_Clean"],
-        LOGICAL_FEATURES[2]: c["LowestYear_Parsed"],
-        LOGICAL_FEATURES[3]: c[LOGICAL_FEATURES[3]],
-    })
+    return pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: c["Duration_Clean"],
+            LOGICAL_FEATURES[1]: c["ActualYear_Clean"],
+            LOGICAL_FEATURES[2]: c["LowestYear_Parsed"],
+            LOGICAL_FEATURES[3]: c[LOGICAL_FEATURES[3]],
+        }
+    )
 
 
 # Per-family: exactly one rule applied on the raw baseline, other columns
 # kept in their raw form.
 FAMILY_TRANSFORMERS: Dict[str, Callable[[pd.DataFrame], pd.DataFrame]] = {
-    "C1: Duration Sentinels": lambda d: pd.DataFrame({
-        LOGICAL_FEATURES[0]: duration_sentinels_only(d[LOGICAL_FEATURES[0]]),
-        LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
-        LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
-        LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
-    }),
-    "C2: Duration Milliseconds": lambda d: pd.DataFrame({
-        LOGICAL_FEATURES[0]: duration_ms_only(d[LOGICAL_FEATURES[0]]),
-        LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
-        LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
-        LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
-    }),
-    "C3: Duration Minutes": lambda d: pd.DataFrame({
-        LOGICAL_FEATURES[0]: duration_minutes_only(d[LOGICAL_FEATURES[0]]),
-        LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
-        LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
-        LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
-    }),
-    "C4: Future Years / 9999": lambda d: pd.DataFrame({
-        LOGICAL_FEATURES[0]: pd.to_numeric(d[LOGICAL_FEATURES[0]], errors="coerce"),
-        LOGICAL_FEATURES[1]: years_future_only(d[LOGICAL_FEATURES[1]]),
-        LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
-        LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
-    }),
-    "C5: Year Parsing": lambda d: pd.DataFrame({
-        LOGICAL_FEATURES[0]: pd.to_numeric(d[LOGICAL_FEATURES[0]], errors="coerce"),
-        LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
-        LOGICAL_FEATURES[2]: years_parse_only(d[LOGICAL_FEATURES[2]]),
-        LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
-    }),
-    "C6: Anachronisms": lambda d: pd.DataFrame({
-        LOGICAL_FEATURES[0]: pd.to_numeric(d[LOGICAL_FEATURES[0]], errors="coerce"),
-        LOGICAL_FEATURES[1]: align_years_only(d[LOGICAL_FEATURES[1]], d[LOGICAL_FEATURES[2]]),
-        LOGICAL_FEATURES[2]: years_parse_only(d[LOGICAL_FEATURES[2]]),
-        LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
-    }),
+    "C1: Duration Sentinels": lambda d: pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: duration_sentinels_only(d[LOGICAL_FEATURES[0]]),
+            LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
+            LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
+            LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
+        }
+    ),
+    "C2: Duration Milliseconds": lambda d: pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: duration_ms_only(d[LOGICAL_FEATURES[0]]),
+            LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
+            LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
+            LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
+        }
+    ),
+    "C3: Duration Minutes": lambda d: pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: duration_minutes_only(d[LOGICAL_FEATURES[0]]),
+            LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
+            LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
+            LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
+        }
+    ),
+    "C4: Future Years / 9999": lambda d: pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: pd.to_numeric(d[LOGICAL_FEATURES[0]], errors="coerce"),
+            LOGICAL_FEATURES[1]: years_future_only(d[LOGICAL_FEATURES[1]]),
+            LOGICAL_FEATURES[2]: pd.to_numeric(d[LOGICAL_FEATURES[2]], errors="coerce"),
+            LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
+        }
+    ),
+    "C5: Year Parsing": lambda d: pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: pd.to_numeric(d[LOGICAL_FEATURES[0]], errors="coerce"),
+            LOGICAL_FEATURES[1]: pd.to_numeric(d[LOGICAL_FEATURES[1]], errors="coerce"),
+            LOGICAL_FEATURES[2]: years_parse_only(d[LOGICAL_FEATURES[2]]),
+            LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
+        }
+    ),
+    "C6: Anachronisms": lambda d: pd.DataFrame(
+        {
+            LOGICAL_FEATURES[0]: pd.to_numeric(d[LOGICAL_FEATURES[0]], errors="coerce"),
+            LOGICAL_FEATURES[1]: align_years_only(
+                d[LOGICAL_FEATURES[1]], d[LOGICAL_FEATURES[2]]
+            ),
+            LOGICAL_FEATURES[2]: years_parse_only(d[LOGICAL_FEATURES[2]]),
+            LOGICAL_FEATURES[3]: pd.to_numeric(d[LOGICAL_FEATURES[3]], errors="coerce"),
+        }
+    ),
 }
 
 # Families that do not touch the 4 numeric columns (no CV run; stated as n/a).
 NOOP_FAMILIES = {
-    "C7: Tag/Weight Mismatches":
-        "touches Genres/Moods/Themes/Styles tag-weight pairs, "
-        "not the 4 numeric columns",
-    "F: Drop Low-Value Columns":
-        "drops num_Genres, num_MoodsAll, AllMusic Extraction Date, Sample "
-        "— not the 4 numeric columns",
-    "H: Outliers (Audit Only)":
-        "audit only; no rows or values changed",
+    "C7: Tag/Weight Mismatches": "touches Genres/Moods/Themes/Styles tag-weight pairs, "
+    "not the 4 numeric columns",
+    "F: Drop Low-Value Columns": "drops num_Genres, num_MoodsAll, AllMusic Extraction Date, Sample "
+    "— not the 4 numeric columns",
+    "H: Outliers (Audit Only)": "audit only; no rows or values changed",
 }
 
 
 def count_changed_rows(a: pd.DataFrame, b: pd.DataFrame) -> int:
     """Rows where any of the 4 logical columns differs, NaN-safe
     (NaN == NaN counts as unchanged)."""
-    diff = (a != b)
+    diff = a != b
     diff = diff & ~(a.isna() & b.isna())
     return int(diff.any(axis=1).sum())
 
@@ -287,8 +315,10 @@ def count_changed_rows(a: pd.DataFrame, b: pd.DataFrame) -> int:
 # NESTED CV RUNNER (all fitting happens inside the fold)
 # ============================================================
 
-def run_cv(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
-           treatment: str, label: str) -> dict:
+
+def run_cv(
+    X: np.ndarray, y: np.ndarray, groups: np.ndarray, treatment: str, label: str
+) -> dict:
     """Run nested CV for one condition and return a flat result dict.
 
     All data-dependent fitting (median imputer, optional StandardScaler)
@@ -296,12 +326,13 @@ def run_cv(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
     hyperparameters are recorded for every outer fold.
     """
     print(f"\n--- {label} (treatment={treatment}) ---")
-    print(f"  Samples: {X.shape[0]}, Features: {X.shape[1]}, "
-          f"Unique artists: {len(np.unique(groups))}")
+    print(
+        f"  Samples: {X.shape[0]}, Features: {X.shape[1]}, "
+        f"Unique artists: {len(np.unique(groups))}"
+    )
 
     pipe_factory = lambda: build_treatment_pipeline(treatment)
-    res = nested_cv_evaluation(pipe_factory, X, y, groups,
-                               random_state=RANDOM_STATE)
+    res = nested_cv_evaluation(pipe_factory, X, y, groups, random_state=RANDOM_STATE)
 
     best_params_per_fold = res["best_params_per_fold"]
     fold_f1 = res["fold_f1"]
@@ -359,8 +390,14 @@ def paired_diff(a: dict, b: dict) -> dict:
     }
 
 
-DIFF_KEYS = ("f1_diff_mean", "f1_diff_std", "acc_diff_mean",
-             "acc_diff_std", "f1_diff_sig", "acc_diff_sig")
+DIFF_KEYS = (
+    "f1_diff_mean",
+    "f1_diff_std",
+    "acc_diff_mean",
+    "acc_diff_std",
+    "f1_diff_sig",
+    "acc_diff_sig",
+)
 
 
 def strip_arrays(r: dict) -> dict:
@@ -373,6 +410,7 @@ def strip_arrays(r: dict) -> dict:
 # MAIN EXPERIMENT (Section 9.1): 4 cumulative conditions
 # ============================================================
 
+
 def run_main_experiment(train: pd.DataFrame) -> list:
     """4 cumulative conditions on the SAME 4 logical columns.
 
@@ -384,7 +422,7 @@ def run_main_experiment(train: pd.DataFrame) -> list:
       (d) (c) + StandardScaler            (pipeline: imputer + scaler)
     """
     # Map quadrant labels to integers to avoid metric coercion errors
-    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    quadrant_map = {"Q1": 0, "Q2": 1, "Q3": 2, "Q4": 3}
     y_raw = train[TARGET_COL].to_numpy()
     y = np.array([quadrant_map.get(q, -1) for q in y_raw])
 
@@ -423,8 +461,7 @@ def run_main_experiment(train: pd.DataFrame) -> list:
     print("CONDITION (c): CLEANED + IMPUTED (missingness indicators)")
     print("=" * 60)
     ind_b, indcols_b = missing_indicators(Xb, LOGICAL_FEATURES)
-    res_c = run_cv(np.hstack([Xb, ind_b]), y, groups, "raw",
-                   "(c) Cleaned + Imputed")
+    res_c = run_cv(np.hstack([Xb, ind_b]), y, groups, "raw", "(c) Cleaned + Imputed")
     res_c["features_used"] = ", ".join(LOGICAL_FEATURES + indcols_b)
     res_c["stage"] = "Cleaned + Imputed"
     results.append(res_c)
@@ -433,8 +470,9 @@ def run_main_experiment(train: pd.DataFrame) -> list:
     print("\n" + "=" * 60)
     print("CONDITION (d): CLEANED + IMPUTED + SCALED")
     print("=" * 60)
-    res_d = run_cv(np.hstack([Xb, ind_b]), y, groups, "scaled",
-                   "(d) Cleaned + Imputed + Scaled")
+    res_d = run_cv(
+        np.hstack([Xb, ind_b]), y, groups, "scaled", "(d) Cleaned + Imputed + Scaled"
+    )
     res_d["features_used"] = ", ".join(LOGICAL_FEATURES + indcols_b)
     res_d["stage"] = "Cleaned + Imputed + Scaled"
     results.append(res_d)
@@ -452,6 +490,7 @@ def run_main_experiment(train: pd.DataFrame) -> list:
 # ============================================================
 # SECTION 9.3: ORDERING CASE (impute-then-clean vs clean-then-impute)
 # ============================================================
+
 
 def run_ordering_case(train: pd.DataFrame, main_results: list) -> dict:
     """Concrete ordering case on this dataset.
@@ -486,13 +525,13 @@ def run_ordering_case(train: pd.DataFrame, main_results: list) -> dict:
     diff = paired_diff(a, b)
     ordering = {
         "case": "impute-then-clean vs clean-then-impute (Duration sentinels/ms)",
-        "impute_then_clean": strip_arrays(a),   # condition (a)
-        "clean_then_impute": strip_arrays(b),   # condition (b)
+        "impute_then_clean": strip_arrays(a),  # condition (a)
+        "clean_then_impute": strip_arrays(b),  # condition (b)
         "paired_diff_clean_minus_impute": diff,
         "medians_full_train_illustrative": medians,
         "scaled_then_imputed": "infeasible: sklearn StandardScaler rejects NaN; "
-                               "the imputer must precede the scaler (documented, "
-                               "not run)",
+        "the imputer must precede the scaler (documented, "
+        "not run)",
     }
     return ordering
 
@@ -501,16 +540,17 @@ def run_ordering_case(train: pd.DataFrame, main_results: list) -> dict:
 # SECTION 9.4: PER-DEFECT-FAMILY ANALYSIS
 # ============================================================
 
-def run_per_defect_family_analysis(train: pd.DataFrame,
-                                   baseline_cv: dict,
-                                   cleaned_cv: dict) -> list:
+
+def run_per_defect_family_analysis(
+    train: pd.DataFrame, baseline_cv: dict, cleaned_cv: dict
+) -> list:
     """Each family applies ONLY its single rule to the SAME 4 logical
     columns of the raw baseline; the CV run is identical for every row
     (same outer folds), so differences vs the baseline are paired
     fold-by-fold. A family whose rule changes zero rows is flagged as
     a no-op instead of re-running CV (requirement 3)."""
     # Map quadrant labels to integers to avoid metric coercion errors
-    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    quadrant_map = {"Q1": 0, "Q2": 1, "Q3": 2, "Q4": 3}
     y_raw = train[TARGET_COL].to_numpy()
     y = np.array([quadrant_map.get(q, -1) for q in y_raw])
 
@@ -525,8 +565,9 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
 
     # Row 0 reuses the baseline CV run (single run, no re-run). Extra keys
     # that belong to the main experiment (stage/ordering_note) are dropped.
-    base_row = {k: v for k, v in baseline_cv.items()
-                if k not in ("stage", "ordering_note")}
+    base_row = {
+        k: v for k, v in baseline_cv.items() if k not in ("stage", "ordering_note")
+    }
     base_row["label"] = "(0) Baseline"
     base_row["features_used"] = ", ".join(LOGICAL_FEATURES)
     base_row["defect_family"] = "Baseline (A1 only)"
@@ -543,21 +584,29 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
             # No-op: the rule changes nothing on this dataset. Stated
             # explicitly; no CV run (requirement 3).
             print(f"\nFAMILY {family}: NO-OP (0/{n_total} rows changed) — not run")
-            results.append({
-                "label": f"({i}) {family.split(':')[0]}",
-                "defect_family": family,
-                "pipeline_treatment": "raw",
-                "macro_f1_mean": np.nan, "macro_f1_std": np.nan,
-                "accuracy_mean": np.nan, "accuracy_std": np.nan,
-                "best_k": np.nan, "best_metric": "n/a", "best_weights": "n/a",
-                "k_per_fold": [], "best_params_per_fold": [],
-                "n_tracks_used": n_total,
-                "features_used": ", ".join(LOGICAL_FEATURES),
-                "note": f"no-op on this dataset: 0/{n_total} rows changed by the "
-                        f"rule ({family})",
-                **{k: np.nan for k in DIFF_KEYS[:4]},
-                "f1_diff_sig": "n/a (no-op)", "acc_diff_sig": "n/a (no-op)",
-            })
+            results.append(
+                {
+                    "label": f"({i}) {family.split(':')[0]}",
+                    "defect_family": family,
+                    "pipeline_treatment": "raw",
+                    "macro_f1_mean": np.nan,
+                    "macro_f1_std": np.nan,
+                    "accuracy_mean": np.nan,
+                    "accuracy_std": np.nan,
+                    "best_k": np.nan,
+                    "best_metric": "n/a",
+                    "best_weights": "n/a",
+                    "k_per_fold": [],
+                    "best_params_per_fold": [],
+                    "n_tracks_used": n_total,
+                    "features_used": ", ".join(LOGICAL_FEATURES),
+                    "note": f"no-op on this dataset: 0/{n_total} rows changed by the "
+                    f"rule ({family})",
+                    **{k: np.nan for k in DIFF_KEYS[:4]},
+                    "f1_diff_sig": "n/a (no-op)",
+                    "acc_diff_sig": "n/a (no-op)",
+                }
+            )
             continue
 
         print(f"\nFAMILY {family}: {n_changed}/{n_total} rows changed by the rule")
@@ -579,7 +628,8 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
             anach = (ay < ly) & ay.notna() & ly.notna()
             res["note"] += (
                 f"; alignment reassigned {int(anach.sum())}/{n_total} "
-                f"ActualYear values; C5 parse enters as prerequisite input")
+                f"ActualYear values; C5 parse enters as prerequisite input"
+            )
 
         res.update(paired_diff(baseline_cv, res))
         results.append(res)
@@ -589,29 +639,40 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
     print("FAMILIES C7 / F / H: no effect on the 4 numeric columns (n/a)")
     print("=" * 60)
     for name, desc in NOOP_FAMILIES.items():
-        results.append({
-            "label": name.split(":")[0],
-            "defect_family": name,
-            "pipeline_treatment": "n/a",
-            "macro_f1_mean": np.nan, "macro_f1_std": np.nan,
-            "accuracy_mean": np.nan, "accuracy_std": np.nan,
-            "best_k": np.nan, "best_metric": "n/a", "best_weights": "n/a",
-            "k_per_fold": [], "best_params_per_fold": [],
-            "n_tracks_used": np.nan,
-            "features_used": "n/a (não afeta estas colunas)",
-            "note": desc,
-            "f1_diff_mean": np.nan, "f1_diff_std": np.nan,
-            "acc_diff_mean": np.nan, "acc_diff_std": np.nan,
-            "f1_diff_sig": "n/a", "acc_diff_sig": "n/a",
-        })
+        results.append(
+            {
+                "label": name.split(":")[0],
+                "defect_family": name,
+                "pipeline_treatment": "n/a",
+                "macro_f1_mean": np.nan,
+                "macro_f1_std": np.nan,
+                "accuracy_mean": np.nan,
+                "accuracy_std": np.nan,
+                "best_k": np.nan,
+                "best_metric": "n/a",
+                "best_weights": "n/a",
+                "k_per_fold": [],
+                "best_params_per_fold": [],
+                "n_tracks_used": np.nan,
+                "features_used": "n/a (não afeta estas colunas)",
+                "note": desc,
+                "f1_diff_mean": np.nan,
+                "f1_diff_std": np.nan,
+                "acc_diff_mean": np.nan,
+                "acc_diff_std": np.nan,
+                "f1_diff_sig": "n/a",
+                "acc_diff_sig": "n/a",
+            }
+        )
 
     # Full cleaning row: identical matrix to main condition (b); reuse its
     # CV run instead of re-running.
     print("\n" + "=" * 60)
     print("FULL CLEANING (all C* + F; C7/F/H are no-ops on the 4 columns)")
     print("=" * 60)
-    full_row = {k: v for k, v in cleaned_cv.items()
-                if k not in ("stage", "ordering_note")}
+    full_row = {
+        k: v for k, v in cleaned_cv.items() if k not in ("stage", "ordering_note")
+    }
     full_row["label"] = "(7) Full"
     full_row["defect_family"] = "Full Cleaning (All C* + F)"
     full_row["note"] = "identical matrix to main condition (b) 'Cleaned'"
@@ -626,6 +687,7 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
 # ============================================================
 # SECTION 9.5: DECISION ON STEPS THAT LOWERED THE SCORE
 # ============================================================
+
 
 def build_decision_log(main_results: list) -> list:
     """For every consecutive stage transition: did the score drop, what is
@@ -648,45 +710,55 @@ def build_decision_log(main_results: list) -> list:
         acc_sig = curr.get("acc_diff_sig", "n/a")
 
         lowered = bool(
-            (f1_sig == "real" and f1_diff < 0)
-            or (acc_sig == "real" and acc_diff < 0)
+            (f1_sig == "real" and f1_diff < 0) or (acc_sig == "real" and acc_diff < 0)
         )
         noise_drop = bool(
-            (f1_diff < 0 and f1_sig == "noise")
-            or (acc_diff < 0 and acc_sig == "noise")
+            (f1_diff < 0 and f1_sig == "noise") or (acc_diff < 0 and acc_sig == "noise")
         )
 
         if curr["label"] == "(b) Cleaned":
-            reason = ("cleaning is kept: it removes unit/sentinel defects and is "
-                      "prerequisite for correct imputation; the small F1 dip is "
-                      "within noise while accuracy rises")
+            reason = (
+                "cleaning is kept: it removes unit/sentinel defects and is "
+                "prerequisite for correct imputation; the small F1 dip is "
+                "within noise while accuracy rises"
+            )
         elif curr["label"] == "(c) Cleaned + Imputed":
-            reason = ("kept: median imputation is present in every pipeline (kNN "
-                      "cannot run with NaN); the indicators only document the "
-                      "imputation mechanism at (near) zero cost")
+            reason = (
+                "kept: median imputation is present in every pipeline (kNN "
+                "cannot run with NaN); the indicators only document the "
+                "imputation mechanism at (near) zero cost"
+            )
         else:
-            reason = ("kept: the only condition with a real improvement; "
-                      "standardization equalizes feature scales for distance "
-                      "metrics")
+            reason = (
+                "kept: the only condition with a real improvement; "
+                "standardization equalizes feature scales for distance "
+                "metrics"
+            )
 
-        decisions.append({
-            "from": prev["label"],
-            "to": curr["label"],
-            "f1_diff": f1_diff, "f1_diff_std": f1_std,
-            "acc_diff": acc_diff, "acc_diff_std": acc_std,
-            "f1_verdict": f1_sig, "acc_verdict": acc_sig,
-            "score_lowered_real": lowered,
-            "score_lowered_noise": noise_drop,
-            "kept_in_final_pipeline": True,
-            "final_pipeline_condition": final_label,
-            "reason": reason,
-        })
+        decisions.append(
+            {
+                "from": prev["label"],
+                "to": curr["label"],
+                "f1_diff": f1_diff,
+                "f1_diff_std": f1_std,
+                "acc_diff": acc_diff,
+                "acc_diff_std": acc_std,
+                "f1_verdict": f1_sig,
+                "acc_verdict": acc_sig,
+                "score_lowered_real": lowered,
+                "score_lowered_noise": noise_drop,
+                "kept_in_final_pipeline": True,
+                "final_pipeline_condition": final_label,
+                "reason": reason,
+            }
+        )
     return decisions
 
 
 # ============================================================
 # MAIN
 # ============================================================
+
 
 def main():
     print("=" * 70)
@@ -696,10 +768,12 @@ def main():
     train, test, full = load_raw_metadata()
     print(f"\nLoaded training data: {len(train)} tracks")
     print(f"Loaded test data: {len(test)} tracks (HELD OUT — never used)")
-    assert len(train) == EXPECTED_TRAIN_SIZE, \
+    assert len(train) == EXPECTED_TRAIN_SIZE, (
         f"Expected {EXPECTED_TRAIN_SIZE} training tracks, got {len(train)}"
-    assert len(test) == EXPECTED_TEST_SIZE, \
+    )
+    assert len(test) == EXPECTED_TEST_SIZE, (
         f"Expected {EXPECTED_TEST_SIZE} test tracks, got {len(test)}"
+    )
 
     # ---- Main experiment: 4 cumulative conditions (9.1) ----
     main_results = run_main_experiment(train)
@@ -716,8 +790,7 @@ def main():
     # deterministic grid/seed -> identical result. Reuse it instead of a
     # 7th CV run.
     baseline_cv = main_results[0]
-    family_results = run_per_defect_family_analysis(
-        train, baseline_cv, cleaned_cv)
+    family_results = run_per_defect_family_analysis(train, baseline_cv, cleaned_cv)
 
     # ---- 9.5: decision log for steps that lowered the score ----
     decision_log = build_decision_log(main_results)
@@ -727,48 +800,53 @@ def main():
     df_family = pd.DataFrame([strip_arrays(r) for r in family_results])
 
     med = ordering["medians_full_train_illustrative"]
-    df_ordering = pd.DataFrame([
-        {
-            "condition": "A: impute-then-clean (= main (a) Raw)",
-            "pipeline_treatment": "raw",
-            "macro_f1_mean": ordering["impute_then_clean"]["macro_f1_mean"],
-            "macro_f1_std": ordering["impute_then_clean"]["macro_f1_std"],
-            "accuracy_mean": ordering["impute_then_clean"]["accuracy_mean"],
-            "accuracy_std": ordering["impute_then_clean"]["accuracy_std"],
-            "best_k": ordering["impute_then_clean"]["best_k"],
-            "best_metric": ordering["impute_then_clean"]["best_metric"],
-            "best_weights": ordering["impute_then_clean"]["best_weights"],
-            "f1_diff_mean": np.nan, "f1_diff_std": np.nan,
-            "acc_diff_mean": np.nan, "acc_diff_std": np.nan,
-            "f1_diff_sig": "—", "acc_diff_sig": "—",
-            "note": "raw Duration median = "
-                    f"{med['raw_duration_median']}, "
-                    "contaminated by sentinels -1/0/9999 and ms values > 5000",
-        },
-        {
-            "condition": "B: clean-then-impute (= main (b) Cleaned)",
-            "pipeline_treatment": "raw",
-            "macro_f1_mean": ordering["clean_then_impute"]["macro_f1_mean"],
-            "macro_f1_std": ordering["clean_then_impute"]["macro_f1_std"],
-            "accuracy_mean": ordering["clean_then_impute"]["accuracy_mean"],
-            "accuracy_std": ordering["clean_then_impute"]["accuracy_std"],
-            "best_k": ordering["clean_then_impute"]["best_k"],
-            "best_metric": ordering["clean_then_impute"]["best_metric"],
-            "best_weights": ordering["clean_then_impute"]["best_weights"],
-            **{k: ordering["paired_diff_clean_minus_impute"][k]
-               for k in DIFF_KEYS},
-            "note": "cleaned Duration median = "
-                    f"{med['cleaned_duration_median']}, "
-                    "imputation on the corrected scale; "
-                    + ordering["scaled_then_imputed"],
-        },
-    ])
+    df_ordering = pd.DataFrame(
+        [
+            {
+                "condition": "A: impute-then-clean (= main (a) Raw)",
+                "pipeline_treatment": "raw",
+                "macro_f1_mean": ordering["impute_then_clean"]["macro_f1_mean"],
+                "macro_f1_std": ordering["impute_then_clean"]["macro_f1_std"],
+                "accuracy_mean": ordering["impute_then_clean"]["accuracy_mean"],
+                "accuracy_std": ordering["impute_then_clean"]["accuracy_std"],
+                "best_k": ordering["impute_then_clean"]["best_k"],
+                "best_metric": ordering["impute_then_clean"]["best_metric"],
+                "best_weights": ordering["impute_then_clean"]["best_weights"],
+                "f1_diff_mean": np.nan,
+                "f1_diff_std": np.nan,
+                "acc_diff_mean": np.nan,
+                "acc_diff_std": np.nan,
+                "f1_diff_sig": "—",
+                "acc_diff_sig": "—",
+                "note": "raw Duration median = "
+                f"{med['raw_duration_median']}, "
+                "contaminated by sentinels -1/0/9999 and ms values > 5000",
+            },
+            {
+                "condition": "B: clean-then-impute (= main (b) Cleaned)",
+                "pipeline_treatment": "raw",
+                "macro_f1_mean": ordering["clean_then_impute"]["macro_f1_mean"],
+                "macro_f1_std": ordering["clean_then_impute"]["macro_f1_std"],
+                "accuracy_mean": ordering["clean_then_impute"]["accuracy_mean"],
+                "accuracy_std": ordering["clean_then_impute"]["accuracy_std"],
+                "best_k": ordering["clean_then_impute"]["best_k"],
+                "best_metric": ordering["clean_then_impute"]["best_metric"],
+                "best_weights": ordering["clean_then_impute"]["best_weights"],
+                **{k: ordering["paired_diff_clean_minus_impute"][k] for k in DIFF_KEYS},
+                "note": "cleaned Duration median = "
+                f"{med['cleaned_duration_median']}, "
+                "imputation on the corrected scale; " + ordering["scaled_then_imputed"],
+            },
+        ]
+    )
 
-    df_all = pd.concat([
-        df_main.assign(table="main"),
-        df_family.assign(table="families"),
-        df_ordering.assign(table="ordering"),
-    ])
+    df_all = pd.concat(
+        [
+            df_main.assign(table="main"),
+            df_family.assign(table="families"),
+            df_ordering.assign(table="ordering"),
+        ]
+    )
 
     out_main = RESULTS_DIR / "preprocessing_impact_main.csv"
     out_fam = RESULTS_DIR / "preprocessing_impact_families.csv"
@@ -789,24 +867,23 @@ def main():
         "grid_size": len(K_GRID) * len(METRIC_GRID) * len(WEIGHT_GRID),
         "grid": {"k": K_GRID, "metric": METRIC_GRID, "weights": WEIGHT_GRID},
         "cv_strategy": "nested CV: outer 5-fold GroupKFold + inner 5-fold "
-                       "GroupKFold, groups = normalize_artist(Artist), seed 42",
+        "GroupKFold, groups = normalize_artist(Artist), seed 42",
         "random_state": RANDOM_STATE,
         "primary_metric": "macro-F1",
         "secondary_metric": "accuracy",
         "chosen_k_rule": "mode of the per-fold chosen k (tie-break: smallest k); "
-                         "per-fold choices in best_params_per_fold",
+        "per-fold choices in best_params_per_fold",
         "paired_diff_rule": "fold-by-fold difference (aligned outer folds); "
-                             "'real' iff |mean| > std of the difference, "
-                             "otherwise 'noise' (difference smaller than the "
-                             "between-fold std)",
+        "'real' iff |mean| > std of the difference, "
+        "otherwise 'noise' (difference smaller than the "
+        "between-fold std)",
         "leakage_notes": [
             "median imputer and (optional) scaler are fitted INSIDE each fold "
             "(inside the sklearn Pipeline)",
             "no pre-CV fit_imputation/apply_imputation calls",
             "missingness indicators are fit-independent (NaN -> 1 of the "
             "feature matrix itself)",
-            "test partition (409 tracks) never used for fitting, tuning or "
-            "imputation",
+            "test partition (409 tracks) never used for fitting, tuning or imputation",
         ],
         "n_training_tracks": EXPECTED_TRAIN_SIZE,
         "n_test_tracks": EXPECTED_TEST_SIZE,
@@ -820,16 +897,30 @@ def main():
     print("\n" + "=" * 70)
     print("SUMMARY: MAIN (4 cumulative conditions)")
     print("=" * 70)
-    cols = ["stage", "macro_f1_mean", "macro_f1_std", "f1_diff_mean",
-            "f1_diff_std", "f1_diff_sig", "accuracy_mean", "acc_diff_mean",
-            "acc_diff_sig", "best_k", "best_metric", "best_weights"]
+    cols = [
+        "stage",
+        "macro_f1_mean",
+        "macro_f1_std",
+        "f1_diff_mean",
+        "f1_diff_std",
+        "f1_diff_sig",
+        "accuracy_mean",
+        "acc_diff_mean",
+        "acc_diff_sig",
+        "best_k",
+        "best_metric",
+        "best_weights",
+    ]
     print(df_main[cols].to_string(index=False))
 
     print("\n" + "=" * 70)
     print("SUMMARY: ORDERING CASE (9.3)")
     print("=" * 70)
-    print(df_ordering[["condition", "macro_f1_mean", "f1_diff_mean",
-                       "f1_diff_std", "f1_diff_sig"]].to_string(index=False))
+    print(
+        df_ordering[
+            ["condition", "macro_f1_mean", "f1_diff_mean", "f1_diff_std", "f1_diff_sig"]
+        ].to_string(index=False)
+    )
     print(f"  Raw Duration median (contaminated):  {med['raw_duration_median']}")
     print(f"  Cleaned Duration median (corrected): {med['cleaned_duration_median']}")
     print(f"  n_sentinel_or_ms_values_in_raw = {med['n_sentinel_or_ms_values_in_raw']}")
@@ -838,19 +929,29 @@ def main():
     print("\n" + "=" * 70)
     print("SUMMARY: DEFECT FAMILIES (9.4)")
     print("=" * 70)
-    cols = ["defect_family", "macro_f1_mean", "macro_f1_std",
-            "f1_diff_mean", "f1_diff_std", "f1_diff_sig", "accuracy_mean",
-            "best_k", "note"]
+    cols = [
+        "defect_family",
+        "macro_f1_mean",
+        "macro_f1_std",
+        "f1_diff_mean",
+        "f1_diff_std",
+        "f1_diff_sig",
+        "accuracy_mean",
+        "best_k",
+        "note",
+    ]
     print(df_family[cols].to_string(index=False))
 
     print("\n" + "=" * 70)
     print("SUMMARY: DECISIONS ON LOWERED STEPS (9.5)")
     print("=" * 70)
     for d in decision_log:
-        print(f"  {d['from']} -> {d['to']}: "
-              f"dF1={d['f1_diff']:+.4f} (std {d['f1_diff_std']:.4f}, {d['f1_verdict']}), "
-              f"dAcc={d['acc_diff']:+.2f} (std {d['acc_diff_std']:.2f}, {d['acc_verdict']}) "
-              f"[real drop: {d['score_lowered_real']}, kept: {d['kept_in_final_pipeline']}]")
+        print(
+            f"  {d['from']} -> {d['to']}: "
+            f"dF1={d['f1_diff']:+.4f} (std {d['f1_diff_std']:.4f}, {d['f1_verdict']}), "
+            f"dAcc={d['acc_diff']:+.2f} (std {d['acc_diff_std']:.2f}, {d['acc_verdict']}) "
+            f"[real drop: {d['score_lowered_real']}, kept: {d['kept_in_final_pipeline']}]"
+        )
         print(f"      reason: {d['reason']}")
 
     print("\n" + "=" * 70)

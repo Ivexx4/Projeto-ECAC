@@ -1,97 +1,130 @@
 #!/usr/bin/env python3
 """
-Section 4.1 Duplicate Audit and Multi-Evidence Investigation
+Section 4.1 duplicate audit and multi-evidence investigation.
 """
-import pandas as pd
+
 import hashlib
-from typing import Dict, List
-from config import METADATA_CSV, RAW_MERGE_ECAC, AUDIO_DIR, LYRICS_DIR
-from utils import normalize_artist
 from pathlib import Path
 
+import pandas as pd
+
+from config import AUDIO_DIR, LYRICS_DIR, METADATA_CSV, RESULTS_DIR
+from utils import normalize_artist
+
+
+QUADRANTS = ("Q1", "Q2", "Q3", "Q4")
+QUALIFIERS = (
+    "remastered",
+    "live",
+    "acoustic",
+    "deluxe",
+    "edit",
+    "radio",
+    "re-recorded",
+    "remix",
+    "version",
+)
+MISSING = "missing"
+MISSING_MEDIA = MISSING
+
+
+def find_media_file(base_dir: Path, song_id: str, extension: str) -> Path | None:
+    if pd.isna(song_id):
+        return None
+    return next(
+        (
+            path
+            for quadrant in QUADRANTS
+            if (path := base_dir / quadrant / f"{song_id}.{extension}").is_file()
+        ),
+        None,
+    )
+
+
 def get_lyrics_hash(lyric_song: str) -> str:
-    # Need to find the file
-    for q in ['Q1', 'Q2', 'Q3', 'Q4']:
-        p = LYRICS_DIR / q / f"{lyric_song}.txt"
-        if p.exists():
-            return hashlib.md5(p.read_bytes()).hexdigest()
-    return "missing"
+    path = find_media_file(LYRICS_DIR, lyric_song, "txt")
+    return hashlib.md5(path.read_bytes()).hexdigest() if path else MISSING
+
 
 def get_audio_hash(audio_song: str) -> str:
-    for q in ['Q1', 'Q2', 'Q3', 'Q4']:
-        p = AUDIO_DIR / q / f"{audio_song}.mp3"
-        if p.exists():
-            # For speed, just use file size/name if it's a perfect clone,
-            # or hash if needed. Real hash is slow. Let's use file size.
-            return str(p.stat().st_size)
-    return "missing"
+    path = find_media_file(AUDIO_DIR, audio_song, "mp3")
+    return str(path.stat().st_size) if path else MISSING
 
-def run_duplicate_audit():
+
+def duplicate_summary(meta: pd.DataFrame) -> dict:
+    meta = meta.copy()
+    meta["Artist_Norm"] = meta["Artist"].apply(normalize_artist)
+    meta["Title_Norm"] = (
+        meta["Title"].str.lower().str.replace(r"[^\w\s]", "", regex=True).str.strip()
+    )
+    meta["Evidence_Key"] = meta["Artist_Norm"] + " | " + meta["Title_Norm"]
+
+    qualifier_pattern = "|".join(QUALIFIERS)
+    qualifiers = meta["Title"].str.lower().str.contains(
+        qualifier_pattern, na=False
+    ) | meta["Title"].str.contains(r"\(.*\)", na=False)
+
+    meta["Lyrics_Hash"] = meta["Lyric_Song"].apply(get_lyrics_hash)
+    meta["Audio_Size"] = meta["Audio_Song"].apply(get_audio_hash)
+
+    norm_to_raw = meta.groupby("Artist_Norm")["Artist"].nunique()
+    artist_title = meta.loc[
+        meta.duplicated("Evidence_Key", keep=False),
+        "Evidence_Key",
+    ]
+    lyric_duplicates = meta[
+        meta.duplicated("Lyrics_Hash", keep=False) & meta["Lyrics_Hash"].ne(MISSING)
+    ]
+    audio_duplicates = meta[
+        meta.duplicated("Audio_Size", keep=False) & meta["Audio_Size"].ne(MISSING)
+    ]
+
+    return {
+        "total_rows": len(meta),
+        "artist_title_groups": artist_title.nunique(),
+        "qualifier_tracks": qualifiers.sum(),
+        "raw_artists": meta["Artist"].nunique(),
+        "normalized_artists": meta["Artist_Norm"].nunique(),
+        "merged_artists": (norm_to_raw > 1).sum(),
+        "lyric_duplicate_rows": len(lyric_duplicates),
+        "audio_duplicate_rows": len(audio_duplicates),
+    }
+
+
+def run_duplicate_audit() -> dict:
     meta = pd.read_csv(METADATA_CSV, dtype=str)
-
-    # 1. Multi-evidence duplicate check
-    meta['Artist_Norm'] = meta['Artist'].apply(normalize_artist)
-    meta['Title_Norm'] = meta['Title'].str.lower().str.replace(r'[^\w\s]', '', regex=True).str.strip()
-
-    # Simple check for duplicates across artist+title
-    meta['Evidence_Key'] = meta['Artist_Norm'] + " | " + meta['Title_Norm']
-    dupes = meta[meta.duplicated(subset=['Evidence_Key'], keep=False)].sort_values('Evidence_Key')
-
-    print(f"Total rows: {len(meta)}")
-    print(f"Potential Artist+Title duplicates (groups): {dupes['Evidence_Key'].nunique()}")
-
-    # 2. Investigate the 90 tracks with title qualifiers
-    # Instruction says 90 tracks, let's be more broad to find them
-    qualifiers = ['remastered', 'live', 'acoustic', 'deluxe', 'edit', 'radio', 're-recorded', 'remix', 'version']
-    qual_pattern = '|'.join(qualifiers)
-    meta['Has_Qualifier'] = meta['Title'].str.lower().str.contains(qual_pattern, na=False)
-
-    # Also look for parentheses which often contain these
-    meta['Has_Parens'] = meta['Title'].str.contains(r'\(.*\)', na=False)
-    qual_tracks = meta[meta['Has_Qualifier'] | meta['Has_Parens']]
-    print(f"\nTracks with qualifiers/parens: {len(qual_tracks)}")
-
-    # Add cross-boundary leak check (Audio/Lyrics)
-    # Get hash for all files
     print("\nComputing hashes for all files (this might take a second)...")
-    meta['Lyrics_Hash'] = meta['Lyric_Song'].apply(get_lyrics_hash)
-    meta['Audio_Size'] = meta['Audio_Song'].apply(get_audio_hash)
+    summary = duplicate_summary(meta)
 
-    # 3. Quantify Effect of Artist Normalization on GroupKFold
-    # We need to see how many "raw" artists would have been split across folds
-    # but are now grouped.
-    raw_artist_to_norm = meta.groupby('Artist')['Artist_Norm'].nunique()
-    multi_norm = raw_artist_to_norm[raw_artist_to_norm > 1]
+    lines = (
+        f"Total rows: {summary['total_rows']}",
+        f"Duplicates (Artist+Title Norm): {summary['artist_title_groups']}",
+        f"Tracks with qualifiers/parens: {summary['qualifier_tracks']}",
+        f"Raw unique artists: {summary['raw_artists']}",
+        f"Normalized unique artists: {summary['normalized_artists']}",
+        f"Artists merged by normalization: {summary['merged_artists']}",
+        f"Lyric Hash Duplicates: {summary['lyric_duplicate_rows']}",
+        f"Audio Size Duplicates: {summary['audio_duplicate_rows']}",
+    )
 
-    # More useful: norm artists that contain multiple raw names
-    norm_to_raw = meta.groupby('Artist_Norm')['Artist'].nunique()
-    merged_artists = norm_to_raw[norm_to_raw > 1]
+    print(f"Total rows: {summary['total_rows']}")
+    print(
+        f"Potential Artist+Title duplicates (groups): {summary['artist_title_groups']}"
+    )
+    print(f"\nTracks with qualifiers/parens: {summary['qualifier_tracks']}")
+    print("\nArtist normalization effect:")
+    print(f"Raw unique artists: {summary['raw_artists']}")
+    print(f"Normalized unique artists: {summary['normalized_artists']}")
+    print(
+        "Number of normalized groups containing multiple raw spellings: "
+        f"{summary['merged_artists']}"
+    )
 
-    n_raw_artists = meta['Artist'].nunique()
-    n_norm_artists = meta['Artist_Norm'].nunique()
-    print(f"\nArtist normalization effect:")
-    print(f"Raw unique artists: {n_raw_artists}")
-    print(f"Normalized unique artists: {n_norm_artists}")
-    print(f"Number of normalized groups containing multiple raw spellings: {len(merged_artists)}")
+    out_path = RESULTS_DIR / "duplicate_audit.txt"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return summary
 
-    # Write summary for Section 4.1.x
-    out_path = Path("results/duplicate_audit.txt")
-    if not out_path.parent.exists():
-        out_path = Path("../results/duplicate_audit.txt")
-
-    with open(out_path, "w") as f:
-        f.write(f"Total rows: {len(meta)}\n")
-        f.write(f"Duplicates (Artist+Title Norm): {dupes['Evidence_Key'].nunique()}\n")
-        f.write(f"Tracks with qualifiers/parens: {len(qual_tracks)}\n")
-        f.write(f"Raw unique artists: {n_raw_artists}\n")
-        f.write(f"Normalized unique artists: {n_norm_artists}\n")
-        f.write(f"Artists merged by normalization: {len(merged_artists)}\n")
-
-        # Cross boundary check
-        lyric_dupes = meta[meta.duplicated(subset=['Lyrics_Hash'], keep=False) & (meta['Lyrics_Hash'] != 'missing')]
-        audio_dupes = meta[meta.duplicated(subset=['Audio_Size'], keep=False) & (meta['Audio_Size'] != 'missing')]
-        f.write(f"Lyric Hash Duplicates: {len(lyric_dupes)}\n")
-        f.write(f"Audio Size Duplicates: {len(audio_dupes)}\n")
 
 if __name__ == "__main__":
     run_duplicate_audit()

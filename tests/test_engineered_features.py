@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import numpy as np
-from engineered_features import get_audio_features, get_lyrics_features, get_cover_features
+from engineered_features import get_lyrics_features, get_cover_features
 
 def test_engineered_features_non_constant():
     # Test with dummy/mock files or actual files if available

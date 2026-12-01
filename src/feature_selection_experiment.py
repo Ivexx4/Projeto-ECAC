@@ -49,9 +49,7 @@ Outputs:
     report/figures/proj_2d_{engineered,audio,lyrics,covers,both}.png
 """
 
-from pathlib import Path
 import json
-import sys
 import time
 
 import numpy as np
@@ -76,13 +74,17 @@ from sklearn.preprocessing import StandardScaler
 
 # Import centralized config and utilities
 from config import (
-    ROOT,
     RESULTS_DIR,
     REPORT_DIR,
     RANDOM_STATE,
 )
-from data_io import load_modeling_data, get_target_and_groups, load_engineered_features, get_engineered_feature_cols, sanitize_features
-from experiment_utils import format_metrics_row, get_best_hyperparams
+from data_io import (
+    load_modeling_data,
+    get_target_and_groups,
+    load_engineered_features,
+    get_engineered_feature_cols,
+    sanitize_features,
+)
 from evaluation import build_treatment_pipeline, nested_cv_evaluation
 
 FIG_DIR = REPORT_DIR / "figures"
@@ -106,7 +108,10 @@ def preprocess_pipe(high_dim_pretrained=False) -> Pipeline:
     """
     scaler_kwargs = {"with_mean": False} if high_dim_pretrained else {}
     return Pipeline(
-        [("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler(**scaler_kwargs))]
+        [
+            ("imp", SimpleImputer(strategy="median")),
+            ("sc", StandardScaler(**scaler_kwargs)),
+        ]
     )
 
 
@@ -264,8 +269,8 @@ def run_selection_cv(X_all, y, groups, feature_names):
     fold_selection_results = {m: [] for m in METHOD_LABELS}
 
     for tr_idx, va_idx in gkf.split(X_all, y, groups):
-        X_tr, X_va = X_all[tr_idx], X_all[va_idx]
-        y_tr, y_va = y[tr_idx], y[va_idx]
+        X_tr = X_all[tr_idx]
+        y_tr = y[tr_idx]
         groups_tr = groups[tr_idx]
         kept, t, rfe_fits = selection_round(X_tr, y_tr)
         for m in ("mi", "rfe", "l1"):
@@ -285,7 +290,9 @@ def run_selection_cv(X_all, y, groups, feature_names):
                 "kept_indices": sel.tolist(),
                 "best_k": results["best_params_per_fold"]["knn__n_neighbors"].mode()[0],
                 "best_metric": results["best_params_per_fold"]["knn__metric"].mode()[0],
-                "best_weights": results["best_params_per_fold"]["knn__weights"].mode()[0],
+                "best_weights": results["best_params_per_fold"]["knn__weights"].mode()[
+                    0
+                ],
                 "macro_f1": results["macro_f1"][0],
             }
         )
@@ -340,8 +347,6 @@ def run_selection_cv(X_all, y, groups, feature_names):
 
             # We'll do a manual nested CV that mimics the original but properly
             outer_cv = GroupKFold(n_splits=5)
-            inner_cv = GroupKFold(n_splits=5)
-
             fold_f1 = []
             fold_acc = []
             fold_recall = []
@@ -473,14 +478,20 @@ def run_transform_cv(mats, keepers, y_full, groups_full):
                 )
             elif treatment == "lda3":
                 pipe_factory = lambda: build_treatment_pipeline(
-                    "lda", random_state=RANDOM_STATE, n_samples=len(y), high_dim_pretrained=high_dim
+                    "lda",
+                    random_state=RANDOM_STATE,
+                    n_samples=len(y),
+                    high_dim_pretrained=high_dim,
                 )
             else:
                 d = min(
                     int(treatment[3:]), X_all.shape[1]
                 )  # cap at n_features (31 engineered)
                 pipe_factory = lambda d=d: build_treatment_pipeline(
-                    "pca", n_components=d, random_state=RANDOM_STATE, high_dim_pretrained=high_dim
+                    "pca",
+                    n_components=d,
+                    random_state=RANDOM_STATE,
+                    high_dim_pretrained=high_dim,
                 )
 
             results = nested_cv_evaluation(pipe_factory, X_all, y, groups)

@@ -1,9 +1,10 @@
 """
 Experiment utilities for the ECAC Music Emotion Recognition project.
 """
+
 import pandas as pd
-import numpy as np
 from typing import Dict, Any
+
 
 def get_best_hyperparams(best_params_df: pd.DataFrame) -> Dict[str, Any]:
     """
@@ -12,13 +13,12 @@ def get_best_hyperparams(best_params_df: pd.DataFrame) -> Dict[str, Any]:
     best_k = best_params_df["knn__n_neighbors"].mode()[0]
     best_metric = best_params_df["knn__metric"].mode()[0]
     best_weights = best_params_df["knn__weights"].mode()[0]
-    return {
-        "k": int(best_k),
-        "metric": best_metric,
-        "weights": best_weights
-    }
+    return {"k": int(best_k), "metric": best_metric, "weights": best_weights}
 
-def format_metrics_row(results: Dict[str, Any], extra_info: Dict[str, Any] = None) -> Dict[str, Any]:
+
+def format_metrics_row(
+    results: Dict[str, Any], extra_info: Dict[str, Any] = None
+) -> Dict[str, Any]:
     """
     Format nested CV results into a flat dictionary for CSV output.
 

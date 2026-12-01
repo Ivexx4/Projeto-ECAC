@@ -127,13 +127,15 @@ lost in the process, and how far each training task is from emotion (10.3), is f
 from pathlib import Path
 from ecac_extractors import AudioEmbedder, LyricsEmbedder, CoverEmbedder
 
-audio, lyrics, covers = AudioEmbedder(), LyricsEmbedder(), CoverEmbedder()   # load once
-a = audio("song.mp3")                                   # numpy array, 2048 numbers
-l = lyrics(Path("song.txt").read_text(encoding="utf-8"))   # 384 numbers (a str is the lyric itself)
-c = covers("cover.jpg")                                 # 2048 numbers
+audio, lyrics, covers = AudioEmbedder(), LyricsEmbedder(), CoverEmbedder()  # load once
+a = audio("song.mp3")  # numpy array, 2048 numbers
+l = lyrics(
+    Path("song.txt").read_text(encoding="utf-8")
+)  # 384 numbers (a str is the lyric itself)
+c = covers("cover.jpg")  # 2048 numbers
 
-audio.top_tags("song.mp3")        # the AudioSet classes CNN14 hears in the song
-covers.top_classes("cover.jpg")   # the ImageNet classes ResNet-50 sees in the cover
+audio.top_tags("song.mp3")  # the AudioSet classes CNN14 hears in the song
+covers.top_classes("cover.jpg")  # the ImageNet classes ResNet-50 sees in the cover
 ```
 
 The application must compute the vectors of a new song with the same models and the same

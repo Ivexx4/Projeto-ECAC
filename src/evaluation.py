@@ -56,6 +56,7 @@ class AdaptivePCAPre(TransformerMixin, BaseEstimator):
     This class must be at module level for joblib to pickle it correctly
     when used inside a cached Pipeline.
     """
+
     def __init__(self, max_dims=30, random_state=42):
         self.max_dims = max_dims
         self.random_state = random_state
@@ -74,6 +75,7 @@ class AdaptivePCAPre(TransformerMixin, BaseEstimator):
             return self.pca_.transform(X)
         return X
 
+
 # Default hyperparameter grid (shared across all conditions)
 K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31
 METRIC_GRID = ["euclidean", "manhattan"]
@@ -86,8 +88,13 @@ PARAM_GRID = {
 }
 
 
-def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_samples=None,
-                             high_dim_pretrained=False):
+def build_treatment_pipeline(
+    treatment,
+    n_components=None,
+    random_state=42,
+    n_samples=None,
+    high_dim_pretrained=False,
+):
     """
     Build a sklearn Pipeline with imputer, optional scaler/PCA/LDA, and kNN.
 
@@ -99,7 +106,9 @@ def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_sa
                          This avoids the expensive centering pass while keeping the protocol.
     """
     steps = []
-    steps.append(("imputer", SimpleImputer(strategy="median", keep_empty_features=True)))
+    steps.append(
+        ("imputer", SimpleImputer(strategy="median", keep_empty_features=True))
+    )
 
     # Use with_mean=False for high-dim pre-trained embeddings (already ~L2 normalized)
     scaler_kwargs = {"with_mean": False} if high_dim_pretrained else {}
@@ -110,15 +119,29 @@ def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_sa
         steps.append(("scaler", StandardScaler(**scaler_kwargs)))
     elif treatment == "pca":
         steps.append(("scaler", StandardScaler(**scaler_kwargs)))
-        steps.append(("pca", PCA(n_components=n_components if n_components else 0.95,
-                                  random_state=random_state)))
+        steps.append(
+            (
+                "pca",
+                PCA(
+                    n_components=n_components if n_components else 0.95,
+                    random_state=random_state,
+                ),
+            )
+        )
     elif treatment == "lda":
         steps.append(("scaler", StandardScaler(**scaler_kwargs)))
         # When n_samples is provided and features >> n_samples, add PCA first to avoid
         # singular/near-singular within-class scatter matrix and O(d^3) cost
         if n_samples is not None:
-            max_lda_dims = min(n_samples - 1, 30)  # Reduced to 30 for faster convergence
-            steps.append(("pca_pre", AdaptivePCAPre(max_dims=max_lda_dims, random_state=random_state)))
+            max_lda_dims = min(
+                n_samples - 1, 30
+            )  # Reduced to 30 for faster convergence
+            steps.append(
+                (
+                    "pca_pre",
+                    AdaptivePCAPre(max_dims=max_lda_dims, random_state=random_state),
+                )
+            )
         steps.append(("lda", LinearDiscriminantAnalysis()))
     else:
         raise ValueError(f"Unknown treatment: {treatment}")
@@ -127,9 +150,16 @@ def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_sa
     return Pipeline(steps, memory=_get_memory())
 
 
-def nested_cv_evaluation(pipeline_factory, X, y, groups,
-                         k_grid=None, metric_grid=None, weight_grid=None,
-                         random_state=42):
+def nested_cv_evaluation(
+    pipeline_factory,
+    X,
+    y,
+    groups,
+    k_grid=None,
+    metric_grid=None,
+    weight_grid=None,
+    random_state=42,
+):
     """
     Nested cross-validation with all data-dependent steps fitted inside each fold.
 
@@ -153,9 +183,9 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
     groups = np.asarray(groups)
 
     # Centralized target encoding
-    if y.dtype.kind in ('S', 'U', 'O'):
+    if y.dtype.kind in ("S", "U", "O"):
         # Only encode if string labels detected
-        mapping = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+        mapping = {"Q1": 0, "Q2": 1, "Q3": 2, "Q4": 3}
         y = np.array([mapping.get(q, -1) for q in y])
         # Filter out any unmapped quadrants
         valid_idx = y != -1
@@ -164,12 +194,18 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
         groups = groups[valid_idx]
 
     # Build param grid with optional overrides
-    if k_grid is not None: K_GRID_local = k_grid
-    else: K_GRID_local = K_GRID
-    if metric_grid is not None: METRIC_GRID_local = metric_grid
-    else: METRIC_GRID_local = METRIC_GRID
-    if weight_grid is not None: WEIGHT_GRID_local = weight_grid
-    else: WEIGHT_GRID_local = WEIGHT_GRID
+    if k_grid is not None:
+        K_GRID_local = k_grid
+    else:
+        K_GRID_local = K_GRID
+    if metric_grid is not None:
+        METRIC_GRID_local = metric_grid
+    else:
+        METRIC_GRID_local = METRIC_GRID
+    if weight_grid is not None:
+        WEIGHT_GRID_local = weight_grid
+    else:
+        WEIGHT_GRID_local = WEIGHT_GRID
 
     param_grid = {
         "knn__n_neighbors": K_GRID_local,
@@ -198,11 +234,12 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
 
         # GridSearchCV with inner CV - fits everything inside each inner split
         clf = GridSearchCV(
-            pipe, param_grid,
+            pipe,
+            param_grid,
             cv=inner_cv,
             scoring="f1_macro",
             n_jobs=CV_JOBS,
-            return_train_score=False
+            return_train_score=False,
         )
         clf.fit(X_tr, y_tr, groups=groups_tr)
 
@@ -249,9 +286,11 @@ def test_no_leakage(random_state=42):
     pipe_factory = lambda: build_treatment_pipeline("scaled")
     results = nested_cv_evaluation(pipe_factory, X, y, groups)
 
-    print(f"Leakage test (random labels): macro-F1 = {results['macro_f1'][0]:.4f} ± {results['macro_f1'][1]:.4f}")
+    print(
+        f"Leakage test (random labels): macro-F1 = {results['macro_f1'][0]:.4f} ± {results['macro_f1'][1]:.4f}"
+    )
     print(f"  Expected ~0.25 for 4 balanced classes")
-    assert abs(results['macro_f1'][0] - 0.25) < 0.05, "Possible leakage detected!"
+    assert abs(results["macro_f1"][0] - 0.25) < 0.05, "Possible leakage detected!"
     print("  PASSED: No leakage detected")
 
 

@@ -3,12 +3,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import numpy as np
-import pandas as pd
 from sklearn.datasets import make_classification
 from sklearn.pipeline import Pipeline
 
 from evaluation import build_treatment_pipeline, nested_cv_evaluation
-from data_io import sanitize_features
 
 
 def test_build_treatment_pipeline():

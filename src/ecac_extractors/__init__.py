@@ -10,6 +10,7 @@ Each model is used frozen: nothing is fitted on the project's songs, so the vect
 song, test songs included, can be computed once. Every step fitted after them (scaling, weights
 of the blocks, PCA, LDA, selection) belongs inside the training folds.
 """
+
 from ._common import PACKAGE_VERSION as __version__
 from .audio import AudioEmbedder
 from .covers import CoverEmbedder

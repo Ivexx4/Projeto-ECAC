@@ -10,6 +10,7 @@ What this extractor does to a cover (the facts needed for Section 10.4):
      identity, and keeps the 2048 numbers of the global average pooling.
 The exact sizes are printed by `print(ResNet50_Weights.IMAGENET1K_V2.transforms())`.
 """
+
 from __future__ import annotations
 
 import warnings
@@ -30,8 +31,11 @@ CARD = {
 
 def load_image(path):
     from PIL import Image
+
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore")             # palette images with transparency warn on conversion
+        warnings.simplefilter(
+            "ignore"
+        )  # palette images with transparency warn on conversion
         image = Image.open(path)
         image.load()
         info = {"mode": image.mode, "width": image.width, "height": image.height}
@@ -46,14 +50,18 @@ class CoverEmbedder:
     def __init__(self, device: str = "auto", models_folder=None):
         import torch
         from torchvision.models import ResNet50_Weights, resnet50
+
         self.device = resolve_device(device)
         self.weights = ResNet50_Weights.IMAGENET1K_V2
         net = resnet50(weights=None)
         if not RANDOM_WEIGHTS:
-            state = self.weights.get_state_dict(progress=True, check_hash=True,
-                                                model_dir=str(models_dir(models_folder) / "torch"))
+            state = self.weights.get_state_dict(
+                progress=True,
+                check_hash=True,
+                model_dir=str(models_dir(models_folder) / "torch"),
+            )
             net.load_state_dict(state)
-        self._head = net.fc                         # kept only for the sanity check of top_classes
+        self._head = net.fc  # kept only for the sanity check of top_classes
         net.fc = torch.nn.Identity()
         self.net = net.eval().to(self.device)
         self._head = self._head.eval().to(self.device)
@@ -61,6 +69,7 @@ class CoverEmbedder:
 
     def embed_images(self, images) -> np.ndarray:
         import torch
+
         x = torch.stack([self.preprocess(im) for im in images]).to(self.device)
         with torch.inference_mode():
             return self.net(x).cpu().numpy()
@@ -70,13 +79,14 @@ class CoverEmbedder:
         return {"vector": self.embed_images([image])[0], "info": info}
 
     def __call__(self, path_or_image) -> np.ndarray:
-        if hasattr(path_or_image, "convert"):       # already a PIL image
+        if hasattr(path_or_image, "convert"):  # already a PIL image
             return self.embed_images([path_or_image.convert("RGB")])[0]
         return self.embed_file(path_or_image)["vector"]
 
     def top_classes(self, path, k: int = 5) -> list[tuple[str, float]]:
         """The k ImageNet categories the full network would predict: a sanity check, and part of the answer to 10.3."""
         import torch
+
         image, _ = load_image(path)
         with torch.inference_mode():
             z = self.net(self.preprocess(image)[None].to(self.device))
@@ -85,5 +95,9 @@ class CoverEmbedder:
         return [(names[i], float(p[i])) for i in np.argsort(-p)[:k]]
 
     def card(self) -> dict:
-        return dict(CARD, weights_url=self.weights.url, preprocessing=str(self.preprocess).replace("\n", " "),
-                    dimension=DIMENSION)
+        return dict(
+            CARD,
+            weights_url=self.weights.url,
+            preprocessing=str(self.preprocess).replace("\n", " "),
+            dimension=DIMENSION,
+        )
