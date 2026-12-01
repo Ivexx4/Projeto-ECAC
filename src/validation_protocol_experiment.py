@@ -54,7 +54,15 @@ def load_training_data():
                       raw_meta[['Audio_Song'] + RAW_NUMERIC_COLS], on='Audio_Song', how='left')
 
     X_meta = merged[RAW_NUMERIC_COLS].apply(pd.to_numeric, errors='coerce').to_numpy(dtype=float)
-    y = merged[TARGET_COL].to_numpy()
+    y_raw = merged[TARGET_COL].to_numpy()
+
+    # Map quadrant labels to integers to avoid metric coercion errors
+    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    y = np.array([quadrant_map.get(q, -1) for q in y_raw])
+
+    if np.any(y == -1):
+        raise ValueError(f"Found unmapped labels in Quadrant: {np.unique(y_raw)}")
+
     groups = merged[ARTIST_COL].apply(normalize_artist).to_numpy()
 
     # Audio features (PANNs CNN14, 2048 dims) for Task 6

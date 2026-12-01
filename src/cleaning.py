@@ -114,6 +114,12 @@ def normalize_text(s: str) -> str:
     """
     return normalize_artist(s)
 
+
+# Centralized target encoding for Quadrant labels (used by any sklearn call
+# that might accidentally receive the target column). This prevents
+# "ValueError: invalid literal for int() with base 10: 'Q1'" warnings.
+QUADRANT_MAP = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+
 def audit_artist_variants(train: pd.DataFrame, test: pd.DataFrame, audit: Dict) -> None:
     """
     Count spelling-variant groups and capitalization inconsistencies in
@@ -358,12 +364,10 @@ def detect_outliers(df: pd.DataFrame, audit: Dict, label: str = 'train') -> None
     from sklearn.cluster import KMeans, DBSCAN
     from sklearn.preprocessing import StandardScaler
 
-    feats = pd.DataFrame({
-        'Relevance': pd.to_numeric(df['Relevance'], errors='coerce'),
-        'Duration_Clean': pd.to_numeric(df['Duration_Clean'], errors='coerce'),
-        'ActualYear_Clean': pd.to_numeric(df['ActualYear_Clean'], errors='coerce'),
-        'LowestYear_Parsed': pd.to_numeric(df['LowestYear_Parsed'], errors='coerce'),
-    }).dropna()
+    feats = df.select_dtypes(include=[np.number]).copy()
+    # Explicitly filter to only the columns we want for outlier detection
+    columns_to_audit = ['Relevance', 'Duration_Clean', 'ActualYear_Clean', 'LowestYear_Parsed']
+    feats = feats[[c for c in columns_to_audit if c in feats.columns]].dropna()
 
     for name, s in feats.items():
         q1, q3 = s.quantile(0.25), s.quantile(0.75)

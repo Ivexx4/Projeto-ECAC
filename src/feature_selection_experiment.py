@@ -428,7 +428,7 @@ def run_transform_cv(mats, keepers, y_full, groups_full):
             if treatment == "raw":
                 pipe_factory = lambda: build_treatment_pipeline("scaled", random_state=RANDOM_STATE)
             elif treatment == "lda3":
-                pipe_factory = lambda: build_treatment_pipeline("lda", random_state=RANDOM_STATE)
+                pipe_factory = lambda: build_treatment_pipeline("lda", random_state=RANDOM_STATE, n_samples=len(y))
             else:
                 d = min(int(treatment[3:]), X_all.shape[1])  # cap at n_features (31 engineered)
                 pipe_factory = lambda d=d: build_treatment_pipeline("pca", n_components=d, random_state=RANDOM_STATE)

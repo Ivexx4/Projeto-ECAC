@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import time
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, f1_score, recall_score
@@ -24,15 +25,16 @@ PARAM_GRID = {
 }
 
 
-def build_treatment_pipeline(treatment, n_components=None, random_state=42):
+def build_treatment_pipeline(treatment, n_components=None, random_state=42, n_samples=None):
     """
     Build a sklearn Pipeline with imputer, optional scaler/PCA/LDA, and kNN.
 
     treatment: one of "raw", "scaled", "pca", "lda"
     n_components: for PCA (float 0-1 or int), for LDA it's C-1 (auto)
+    n_samples: number of training samples (used to auto-limit LDA dimensions via PCA first)
     """
     steps = []
-    steps.append(("imputer", SimpleImputer(strategy="median")))
+    steps.append(("imputer", SimpleImputer(strategy="median", keep_empty_features=True)))
 
     if treatment == "raw":
         pass  # only imputer
@@ -44,6 +46,35 @@ def build_treatment_pipeline(treatment, n_components=None, random_state=42):
                                   random_state=random_state)))
     elif treatment == "lda":
         steps.append(("scaler", StandardScaler()))
+        # When n_samples is provided and features >> n_samples, add PCA first to avoid
+        # singular/near-singular within-class scatter matrix and O(d^3) cost
+        if n_samples is not None:
+            max_lda_dims = min(n_samples - 1, 100)  # safe upper bound before LDA
+            # PCA will be added dynamically in fit_transform to adapt to n_features
+            # Use a custom step that handles the dimension check
+            from sklearn.base import BaseEstimator, TransformerMixin
+
+            class AdaptivePCAPre(TransformerMixin, BaseEstimator):
+                """PCA pre-reduction that adapts n_components to actual n_features."""
+                def __init__(self, max_dims=100, random_state=42):
+                    self.max_dims = max_dims
+                    self.random_state = random_state
+                    self.pca_ = None
+
+                def fit(self, X, y=None):
+                    n_features = X.shape[1]
+                    n_components = min(self.max_dims, n_features - 1)
+                    if n_components > 0:
+                        self.pca_ = PCA(n_components=n_components, random_state=self.random_state)
+                        self.pca_.fit(X)
+                    return self
+
+                def transform(self, X):
+                    if self.pca_ is not None:
+                        return self.pca_.transform(X)
+                    return X
+
+            steps.append(("pca_pre", AdaptivePCAPre(max_dims=max_lda_dims, random_state=random_state)))
         steps.append(("lda", LinearDiscriminantAnalysis()))
     else:
         raise ValueError(f"Unknown treatment: {treatment}")
@@ -110,10 +141,13 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
     fold_recall = []  # list of arrays (n_classes,)
     fold_best_params = []
 
-    for train_idx, val_idx in outer_cv.split(X, y, groups):
+    for i, (train_idx, val_idx) in enumerate(outer_cv.split(X, y, groups), 1):
         X_tr, X_va = X[train_idx], X[val_idx]
         y_tr, y_va = y[train_idx], y[val_idx]
         groups_tr = groups[train_idx]
+
+        print(f"    - Outer fold {i}/5: tuning hyperparameters...", end=" ", flush=True)
+        t_fold = time.time()
 
         # Fresh pipeline for this outer fold (prevents any state leakage)
         pipe = clone(pipeline_factory())
@@ -123,7 +157,7 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
             pipe, param_grid,
             cv=inner_cv,
             scoring="f1_macro",
-            n_jobs=CV_JOBS,
+            n_jobs=1,
             return_train_score=False
         )
         clf.fit(X_tr, y_tr, groups=groups_tr)
@@ -133,12 +167,15 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
         # Predict on validation set
         pred = clf.predict(X_va)
 
-        fold_f1.append(f1_score(y_va, pred, average="macro", zero_division=0))
+        f1 = f1_score(y_va, pred, average="macro", zero_division=0)
+        fold_f1.append(f1)
         fold_acc.append(accuracy_score(y_va, pred))
 
         # Recall per class
         recall = recall_score(y_va, pred, average=None, zero_division=0)
         fold_recall.append(recall)
+
+        print(f"done in {time.time() - t_fold:.1f}s (macro-F1={f1:.4f})")
 
     fold_recall = np.array(fold_recall)  # shape: (n_folds, n_classes)
 

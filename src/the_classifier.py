@@ -82,9 +82,8 @@ def load_training_data():
     y = np.array([quadrant_map.get(q, -1) for q in y_raw])
 
     # Filter out any unmapped quadrants
-    valid_idx = y != -1
-    X = X[valid_idx]
-    y = y[valid_idx]
+    if np.any(y == -1):
+        raise ValueError(f"Found unmapped labels in Quadrant: {np.unique(y_raw)}")
 
     return X, y, feature_cols
 

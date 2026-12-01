@@ -383,7 +383,13 @@ def run_main_experiment(train: pd.DataFrame) -> list:
           indicators (fit-independent)
       (d) (c) + StandardScaler            (pipeline: imputer + scaler)
     """
-    y = train[TARGET_COL].to_numpy()
+    # Map quadrant labels to integers to avoid metric coercion errors
+    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    y_raw = train[TARGET_COL].to_numpy()
+    y = np.array([quadrant_map.get(q, -1) for q in y_raw])
+
+    if np.any(y == -1):
+        raise ValueError(f"Found unmapped labels in Quadrant: {np.unique(y_raw)}")
     groups = train[ARTIST_COL].apply(normalize_artist).to_numpy()
 
     results = []
@@ -503,7 +509,13 @@ def run_per_defect_family_analysis(train: pd.DataFrame,
     (same outer folds), so differences vs the baseline are paired
     fold-by-fold. A family whose rule changes zero rows is flagged as
     a no-op instead of re-running CV (requirement 3)."""
-    y = train[TARGET_COL].to_numpy()
+    # Map quadrant labels to integers to avoid metric coercion errors
+    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    y_raw = train[TARGET_COL].to_numpy()
+    y = np.array([quadrant_map.get(q, -1) for q in y_raw])
+
+    if np.any(y == -1):
+        raise ValueError(f"Found unmapped labels in Quadrant: {np.unique(y_raw)}")
     groups = train[ARTIST_COL].apply(normalize_artist).to_numpy()
 
     raw_matrix = to_numeric_matrix(train, LOGICAL_FEATURES)

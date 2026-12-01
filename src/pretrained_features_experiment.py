@@ -148,7 +148,14 @@ def main():
 
     fs_names = {0: "FS0 metadata", 1: "FS1 +audio", 2: "FS2 +lyrics", 3: "FS3 +covers"}
     groups = train_df["Artist"].apply(normalize_artist).to_numpy()
-    y = train_df["Quadrant"].to_numpy()
+    # Centralized target encoding
+    y_raw = train_df["Quadrant"].to_numpy()
+    quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
+    y = np.array([quadrant_map.get(q, -1) for q in y_raw])
+
+    # Ensure all labels were mapped
+    if np.any(y == -1):
+        raise ValueError(f"Found unmapped labels in Quadrant: {np.unique(y_raw)}")
 
     # Import evaluation module
     import sys
@@ -166,7 +173,8 @@ def main():
         groups_tr = groups[keep.to_numpy()]
 
         for treatment in ("raw", "scaled", "pca", "lda"):
-            pipe_factory = lambda: build_treatment_pipeline(treatment, random_state=RANDOM_STATE)
+            # Pass n_samples so LDA can auto-add PCA pre-reduction for high-dim cases
+            pipe_factory = lambda: build_treatment_pipeline(treatment, random_state=RANDOM_STATE, n_samples=len(y_tr))
             results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
 
             macro_f1_mean, macro_f1_std = results["macro_f1"]

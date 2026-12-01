@@ -131,7 +131,7 @@ RANDOM_STATE = 42
 # joblib spawns one process per core (~20 here); on a memory-constrained
 # machine the OS kills a worker mid-run ("worker process ... unexpectedly
 # terminated"). 4 keeps the search parallel without oversubscribing RAM.
-CV_JOBS = 4
+CV_JOBS = 2
 
 # Hyperparameter grid (shared across all experiments)
 K_GRID = list(range(1, 32, 2))         # odd k from 1 to 31 (16 values)
