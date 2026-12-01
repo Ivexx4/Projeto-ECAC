@@ -186,7 +186,7 @@ def selection_round(X_tr, y_tr):
     t0 = time.perf_counter()
     rfe = RFE(estimator=RandomForestClassifier(n_estimators=200,
                                                random_state=RANDOM_STATE,
-                                               n_jobs=-1),
+                                               n_jobs=1),
               n_features_to_select=TOP_N, step=5)
     rfe.fit(Xs, y_tr)
     rfe_kept = np.argsort(rfe.ranking_)[:TOP_N]
