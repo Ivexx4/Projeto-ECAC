@@ -1,0 +1,172 @@
+[
+  {
+    "column": "Genres",
+    "macro_f1_mean": 0.48882787728686206,
+    "macro_f1_std": 0.059590888098025596,
+    "accuracy_mean": 0.5667927700714586,
+    "accuracy_std": 0.06286962641655171,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 13,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 11,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 23,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 9,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 15,
+        "knn__weights": "distance"
+      }
+    ]
+  },
+  {
+    "column": "Themes",
+    "macro_f1_mean": 0.6176118532903493,
+    "macro_f1_std": 0.04354311933484058,
+    "accuracy_mean": 0.7276166456494325,
+    "accuracy_std": 0.035349963173752476,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 9,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 11,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 13,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 11,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 15,
+        "knn__weights": "distance"
+      }
+    ]
+  },
+  {
+    "column": "Styles",
+    "macro_f1_mean": 0.5936066360090348,
+    "macro_f1_std": 0.028765220686214812,
+    "accuracy_mean": 0.63892992253648,
+    "accuracy_std": 0.017688333220461712,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 5,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 7,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 5,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      }
+    ]
+  },
+  {
+    "column": "Moods",
+    "macro_f1_mean": 0.8047789333383826,
+    "macro_f1_std": 0.011847381552524176,
+    "accuracy_mean": 0.8522728637482736,
+    "accuracy_std": 0.02121821363650884,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      }
+    ]
+  },
+  {
+    "column": "MoodsAll",
+    "macro_f1_mean": 0.803466644173292,
+    "macro_f1_std": 0.02418084135829063,
+    "accuracy_mean": 0.8599231369723173,
+    "accuracy_std": 0.028610382278499297,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      }
+    ]
+  }
+]

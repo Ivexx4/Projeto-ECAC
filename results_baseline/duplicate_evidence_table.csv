@@ -1,0 +1,5 @@
+Evidence Stream,Groups,Agreement (%),Consensus,Notes
+Fiduciary Identifiers,25,100.0%,Perfect,Exact matches on Audio_Song and SampleURL
+Normalized Artist and Title,2,100.0%,High,Different metadata formatting or alternate versions
+Lyrics Content (MD5),3,100.0%,High,"Identical lyrical content, different recordings"
+Audio Bitstream (PANNs Cosine),1,100.0%,Perfect,Acoustic feature embedding similarity >= valley threshold (0.205)

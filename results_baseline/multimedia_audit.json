@@ -1,0 +1,22 @@
+{
+  "total_audio_files": 2216,
+  "sample_rate_hz": 32000,
+  "sample_rate_mode_hz": 32000,
+  "channels_mode": 2,
+  "bitrate_mode_kbps": 96,
+  "vbr_files": 0,
+  "cbr_files": 2216,
+  "duration_mean": 29.855011996472776,
+  "duration_std": 0.6817614121312786,
+  "duration_range": [
+    4.778666666666667,
+    30.819501133786847
+  ],
+  "missing_metadata_count": 0,
+  "quadrant_folder_mismatches": 0,
+  "total_covers": 2019,
+  "cover_exact_duplicate_groups": 182,
+  "cover_exact_duplicate_files": 427,
+  "cover_near_duplicate_pairs_hamming_le_5": 364,
+  "cover_unique": 1561
+}

@@ -1,0 +1,220 @@
+{
+  "metadata_only": {
+    "stratified": {
+      "accuracy_mean": 36.87,
+      "accuracy_std": 1.88,
+      "macro_f1_mean": 0.29,
+      "macro_f1_std": 0.0312,
+      "best_params_per_fold": [
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        }
+      ]
+    },
+    "groupkfold": {
+      "accuracy_mean": 40.15,
+      "accuracy_std": 3.3,
+      "macro_f1_mean": 0.3136,
+      "macro_f1_std": 0.0467,
+      "best_params_per_fold": [
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        }
+      ]
+    },
+    "gap_macro_f1": 0.0236,
+    "gap_accuracy_pct": 3.28
+  },
+  "metadata_plus_audio": {
+    "stratified": {
+      "accuracy_mean": 64.87,
+      "accuracy_std": 3.41,
+      "macro_f1_mean": 0.5632,
+      "macro_f1_std": 0.0158,
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ]
+    },
+    "groupkfold": {
+      "accuracy_mean": 66.08,
+      "accuracy_std": 3.52,
+      "macro_f1_mean": 0.5525,
+      "macro_f1_std": 0.022,
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 13,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 9,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ]
+    },
+    "gap_macro_f1": 0.0107,
+    "gap_accuracy_pct": 1.21
+  },
+  "stratified": {
+    "accuracy_mean": 36.87,
+    "accuracy_std": 1.88,
+    "macro_f1_mean": 0.29,
+    "macro_f1_std": 0.0312,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 5,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      }
+    ]
+  },
+  "groupkfold": {
+    "accuracy_mean": 40.15,
+    "accuracy_std": 3.3,
+    "macro_f1_mean": 0.3136,
+    "macro_f1_std": 0.0467,
+    "best_params_per_fold": [
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 3,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 3,
+        "knn__weights": "distance"
+      }
+    ]
+  },
+  "gap_macro_f1": 0.0236,
+  "gap_accuracy_pct": 3.28,
+  "features_used": [
+    "Duration",
+    "ActualYear",
+    "LowestYear",
+    "Relevance",
+    "Sample",
+    "num_Genres",
+    "num_MoodsAll"
+  ],
+  "grid_size": 64
+}

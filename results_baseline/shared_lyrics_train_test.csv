@@ -1,0 +1,4 @@
+Lyric_Hash,Train_Artist,Train_Title,Test_Artist,Test_Title,Audio_Cosine_Similarity,Audio_Similar,Decision
+ba3d22342642aee0ecb85d45fcdaa739,Hank Williams,I'm So Lonesome,Hank  Williams,"I'm So Lonesome, I Could Cry",0.988,True,Traditional/Public Domain -- kept in train/test with distinct audio
+fc051f71611aed19d2978e349ef81a6d,Hank Ballard & the Midnighters,Look at Little Sister,Hank Ballard, Look at Little Sister,0.954,True,Traditional/Public Domain -- kept in train/test with distinct audio
+ed56a74893bb46c6d998807c2b20a67f,Godsmack,I F****** Hate You,Godsmack,I Fucking Hate You,1.0,True,Traditional/Public Domain -- kept in train/test with distinct audio

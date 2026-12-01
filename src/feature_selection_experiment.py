@@ -79,20 +79,11 @@ from config import (
     ROOT,
     RESULTS_DIR,
     REPORT_DIR,
-    REPORT_TABLES_DIR,
-    REPORT_SECTIONS_DIR,
-    ENGINEERED_FEATURES_CSV,
     RANDOM_STATE,
-    TARGET_COL,
-    ARTIST_COL,
-    K_GRID,
-    METRIC_GRID,
-    WEIGHT_GRID,
-    PARAM_GRID,
 )
-from utils import normalize_artist
+from data_io import load_modeling_data, get_target_and_groups, load_engineered_features, get_engineered_feature_cols, sanitize_features
+from experiment_utils import format_metrics_row, get_best_hyperparams
 from evaluation import build_treatment_pipeline, nested_cv_evaluation
-from pretrained_features_experiment import load_blocks
 
 FIG_DIR = REPORT_DIR / "figures"
 
@@ -105,14 +96,6 @@ METHOD_LABELS = {
     "rfe": "RFE(RandomForest), top 10",
     "l1": "L1-LogReg, top 10",
 }
-
-
-def sanitize(X: np.ndarray) -> np.ndarray:
-    """Float matrix with +-inf folded into NaN (the engineered
-    audio_spectral_contrast carries -inf entries, which would poison the
-    StandardScaler; the in-fold imputer then fills them)."""
-    X = np.asarray(X, dtype=np.float64)
-    return np.where(np.isfinite(X), X, np.nan)
 
 
 def preprocess_pipe(high_dim_pretrained=False) -> Pipeline:
@@ -132,21 +115,19 @@ def build_engineered_matrix(train_df):
     track, in the train frame's row order.
 
     ``engineered_features.csv`` is keyed by Audio_Song (A-format for 87 tracks,
-    MT-format for the rest). The train_df from load_blocks() has the correct
+    MT-format for the rest). The train_df from load_modeling_data() has the correct
     Audio_Song values already. We join on Audio_Song directly (not via MT_id)
     to preserve the 87 A-format tracks that the bridge would mis-map due to
     duplicate 'not_found' AllMusic Id entries.
     """
-    eng = pd.read_csv(ROOT / "data" / "processed" / "engineered_features.csv")
-    feat_cols = [
-        c for c in eng.columns if c not in ("Audio_Song", "Lyric_Song", "Quadrant")
-    ]
+    eng = load_engineered_features()
+    feat_cols = get_engineered_feature_cols(eng)
     eng_idx = eng.set_index("Audio_Song")[feat_cols]
     raw = eng_idx.reindex(train_df["Audio_Song"]).to_numpy()
     # rows with no engineered values at all (the ~87 ids the bridge does
     # not cover); the in-fold median imputer fills their columns
     missing = int(np.isnan(raw).any(axis=1).sum())
-    X_tr = sanitize(raw)
+    X_tr = sanitize_features(raw)
     return X_tr, raw, feat_cols, missing
 
 
@@ -162,14 +143,14 @@ def build_representations(train_df, audio, lyrics, covers):
     # keep rows where Audio_Song was found in engineered_features.csv
     eng_keep = ~np.isnan(raw_eng).any(axis=1)
 
-    X_audio = sanitize(audio.reindex(train_df["Audio_Song"]).to_numpy())
+    X_audio = sanitize_features(audio.reindex(train_df["Audio_Song"]).to_numpy())
     audio_keep = train_df["Audio_Song"].isin(audio.index).to_numpy()
-    X_lyrics = sanitize(lyrics.reindex(train_df["Lyric_Song"]).to_numpy())
+    X_lyrics = sanitize_features(lyrics.reindex(train_df["Lyric_Song"]).to_numpy())
     lyrics_keep = train_df["Lyric_Song"].isin(lyrics.index).to_numpy()
 
     cover_mask = train_df["Audio_Song"].isin(covers.index).to_numpy()
     X_covers_full = np.full((len(train_df), covers.shape[1]), np.nan)
-    X_covers_full[cover_mask] = sanitize(
+    X_covers_full[cover_mask] = sanitize_features(
         covers.reindex(train_df.loc[cover_mask, "Audio_Song"]).to_numpy()
     )
 
@@ -294,26 +275,20 @@ def run_selection_cv(X_all, y, groups, feature_names):
 
         # For each method, run nested CV on the validation fold to get best params
         # (this is just for recording; the real nested CV is below)
-        for m in METHOD_LABELS:
-            sel = kept[m]
-            pipe_factory = build_selection_pipeline_factory(sel)
-            results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
-            fold_selection_results[m].append(
-                {
-                    "fold": len(fold_selection_results[m]),
-                    "kept_indices": sel.tolist(),
-                    "best_k": results["best_params_per_fold"][
-                        "knn__n_neighbors"
-                    ].mode()[0],
-                    "best_metric": results["best_params_per_fold"][
-                        "knn__metric"
-                    ].mode()[0],
-                    "best_weights": results["best_params_per_fold"][
-                        "knn__weights"
-                    ].mode()[0],
-                    "macro_f1": results["macro_f1"][0],
-                }
-            )
+    for m in METHOD_LABELS:
+        sel = kept[m]
+        pipe_factory = build_selection_pipeline_factory(sel)
+        results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
+        fold_selection_results[m].append(
+            {
+                "fold": len(fold_selection_results[m]),
+                "kept_indices": sel.tolist(),
+                "best_k": results["best_params_per_fold"]["knn__n_neighbors"].mode()[0],
+                "best_metric": results["best_params_per_fold"]["knn__metric"].mode()[0],
+                "best_weights": results["best_params_per_fold"]["knn__weights"].mode()[0],
+                "macro_f1": results["macro_f1"][0],
+            }
+        )
 
     # Now run full nested CV for each method using the per-fold selections
     # For the final CV scores, we need to re-run with the per-fold selections
@@ -656,13 +631,12 @@ def make_figures(mats, keepers, y_full, overlap):
 def main():
     t0 = time.time()
     print("loading cleaned data and frozen representation blocks...")
-    train_df, test_df, audio, lyrics, covers = load_blocks()
+    train_df, test_df, audio, lyrics, covers = load_modeling_data()
     print(
         f"  train rows: {len(train_df)}, test rows: {len(test_df)} "
         f"(test partition unused in this experiment)"
     )
-    y_full = train_df["Quadrant"].to_numpy()
-    groups_full = train_df["Artist"].apply(normalize_artist).to_numpy()
+    y_full, groups_full = get_target_and_groups(train_df)
 
     mats, keepers, feat_cols, n_missing = build_representations(
         train_df, audio, lyrics, covers

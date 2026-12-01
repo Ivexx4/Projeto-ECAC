@@ -1,0 +1,219 @@
+{
+  "rows_before_dedup": 1348,
+  "rows_after_dedup": 1323,
+  "clones_removed": 25,
+  "artist_spelling_variant_groups": 27,
+  "artist_capitalization_variant_groups": 31,
+  "shared_artists_train_test": 111,
+  "test_artists": 271,
+  "test_tracks_sharing_train_artist": 223,
+  "sentinels_train": 88,
+  "durations_ms_train": 46,
+  "durations_minutes_train": 18,
+  "future_years_train": 18,
+  "year_9999_train": 7,
+  "sentinels_test": 32,
+  "durations_ms_test": 14,
+  "durations_minutes_test": 7,
+  "future_years_test": 10,
+  "year_9999_test": 6,
+  "sentinels_full": 120,
+  "durations_ms_full": 60,
+  "durations_minutes_full": 25,
+  "future_years_full": 28,
+  "year_9999_full": 13,
+  "anachronisms_train": 43,
+  "anachronisms_test": 12,
+  "anachronisms_full": 55,
+  "missing_full_duration": 271,
+  "missing_full_duration_pct": 20.48,
+  "missing_full_relevance": 244,
+  "missing_full_relevance_pct": 18.44,
+  "missing_full_actualyear": 306,
+  "incomplete_full_num_genres_pct": 99.24,
+  "incomplete_full_num_moodsall_pct": 99.24,
+  "tag_weight_mismatches_train": [
+    {
+      "pair": "Genres/GenreWeights",
+      "count": 112
+    },
+    {
+      "pair": "MoodsAll/MoodsAllWeights",
+      "count": 11
+    },
+    {
+      "pair": "Themes/ThemeWeights",
+      "count": 6
+    },
+    {
+      "pair": "Styles/StyleWeights",
+      "count": 8
+    }
+  ],
+  "tag_weight_mismatches_test": [
+    {
+      "pair": "Genres/GenreWeights",
+      "count": 50
+    },
+    {
+      "pair": "MoodsAll/MoodsAllWeights",
+      "count": 3
+    },
+    {
+      "pair": "Themes/ThemeWeights",
+      "count": 5
+    },
+    {
+      "pair": "Styles/StyleWeights",
+      "count": 3
+    }
+  ],
+  "imputation_stats_train": {
+    "Relevance": 1.039,
+    "ActualYear_Clean": 1997.0,
+    "Duration_Clean": 205.0
+  },
+  "duration_missing_indicator_train": 272,
+  "duration_missing_indicator_test": 119,
+  "imputed_partitions": [
+    "train (NaN kept; in-Pipeline fold imputation)",
+    "test (NaN kept; in-Pipeline fold imputation)"
+  ],
+  "Relevance_outliers_tukey_train": 36,
+  "Relevance_outliers_z_train": 7,
+  "Relevance_outliers_mad_train": 28,
+  "Duration_Clean_outliers_tukey_train": 12,
+  "Duration_Clean_outliers_z_train": 1,
+  "Duration_Clean_outliers_mad_train": 4,
+  "ActualYear_Clean_outliers_tukey_train": 26,
+  "ActualYear_Clean_outliers_z_train": 1,
+  "ActualYear_Clean_outliers_mad_train": 19,
+  "LowestYear_Parsed_outliers_tukey_train": 10,
+  "LowestYear_Parsed_outliers_z_train": 0,
+  "LowestYear_Parsed_outliers_mad_train": 18,
+  "kmeans_inertia": 396.2072853618772,
+  "kmeans_cluster_sizes": [
+    64,
+    196,
+    63,
+    7
+  ],
+  "dbscan_noise_points": 8,
+  "media_train": {
+    "total": 914,
+    "audio": 914,
+    "lyrics": 914,
+    "covers": 825,
+    "missing_audio": [],
+    "missing_lyrics": [],
+    "missing_covers": [
+      "MT0028593700",
+      "MT0002840704",
+      "A132-121",
+      "MT0015139461",
+      "MT0018031959",
+      "MT0003213835",
+      "MT0002510318",
+      "MT0014790813",
+      "MT0001134958",
+      "MT0003970870"
+    ],
+    "missing_audio_count": 0,
+    "missing_lyrics_count": 0,
+    "missing_covers_count": 89,
+    "partition": "train"
+  },
+  "media_test": {
+    "total": 409,
+    "audio": 409,
+    "lyrics": 409,
+    "covers": 389,
+    "missing_audio": [],
+    "missing_lyrics": [],
+    "missing_covers": [
+      "MT0005409948",
+      "MT0002714093",
+      "MT0007766156",
+      "MT0003570082",
+      "MT0013161246",
+      "MT0011869625",
+      "MT0001810607",
+      "MT0000255724",
+      "MT0002479795",
+      "MT0003300388"
+    ],
+    "missing_audio_count": 0,
+    "missing_lyrics_count": 0,
+    "missing_covers_count": 20,
+    "partition": "test"
+  },
+  "mp3_decode": {
+    "files_on_disk": 2216,
+    "decoded_ok": 2216,
+    "errors": 0,
+    "mean_decode_s_per_file": 0.001
+  },
+  "covers": {
+    "total_files": 2019,
+    "non_square": 104,
+    "non_square_pct": 5.15,
+    "square_tolerance": 0.05,
+    "ratio_min": 0.5,
+    "ratio_max": 2.0
+  },
+  "train_shape": [
+    914,
+    31
+  ],
+  "test_shape": [
+    409,
+    31
+  ],
+  "train_modeling_shape": [
+    914,
+    9
+  ],
+  "test_modeling_shape": [
+    409,
+    9
+  ],
+  "modeling_features": [
+    "Genres",
+    "Themes",
+    "Styles",
+    "Artist",
+    "Title",
+    "Relevance",
+    "Duration_Clean",
+    "Duration_is_missing"
+  ],
+  "target": "Quadrant",
+  "target_distribution_train": {
+    "Q1": 366,
+    "Q3": 347,
+    "Q2": 112,
+    "Q4": 89
+  },
+  "target_distribution_test": {
+    "Q1": 159,
+    "Q3": 153,
+    "Q2": 56,
+    "Q4": 41
+  },
+  "excluded_leakage_columns": [
+    "Arousal",
+    "Valence",
+    "MoodsAll",
+    "Moods"
+  ],
+  "excluded_identifier_columns": [
+    "Audio_Song",
+    "Lyric_Song",
+    "AllMusic Id",
+    "Title",
+    "Artist",
+    "AppearancesTrackIDs",
+    "AppearancesAlbumIDs",
+    "SampleURL"
+  ]
+}

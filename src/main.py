@@ -93,7 +93,7 @@ def run_engineered_features() -> bool:
     CSV already exists. The step iterates over ~1300 media files and takes
     ~25 minutes, so it is skipped when its output is already on disk."""
     print(f"\n{'='*70}")
-    print(f"STEP: Engineered Features (Section 10.1)")
+    print(f"STEP: 6. Engineered Features (Section 10.1)")
     print(f"{'='*70}")
 
     if ENGINEERED_FEATURES_CSV.is_file():
@@ -119,7 +119,7 @@ def run_extraction() -> bool:
     pipeline (model download + per-file embedding), so it is skipped when the
     frozen representations are already on disk."""
     print(f"\n{'='*70}")
-    print(f"STEP: Feature Extraction (Section 10.2)")
+    print(f"STEP: 7. Feature Extraction (Section 10.2)")
     print(f"{'='*70}")
 
     missing = [p for p in EXTRACTION_OUTPUTS if not p.is_file()]
@@ -157,6 +157,27 @@ def run_extraction() -> bool:
         return False
 
 
+# Unified single list of pipeline steps
+STEPS = [
+    {"name": "1. EDA (Sections 2-3)", "module": "eda_analysis", "func": "main"},
+    {"name": "2. Data Cleaning (Section 4)", "module": "cleaning", "func": "main"},
+    {"name": "3. Audit: Duplicates (Section 4.1)", "module": "audit_duplicates", "func": "run_duplicate_audit"},
+    {"name": "4. Audit: Detailed Duplicates (Section 4.1)", "module": "detailed_duplicate_audit", "func": "compute_hashes_detailed"},
+    {"name": "5. Class Distribution (Section 5)", "module": "class_distribution", "func": "main"},
+    {"name": "6. Engineered Features (Section 10.1)", "runner": run_engineered_features},
+    {"name": "7. Feature Extraction (Section 10.2)", "runner": run_extraction},
+    {"name": "8. Cleaning Evaluation (Section 6)", "module": "cleaning_evaluation", "func": "main"},
+    {"name": "9. The Classifier & Baseline (Section 7)", "module": "the_classifier", "func": "main"},
+    {"name": "10. Experiment 1: Validation Protocol (Section 8)", "module": "validation_protocol_experiment", "func": "main"},
+    {"name": "11. Experiment 2: Effect of Preprocessing (Section 9)", "module": "preprocessing_impact_experiment", "func": "main"},
+    {"name": "12. Experiments 2-4: Pre-trained Features (Section 10)", "module": "pretrained_features_experiment", "func": "main"},
+    {"name": "13. Experiment 5: Feature Selection & Transformation (Section 11)", "module": "feature_selection_experiment", "func": "main"},
+    {"name": "14. Tag Encoding Experiment (Section 10.5)", "module": "tag_encoding_experiment", "func": "main"},
+    {"name": "15. Generate All Required Results", "module": "generate_all_required_results", "func": "main"},
+    {"name": "16. Generate Section 4 Figures", "module": "generate_section4_figures", "func": "main"},
+]
+
+
 def main():
     t_start = time.time()
     ensure_dirs()
@@ -167,56 +188,18 @@ def main():
     print(f"Root directory: {ROOT}")
     print(f"Results directory: {RESULTS_DIR}")
 
-    # Step 1-5: Initial analysis & data cleaning
-    early_steps = [
-        ("EDA (Sections 2-3)", "eda_analysis", "main"),
-        ("Data Cleaning (Section 4)", "cleaning", "main"),
-        ("Audit: Duplicates (Section 4.1)", "audit_duplicates", "run_duplicate_audit"),
-        ("Audit: Detailed Duplicates (Section 4.1)", "detailed_duplicate_audit", "compute_hashes_detailed"),
-        ("Class Distribution (Section 5)", "class_distribution", "main"),
-    ]
-
     results = {}
-    for name, module, func in early_steps:
-        ok = run_step(name, module, func)
+    for step in STEPS:
+        name = step["name"]
+        if "runner" in step:
+            ok = step["runner"]()
+        else:
+            ok = run_step(name, step["module"], step.get("func", "main"))
+
         results[name] = ok
         if not ok:
             print(f"\nPipeline stopped at failed step: {name}")
             break
-
-    # Feature generation/extraction (skipped if output files already exist)
-    if all(results.values()):
-        ok_eng = run_engineered_features()
-        results["Engineered Features (Section 10.1)"] = ok_eng
-        if not ok_eng:
-            print("\nPipeline stopped at failed step: Engineered Features (Section 10.1)")
-
-    if all(results.values()):
-        ok_ext = run_extraction()
-        results["Feature Extraction (Section 10.2)"] = ok_ext
-        if not ok_ext:
-            print("\nPipeline stopped at failed step: Feature Extraction (Section 10.2)")
-
-    # Downstream experiments and results generation
-    late_steps = [
-        ("Cleaning Evaluation (Section 6)", "cleaning_evaluation", "main"),
-        ("The Classifier & Baseline (Section 7)", "the_classifier", "main"),
-        ("Experiment 1: Validation Protocol (Section 8)", "validation_protocol_experiment", "main"),
-        ("Experiment 2: Effect of Preprocessing (Section 9)", "preprocessing_impact_experiment", "main"),
-        ("Experiments 2-4: Pre-trained Features (Section 10)", "pretrained_features_experiment", "main"),
-        ("Experiment 5: Feature Selection & Transformation (Section 11)", "feature_selection_experiment", "main"),
-        ("Tag Encoding Experiment (Section 10.5)", "tag_encoding_experiment", "main"),
-        ("Generate All Required Results", "generate_all_required_results", "main"),
-        ("Generate Section 4 Figures", "generate_section4_figures", "main"),
-    ]
-
-    if all(results.values()):
-        for name, module, func in late_steps:
-            ok = run_step(name, module, func)
-            results[name] = ok
-            if not ok:
-                print(f"\nPipeline stopped at failed step: {name}")
-                break
 
     # Summary
     print("\n" + "=" * 70)

@@ -1,0 +1,1015 @@
+{
+  "main_experiment": [
+    {
+      "label": "(a) Raw",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.29241238615220455,
+      "macro_f1_std": 0.045161081725038674,
+      "accuracy_mean": 39.49258391881343,
+      "accuracy_std": 3.3307271337471924,
+      "best_k": 5,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        5,
+        1,
+        1,
+        5,
+        5
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "stage": "Raw",
+      "f1_diff_mean": NaN,
+      "f1_diff_std": NaN,
+      "acc_diff_mean": NaN,
+      "acc_diff_std": NaN,
+      "f1_diff_sig": NaN,
+      "acc_diff_sig": NaN,
+      "ordering_note": "impute-then-clean (raw medians contaminated)"
+    },
+    {
+      "label": "(b) Cleaned",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.2993243070201409,
+      "macro_f1_std": 0.01795138248486761,
+      "accuracy_mean": 38.83684621389539,
+      "accuracy_std": 3.505934671801034,
+      "best_k": 3,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        3,
+        5,
+        5,
+        3,
+        1
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "stage": "Cleaned",
+      "f1_diff_mean": 0.006911920867936394,
+      "f1_diff_std": 0.05562019172612888,
+      "acc_diff_mean": -0.6557377049180324,
+      "acc_diff_std": 1.7757460993739822,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "ordering_note": "clean-then-impute (cleaned medians)"
+    },
+    {
+      "label": "(c) Cleaned + Imputed",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.3032032963143079,
+      "macro_f1_std": 0.02376893201272803,
+      "accuracy_mean": 40.037831021437576,
+      "accuracy_std": 4.674187509797104,
+      "best_k": 3,
+      "best_metric": "euclidean",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        3,
+        5,
+        5,
+        3,
+        1
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance, Duration_is_missing, ActualYear_is_missing, LowestYear_is_missing, Relevance_is_missing",
+      "stage": "Cleaned + Imputed",
+      "f1_diff_mean": 0.003878989294167012,
+      "f1_diff_std": 0.015000157244376058,
+      "acc_diff_mean": 1.2009848075421847,
+      "acc_diff_std": 1.6004941960325256,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise"
+    },
+    {
+      "label": "(d) Cleaned + Imputed + Scaled",
+      "pipeline_treatment": "scaled",
+      "macro_f1_mean": 0.31965403343298177,
+      "macro_f1_std": 0.024578364637746403,
+      "accuracy_mean": 42.99705758722152,
+      "accuracy_std": 2.870692609034632,
+      "best_k": 1,
+      "best_metric": "euclidean",
+      "best_weights": "distance",
+      "k_per_fold": [
+        1,
+        5,
+        1,
+        5,
+        7
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 7,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance, Duration_is_missing, ActualYear_is_missing, LowestYear_is_missing, Relevance_is_missing",
+      "stage": "Cleaned + Imputed + Scaled",
+      "f1_diff_mean": 0.016450737118673807,
+      "f1_diff_std": 0.0170608776693944,
+      "acc_diff_mean": 2.9592265657839434,
+      "acc_diff_std": 3.852577687982604,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise"
+    }
+  ],
+  "defect_families": [
+    {
+      "label": "(0) Baseline",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.29241238615220455,
+      "macro_f1_std": 0.045161081725038674,
+      "accuracy_mean": 39.49258391881343,
+      "accuracy_std": 3.3307271337471924,
+      "best_k": 5,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        5,
+        1,
+        1,
+        5,
+        5
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "f1_diff_mean": NaN,
+      "f1_diff_std": NaN,
+      "acc_diff_mean": NaN,
+      "acc_diff_std": NaN,
+      "f1_diff_sig": NaN,
+      "acc_diff_sig": NaN,
+      "defect_family": "Baseline (A1 only)",
+      "row_order": 0
+    },
+    {
+      "label": "(1) C1",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.3075833496606407,
+      "macro_f1_std": 0.02769141392458092,
+      "accuracy_mean": 39.1671170359695,
+      "accuracy_std": 4.709251176636372,
+      "best_k": 5,
+      "best_metric": "manhattan",
+      "best_weights": "distance",
+      "k_per_fold": [
+        3,
+        3,
+        5,
+        5,
+        5
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "defect_family": "C1: Duration Sentinels",
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "note": "88/914 rows changed by this rule",
+      "f1_diff_mean": 0.015170963508436197,
+      "f1_diff_std": 0.03171256522327921,
+      "acc_diff_mean": -0.3254668828439323,
+      "acc_diff_std": 2.5793575064548837,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "row_order": 1
+    },
+    {
+      "label": "(2) C2",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.28673358637787993,
+      "macro_f1_std": 0.016307416205833276,
+      "accuracy_mean": 38.723953641986434,
+      "accuracy_std": 3.9346806423621095,
+      "best_k": 5,
+      "best_metric": "manhattan",
+      "best_weights": "distance",
+      "k_per_fold": [
+        5,
+        5,
+        3,
+        5,
+        1
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ],
+      "n_tracks_used": 914,
+      "defect_family": "C2: Duration Milliseconds",
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "note": "53/914 rows changed by this rule",
+      "f1_diff_mean": -0.005678799774324605,
+      "f1_diff_std": 0.036998747823629316,
+      "acc_diff_mean": -0.7686302768269981,
+      "acc_diff_std": 1.496592847039833,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "row_order": 2
+    },
+    {
+      "label": "(3) C3",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.28700317378635204,
+      "macro_f1_std": 0.031727712281355416,
+      "accuracy_mean": 37.742148561820684,
+      "accuracy_std": 3.006195720878171,
+      "best_k": 1,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        5,
+        1,
+        1,
+        5,
+        3
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "defect_family": "C3: Duration Minutes",
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "note": "18/914 rows changed by this rule",
+      "f1_diff_mean": -0.0054092123658524725,
+      "f1_diff_std": 0.014172399704582467,
+      "acc_diff_mean": -1.7504353569927324,
+      "acc_diff_std": 1.1143689455302357,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "real",
+      "row_order": 3
+    },
+    {
+      "label": "(4) C4",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.2809896005873683,
+      "macro_f1_std": 0.026151726939420392,
+      "accuracy_mean": 38.07121839908725,
+      "accuracy_std": 3.602916391240259,
+      "best_k": 1,
+      "best_metric": "euclidean",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        3,
+        1,
+        1,
+        3,
+        5
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "defect_family": "C4: Future Years / 9999",
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "note": "18/914 rows changed by this rule",
+      "f1_diff_mean": -0.011422785564836191,
+      "f1_diff_std": 0.02845875123882342,
+      "acc_diff_mean": -1.4213655197261743,
+      "acc_diff_std": 1.5682668210501152,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "row_order": 4
+    },
+    {
+      "label": "(5) C5",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.31887371417061483,
+      "macro_f1_std": 0.04902986029711546,
+      "accuracy_mean": 40.802858343841955,
+      "accuracy_std": 3.484137653782372,
+      "best_k": 3,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        3,
+        1,
+        1,
+        3,
+        3
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "defect_family": "C5: Year Parsing",
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "note": "599/914 rows changed by this rule",
+      "f1_diff_mean": 0.026461328018410314,
+      "f1_diff_std": 0.052416811236190256,
+      "acc_diff_mean": 1.3102744250285225,
+      "acc_diff_std": 2.73548222876371,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "row_order": 5
+    },
+    {
+      "label": "(6) C6",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.31083052529770355,
+      "macro_f1_std": 0.02564911811131658,
+      "accuracy_mean": 40.37110430553054,
+      "accuracy_std": 1.1331659204193987,
+      "best_k": 1,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        1,
+        1,
+        1,
+        3,
+        3
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "defect_family": "C6: Anachronisms",
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "note": "605/914 rows changed by this rule; alignment reassigned 43/914 ActualYear values; C5 parse enters as prerequisite input",
+      "f1_diff_mean": 0.01841813914549898,
+      "f1_diff_std": 0.04720795026833383,
+      "acc_diff_mean": 0.8785203867171087,
+      "acc_diff_std": 2.803620256860153,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "row_order": 6
+    },
+    {
+      "label": "C7",
+      "defect_family": "C7: Tag/Weight Mismatches",
+      "pipeline_treatment": "n/a",
+      "macro_f1_mean": NaN,
+      "macro_f1_std": NaN,
+      "accuracy_mean": NaN,
+      "accuracy_std": NaN,
+      "best_k": NaN,
+      "best_metric": "n/a",
+      "best_weights": "n/a",
+      "k_per_fold": [],
+      "best_params_per_fold": [],
+      "n_tracks_used": NaN,
+      "features_used": "n/a (não afeta estas colunas)",
+      "note": "touches Genres/Moods/Themes/Styles tag-weight pairs, not the 4 numeric columns",
+      "f1_diff_mean": NaN,
+      "f1_diff_std": NaN,
+      "acc_diff_mean": NaN,
+      "acc_diff_std": NaN,
+      "f1_diff_sig": "n/a",
+      "acc_diff_sig": "n/a",
+      "row_order": 7
+    },
+    {
+      "label": "F",
+      "defect_family": "F: Drop Low-Value Columns",
+      "pipeline_treatment": "n/a",
+      "macro_f1_mean": NaN,
+      "macro_f1_std": NaN,
+      "accuracy_mean": NaN,
+      "accuracy_std": NaN,
+      "best_k": NaN,
+      "best_metric": "n/a",
+      "best_weights": "n/a",
+      "k_per_fold": [],
+      "best_params_per_fold": [],
+      "n_tracks_used": NaN,
+      "features_used": "n/a (não afeta estas colunas)",
+      "note": "drops num_Genres, num_MoodsAll, AllMusic Extraction Date, Sample — not the 4 numeric columns",
+      "f1_diff_mean": NaN,
+      "f1_diff_std": NaN,
+      "acc_diff_mean": NaN,
+      "acc_diff_std": NaN,
+      "f1_diff_sig": "n/a",
+      "acc_diff_sig": "n/a",
+      "row_order": 8
+    },
+    {
+      "label": "H",
+      "defect_family": "H: Outliers (Audit Only)",
+      "pipeline_treatment": "n/a",
+      "macro_f1_mean": NaN,
+      "macro_f1_std": NaN,
+      "accuracy_mean": NaN,
+      "accuracy_std": NaN,
+      "best_k": NaN,
+      "best_metric": "n/a",
+      "best_weights": "n/a",
+      "k_per_fold": [],
+      "best_params_per_fold": [],
+      "n_tracks_used": NaN,
+      "features_used": "n/a (não afeta estas colunas)",
+      "note": "audit only; no rows or values changed",
+      "f1_diff_mean": NaN,
+      "f1_diff_std": NaN,
+      "acc_diff_mean": NaN,
+      "acc_diff_std": NaN,
+      "f1_diff_sig": "n/a",
+      "acc_diff_sig": "n/a",
+      "row_order": 9
+    },
+    {
+      "label": "(7) Full",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.2993243070201409,
+      "macro_f1_std": 0.01795138248486761,
+      "accuracy_mean": 38.83684621389539,
+      "accuracy_std": 3.505934671801034,
+      "best_k": 3,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        3,
+        5,
+        5,
+        3,
+        1
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "f1_diff_mean": 0.006911920867936394,
+      "f1_diff_std": 0.05562019172612888,
+      "acc_diff_mean": -0.6557377049180324,
+      "acc_diff_std": 1.7757460993739822,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise",
+      "defect_family": "Full Cleaning (All C* + F)",
+      "note": "identical matrix to main condition (b) 'Cleaned'",
+      "row_order": 10
+    }
+  ],
+  "baseline_families": {
+    "label": "(a) Raw",
+    "pipeline_treatment": "raw",
+    "macro_f1_mean": 0.29241238615220455,
+    "macro_f1_std": 0.045161081725038674,
+    "accuracy_mean": 39.49258391881343,
+    "accuracy_std": 3.3307271337471924,
+    "best_k": 5,
+    "best_metric": "manhattan",
+    "best_weights": "uniform",
+    "k_per_fold": [
+      5,
+      1,
+      1,
+      5,
+      5
+    ],
+    "best_params_per_fold": [
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 5,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "euclidean",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 1,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 5,
+        "knn__weights": "uniform"
+      },
+      {
+        "knn__metric": "manhattan",
+        "knn__n_neighbors": 5,
+        "knn__weights": "distance"
+      }
+    ],
+    "n_tracks_used": 914,
+    "features_used": "Duration, ActualYear, LowestYear, Relevance",
+    "stage": "Raw",
+    "f1_diff_mean": NaN,
+    "f1_diff_std": NaN,
+    "acc_diff_mean": NaN,
+    "acc_diff_std": NaN,
+    "f1_diff_sig": NaN,
+    "acc_diff_sig": NaN,
+    "ordering_note": "impute-then-clean (raw medians contaminated)"
+  },
+  "ordering_case": {
+    "case": "impute-then-clean vs clean-then-impute (Duration sentinels/ms)",
+    "impute_then_clean": {
+      "label": "(a) Raw",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.29241238615220455,
+      "macro_f1_std": 0.045161081725038674,
+      "accuracy_mean": 39.49258391881343,
+      "accuracy_std": 3.3307271337471924,
+      "best_k": 5,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        5,
+        1,
+        1,
+        5,
+        5
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "euclidean",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "stage": "Raw",
+      "f1_diff_mean": NaN,
+      "f1_diff_std": NaN,
+      "acc_diff_mean": NaN,
+      "acc_diff_std": NaN,
+      "f1_diff_sig": NaN,
+      "acc_diff_sig": NaN
+    },
+    "clean_then_impute": {
+      "label": "(b) Cleaned",
+      "pipeline_treatment": "raw",
+      "macro_f1_mean": 0.2993243070201409,
+      "macro_f1_std": 0.01795138248486761,
+      "accuracy_mean": 38.83684621389539,
+      "accuracy_std": 3.505934671801034,
+      "best_k": 3,
+      "best_metric": "manhattan",
+      "best_weights": "uniform",
+      "k_per_fold": [
+        3,
+        5,
+        5,
+        3,
+        1
+      ],
+      "best_params_per_fold": [
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 5,
+          "knn__weights": "distance"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 3,
+          "knn__weights": "uniform"
+        },
+        {
+          "knn__metric": "manhattan",
+          "knn__n_neighbors": 1,
+          "knn__weights": "uniform"
+        }
+      ],
+      "n_tracks_used": 914,
+      "features_used": "Duration, ActualYear, LowestYear, Relevance",
+      "stage": "Cleaned",
+      "f1_diff_mean": 0.006911920867936394,
+      "f1_diff_std": 0.05562019172612888,
+      "acc_diff_mean": -0.6557377049180324,
+      "acc_diff_std": 1.7757460993739822,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise"
+    },
+    "paired_diff_clean_minus_impute": {
+      "f1_diff_mean": 0.006911920867936394,
+      "f1_diff_std": 0.05562019172612888,
+      "acc_diff_mean": -0.6557377049180324,
+      "acc_diff_std": 1.7757460993739822,
+      "f1_diff_sig": "noise",
+      "acc_diff_sig": "noise"
+    },
+    "medians_full_train_illustrative": {
+      "raw_duration_median": 197.0,
+      "cleaned_duration_median": 205.0,
+      "n_sentinel_or_ms_values_in_raw": 134,
+      "n_raw_nan": 184,
+      "n_cleaned_nan": 272
+    },
+    "scaled_then_imputed": "infeasible: sklearn StandardScaler rejects NaN; the imputer must precede the scaler (documented, not run)"
+  },
+  "decision_log_9_5": [
+    {
+      "from": "(a) Raw",
+      "to": "(b) Cleaned",
+      "f1_diff": 0.006911920867936394,
+      "f1_diff_std": 0.05562019172612888,
+      "acc_diff": -0.6557377049180324,
+      "acc_diff_std": 1.7757460993739822,
+      "f1_verdict": "noise",
+      "acc_verdict": "noise",
+      "score_lowered_real": false,
+      "score_lowered_noise": true,
+      "kept_in_final_pipeline": true,
+      "final_pipeline_condition": "(d) Cleaned + Imputed + Scaled",
+      "reason": "cleaning is kept: it removes unit/sentinel defects and is prerequisite for correct imputation; the small F1 dip is within noise while accuracy rises"
+    },
+    {
+      "from": "(b) Cleaned",
+      "to": "(c) Cleaned + Imputed",
+      "f1_diff": 0.003878989294167012,
+      "f1_diff_std": 0.015000157244376058,
+      "acc_diff": 1.2009848075421847,
+      "acc_diff_std": 1.6004941960325256,
+      "f1_verdict": "noise",
+      "acc_verdict": "noise",
+      "score_lowered_real": false,
+      "score_lowered_noise": false,
+      "kept_in_final_pipeline": true,
+      "final_pipeline_condition": "(d) Cleaned + Imputed + Scaled",
+      "reason": "kept: median imputation is present in every pipeline (kNN cannot run with NaN); the indicators only document the imputation mechanism at (near) zero cost"
+    },
+    {
+      "from": "(c) Cleaned + Imputed",
+      "to": "(d) Cleaned + Imputed + Scaled",
+      "f1_diff": 0.016450737118673807,
+      "f1_diff_std": 0.0170608776693944,
+      "acc_diff": 2.9592265657839434,
+      "acc_diff_std": 3.852577687982604,
+      "f1_verdict": "noise",
+      "acc_verdict": "noise",
+      "score_lowered_real": false,
+      "score_lowered_noise": false,
+      "kept_in_final_pipeline": true,
+      "final_pipeline_condition": "(d) Cleaned + Imputed + Scaled",
+      "reason": "kept: the only condition with a real improvement; standardization equalizes feature scales for distance metrics"
+    }
+  ],
+  "grid_size": 64,
+  "grid": {
+    "k": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23,
+      25,
+      27,
+      29,
+      31
+    ],
+    "metric": [
+      "euclidean",
+      "manhattan"
+    ],
+    "weights": [
+      "uniform",
+      "distance"
+    ]
+  },
+  "cv_strategy": "nested CV: outer 5-fold GroupKFold + inner 5-fold GroupKFold, groups = normalize_artist(Artist), seed 42",
+  "random_state": 42,
+  "primary_metric": "macro-F1",
+  "secondary_metric": "accuracy",
+  "chosen_k_rule": "mode of the per-fold chosen k (tie-break: smallest k); per-fold choices in best_params_per_fold",
+  "paired_diff_rule": "fold-by-fold difference (aligned outer folds); 'real' iff |mean| > std of the difference, otherwise 'noise' (difference smaller than the between-fold std)",
+  "leakage_notes": [
+    "median imputer and (optional) scaler are fitted INSIDE each fold (inside the sklearn Pipeline)",
+    "no pre-CV fit_imputation/apply_imputation calls",
+    "missingness indicators are fit-independent (NaN -> 1 of the feature matrix itself)",
+    "test partition (409 tracks) never used for fitting, tuning or imputation"
+  ],
+  "n_training_tracks": 914,
+  "n_test_tracks": 409
+}

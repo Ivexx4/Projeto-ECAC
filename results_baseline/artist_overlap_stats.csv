@@ -1,0 +1,2 @@
+n_train_artists,n_test_artists,n_shared_artists,n_test_songs_overlap,pct_test_songs_overlap,n_test_songs_overlap_norm,pct_test_songs_overlap_norm
+655,284,104,200,48.899755501222494,219,53.54523227383863

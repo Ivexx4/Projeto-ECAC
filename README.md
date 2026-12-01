@@ -3,6 +3,7 @@
 Academic project for 4-quadrant music emotion classification (Russell's circumplex model: Q1 high arousal / positive valence, Q2 high arousal / negative valence, Q3 low arousal / negative valence, Q4 low arousal / positive valence) using kNN classification with rigorous nested cross-validation and leakage prevention.
 
 ## Methodological Constraints
+
 - **Validation**: 5-fold GroupKFold CV grouped by normalized artist name.
 - **Nested CV**: Outer 5-fold GroupKFold + inner 5-fold GroupKFold for hyperparameter tuning ($k \in \{1, 3, \dots, 31\}$, metric $\in \{\text{euclidean, manhattan}\}$, weights $\in \{\text{uniform, distance}\}$).
 - **Leakage Prevention**: Arousal, Valence, and Moods features strictly excluded; all transformations (imputation, scaling, PCA, LDA) fitted strictly inside each fold.
@@ -37,8 +38,9 @@ dataset/dataset/
 - **lyrics/**: TXT files, one per track (stem matches `Lyric_Song` in metadata, format `L###-###` or `MT#########`)
 - **album_covers/**: Image files (JPG/PNG), one per track (stem matches `Audio_Song`)
 
-Raw metadata and partitioning files live under `data/raw/merge_ecac/`:
-- `metadata.csv` — Full track metadata (2216 tracks)
+Raw metadata and partitioning files live under `dataset/build/MERGE_ECAC/merge_ecac/`:
+
+- `metadata.csv` — Full track metadata (1348 tracks)
 - `av_values.csv` — Arousal/Valence values (excluded from features)
 - `test_songs.csv` — 409 held-out test tracks (frozen until Section 14)
 
@@ -49,6 +51,7 @@ Raw metadata and partitioning files live under `data/raw/merge_ecac/`:
 > **Supported Python version: 3.11** (e.g. 3.11.9). The pinned wheels (torch 2.5.1, numpy 2.2.0, ...) build against CPython 3.11; use 3.11. The virtualenv `venv/` is not committed (see `.gitignore`).
 
 1. **Create and activate a virtual environment** (from the repo root, using the 3.11 interpreter):
+
    ```bash
    python -m venv venv
    # On Windows (PowerShell):
@@ -58,6 +61,7 @@ Raw metadata and partitioning files live under `data/raw/merge_ecac/`:
    ```
 
 2. **Install dependencies**:
+
    ```bash
    pip install -r requirements.txt
    ```
@@ -80,21 +84,22 @@ python src/main.py
 
 `src/main.py` executes the following steps sequentially (steps with existing outputs are skipped automatically):
 
-| Step | Description | Output |
-|------|-------------|--------|
-| 1 | **EDA (Sections 2–3)** | `results/eda_*.csv`, `report/figures/*.png` |
-| 2 | **Data Cleaning (Section 4)** | `data/clean/clean_dataset.csv`, `results/cleaning_report.json` |
-| 3 | **Class Distribution (Section 5)** | `results/class_distribution.csv`, `report/figures/class_distribution.png` |
-| 4 | **Engineered Features (Section 10.1)** | `data/processed/engineered_features.csv` (31 features: 10 audio, 11 lyrics, 10 covers) |
-| 5 | **Pre-trained Feature Extraction (Section 10.2)** | `results/features/{audio,lyrics,covers}_features.csv` (PANNs CNN14 2048-d, all-MiniLM-L6-v2 384-d, ResNet-50 2048-d) |
-| 6 | **Cleaning Evaluation (Section 6)** | `results/cleaning_evaluation_stats.csv` |
-| 7 | **The Classifier & Baseline (Section 7)** | `results/classifier_stats.json` |
-| 8 | **Experiment 1: Validation Protocol (Section 8)** | `results/experiment1_cv_comparison.csv` |
-| 9 | **Experiment 2: Effect of Preprocessing (Section 9)** | `results/preprocessing_impact*.csv` |
-| 10 | **Experiments 2–4: Pre-trained Features (Section 10)** | `results/experiment2_4_cv.csv` |
-| 11 | **Experiment 5: Feature Selection & Transformation (Section 11)** | `results/experiment5_*.csv` |
+| Step | Description                                                       | Output                                                                                                               |
+| ---- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1    | **EDA (Sections 2–3)**                                            | `results/eda_*.csv`, `report/figures/*.png`                                                                          |
+| 2    | **Data Cleaning (Section 4)**                                     | `data/clean/clean_dataset.csv`, `results/cleaning_report.json`                                                       |
+| 3    | **Class Distribution (Section 5)**                                | `results/class_distribution.csv`, `report/figures/class_distribution.png`                                            |
+| 4    | **Engineered Features (Section 10.1)**                            | `data/processed/engineered_features.csv` (31 features: 10 audio, 11 lyrics, 10 covers)                               |
+| 5    | **Pre-trained Feature Extraction (Section 10.2)**                 | `results/features/{audio,lyrics,covers}_features.csv` (PANNs CNN14 2048-d, all-MiniLM-L6-v2 384-d, ResNet-50 2048-d) |
+| 6    | **Cleaning Evaluation (Section 6)**                               | `results/cleaning_evaluation_stats.csv`                                                                              |
+| 7    | **The Classifier & Baseline (Section 7)**                         | `results/classifier_stats.json`                                                                                      |
+| 8    | **Experiment 1: Validation Protocol (Section 8)**                 | `results/experiment1_cv_comparison.csv`                                                                              |
+| 9    | **Experiment 2: Effect of Preprocessing (Section 9)**             | `results/preprocessing_impact*.csv`                                                                                  |
+| 10   | **Experiments 2–4: Pre-trained Features (Section 10)**            | `results/experiment2_4_cv.csv`                                                                                       |
+| 11   | **Experiment 5: Feature Selection & Transformation (Section 11)** | `results/experiment5_*.csv`                                                                                          |
 
 **Key points:**
+
 - Steps 4 and 5 are **skipped if their output files already exist** (to avoid re-running slow extraction).
 - The test partition (409 tracks in `data/raw/merge_ecac/test_songs.csv`) is **never touched** until Section 14.
 - All cross-validation uses **GroupKFold by normalized artist name** (seed 42).
@@ -126,10 +131,14 @@ The compiled PDF will be at `report/main.pdf`.
 │   │   └── truth/             # Ground truth labels
 │   └── results/               # All experiment outputs (auto-created)
 ├── dataset/
-│   └── dataset/               # Raw media files (audio/, lyrics/, album_covers/)
+│   ├── build/                 # Raw metadata & partitioning
+│   │   └── MERGE_ECAC/
+│   │       ├── merge_ecac/
+│   │       ├── merge_original/
+│   │       └── truth/
+│   └── dataset/               # Raw media files (audio/, lyrics/, album_covers/) — gitignored
 ├── report/
 │   ├── main.tex               # LaTeX source
-│   ├── main.pdf               # Compiled report (after latexmk)
 │   ├── sections/              # Per-section .tex files
 │   ├── tables/                # Generated LaTeX tables
 │   └── figures/               # Generated plots (referenced by report)
@@ -147,6 +156,7 @@ The compiled PDF will be at `report/main.pdf`.
 │   ├── preprocessing_impact_experiment.py # Experiment 2 (Section 9)
 │   ├── pretrained_features_experiment.py  # Experiments 2–4 (Section 10)
 │   ├── feature_selection_experiment.py    # Experiment 5 (Section 11)
+│   ├── tag_encoding_experiment.py         # Tag encoding (Section 10.5)
 │   └── ecac_extractors/       # Pre-trained feature extractors (PANNs, SBERT, ResNet)
 │       ├── cli.py
 │       ├── audio.py

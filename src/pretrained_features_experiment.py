@@ -50,64 +50,11 @@ import pandas as pd
 
 # Import centralized config and utilities
 from config import (
-    ROOT, CLEAN_DIR, RESULTS_DIR, FEATURES_DIR,
-    CLEAN_DATASET_CSV, ORIGINAL_METADATA_CSV, TEST_SONGS_CSV,
-    AUDIO_FEATURES_CSV, LYRICS_FEATURES_CSV, COVERS_FEATURES_CSV,
-    RANDOM_STATE, TARGET_COL, ARTIST_COL, ALLMUSIC_ID_COL,
-    EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
+    ROOT, RESULTS_DIR, RANDOM_STATE,
 )
-from utils import normalize_artist
-
-
-def load_blocks():
-    """Load the cleaned data and the frozen representation blocks, joined.
-
-    Returns:
-        train_df: 914 training tracks with modeling features
-        test_df: 409 test tracks (frozen until Section 14)
-        audio: DataFrame indexed by Audio_Song with PANNs features
-        lyrics: DataFrame indexed by Lyric_Song with MiniLM features
-        covers: DataFrame indexed by Audio_Song with ResNet features
-
-    The train/test split uses test_songs.csv (official 409 held-out tracks).
-    """
-    clean = pd.read_csv(CLEAN_DATASET_CSV)
-    orig = pd.read_csv(ORIGINAL_METADATA_CSV)
-
-    # Build A-format -> MT mapping from original metadata (bridge table)
-    a_to_mt = (orig[["Audio_Song", ALLMUSIC_ID_COL]]
-               .dropna(subset=[ALLMUSIC_ID_COL])
-               .drop_duplicates("Audio_Song")
-               .set_index("Audio_Song")[ALLMUSIC_ID_COL])
-
-    # Load official test set (mixes A-format and MT-format IDs)
-    raw_test = pd.read_csv(TEST_SONGS_CSV)["Audio_Song"]
-    test_ids = {str(v) for v in raw_test.map(
-        lambda v: v if str(v).startswith("MT") else a_to_mt.get(v, v))}
-    unresolved = [v for v in test_ids if str(v).startswith("A")]
-    if unresolved:
-        print(f"WARNING: {len(unresolved)} test ids unresolved to MT: {unresolved}")
-
-    # Split using MT_id (AllMusic Id from cleaned data)
-    clean["MT_id"] = clean[ALLMUSIC_ID_COL]
-    train = clean[~clean["MT_id"].isin(test_ids)].copy()
-    test = clean[clean["MT_id"].isin(test_ids)].copy()
-
-    # Verify train/test split
-    assert len(train) == EXPECTED_TRAIN_SIZE, \
-        f"Expected {EXPECTED_TRAIN_SIZE} train tracks, got {len(train)}"
-    assert len(test) == EXPECTED_TEST_SIZE, \
-        f"Expected {EXPECTED_TEST_SIZE} test tracks, got {len(test)}"
-    # Verify no overlap
-    train_ids = set(train["MT_id"])
-    test_ids_set = set(test["MT_id"])
-    intersection = train_ids & test_ids_set
-    assert len(intersection) == 0, f"Train/test overlap: {intersection}"
-
-    audio = pd.read_csv(AUDIO_FEATURES_CSV).set_index("Audio_Song")
-    lyrics = pd.read_csv(LYRICS_FEATURES_CSV).set_index("Lyric_Song")
-    covers = pd.read_csv(COVERS_FEATURES_CSV).set_index("Audio_Song")
-    return train, test, audio, lyrics, covers
+from data_io import load_modeling_data, get_target_and_groups
+from experiment_utils import format_metrics_row
+from evaluation import build_treatment_pipeline, nested_cv_evaluation
 
 
 def compose_features(df, audio, lyrics, covers, feature_set):
@@ -148,25 +95,20 @@ def compose_features(df, audio, lyrics, covers, feature_set):
 def main():
     t0 = time.time()
     print("loading cleaned data and frozen representation blocks...")
-    train_df, test_df, audio, lyrics, covers = load_blocks()
+    train_df, test_df, audio, lyrics, covers = load_modeling_data()
     print(f"  train rows: {len(train_df)}, test rows: {len(test_df)}")
     print(f"  extractor blocks: audio={len(audio)}, lyrics={len(lyrics)}, covers={len(covers)}")
 
     fs_names = {0: "FS0 metadata", 1: "FS1 +audio", 2: "FS2 +lyrics", 3: "FS3 +covers"}
-    groups = train_df["Artist"].apply(normalize_artist).to_numpy()
+    y_raw, groups = get_target_and_groups(train_df)
+
     # Centralized target encoding
-    y_raw = train_df["Quadrant"].to_numpy()
     quadrant_map = {'Q1': 0, 'Q2': 1, 'Q3': 2, 'Q4': 3}
     y = np.array([quadrant_map.get(q, -1) for q in y_raw])
 
     # Ensure all labels were mapped
     if np.any(y == -1):
         raise ValueError(f"Found unmapped labels in Quadrant: {np.unique(y_raw)}")
-
-    # Import evaluation module
-    import sys
-    sys.path.insert(0, str(ROOT / "src"))
-    from evaluation import build_treatment_pipeline, nested_cv_evaluation
 
     cv_rows = []
     for fs in (0, 1, 2, 3):
@@ -187,34 +129,16 @@ def main():
             )
             results = nested_cv_evaluation(pipe_factory, X_tr, y_tr, groups_tr)
 
-            macro_f1_mean, macro_f1_std = results["macro_f1"]
-            acc_mean, acc_std = results["accuracy"]
-            recall_mean, recall_std = results["recall_per_class"]
-            best_params_df = results["best_params_per_fold"]
-
-            # Get best params from first fold as representative (or majority vote)
-            best_k = best_params_df["knn__n_neighbors"].mode()[0]
-            best_metric = best_params_df["knn__metric"].mode()[0]
-            best_weights = best_params_df["knn__weights"].mode()[0]
-
-            cv_rows.append({
+            cv_rows.append(format_metrics_row(results, {
                 "feature_set": fs_names[fs],
                 "treatment": treatment,
-                "best_k": int(best_k),
-                "best_metric": best_metric,
-                "best_weights": best_weights,
-                "macro_f1_mean": round(float(macro_f1_mean), 4),
-                "macro_f1_std": round(float(macro_f1_std), 4),
-                "accuracy_mean": round(float(acc_mean), 4),
-                "accuracy_std": round(float(acc_std), 4),
-                "recall_Q1": round(float(recall_mean[0]), 4),
-                "recall_Q2": round(float(recall_mean[1]), 4),
-                "recall_Q3": round(float(recall_mean[2]), 4),
-                "recall_Q4": round(float(recall_mean[3]), 4),
-                "n_tracks_used": int(len(y_tr)),
-            })
+                "n_tracks_used": int(len(y_tr))
+            }))
+
+            macro_f1_mean, macro_f1_std = results["macro_f1"]
+            best_hp = format_metrics_row(results) # Just to reuse the logic for printing if needed, or I can just use results
             print(f"  {treatment:8s} -> macro-F1={macro_f1_mean:.4f}±{macro_f1_std:.4f} "
-                  f"(best k={best_k}, metric={best_metric}, weights={best_weights}, n={len(y_tr)})")
+                  f"(best k={cv_rows[-1]['best_k']}, metric={cv_rows[-1]['best_metric']}, weights={cv_rows[-1]['best_weights']}, n={len(y_tr)})")
 
     cv_df = pd.DataFrame(cv_rows)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
