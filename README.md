@@ -97,6 +97,9 @@ python src/main.py
 | 9    | **Experiment 2: Effect of Preprocessing (Section 9)**             | `results/preprocessing_impact*.csv`                                                                                  |
 | 10   | **Experiments 2–4: Pre-trained Features (Section 10)**            | `results/experiment2_4_cv.csv`                                                                                       |
 | 11   | **Experiment 5: Feature Selection & Transformation (Section 11)** | `results/experiment5_*.csv`                                                                                          |
+| 12   | **Experiment 6: Tag Encoding (Section 10.5)**                     | `results/tag_encoding_*.csv`                                                                                         |
+| 13   | **Generate Figures & Reports**                                    | `report/figures/*.png`, `report/main.pdf`                                                                            |
+
 
 **Key points:**
 
