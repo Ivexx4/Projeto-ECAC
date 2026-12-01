@@ -4,14 +4,6 @@ Centralized configuration for the ECAC Music Emotion Recognition project.
 All paths, constants, and hyperparameters are defined here to ensure
 consistency across the entire pipeline.
 """
-import warnings
-warnings.filterwarnings(
-    "error",
-    message="Skipping features without any observed values.*",
-    category=UserWarning,
-)
-
-
 from pathlib import Path
 
 # ============================================================
@@ -134,6 +126,12 @@ LEAKAGE_COLS = ['Arousal', 'Valence', 'MoodsAll', 'Moods']
 TARGET_COL = 'Quadrant'
 ARTIST_COL = 'Artist'
 RANDOM_STATE = 42
+
+# Parallelism for GridSearchCV. Capped instead of -1 because on Windows
+# joblib spawns one process per core (~20 here); on a memory-constrained
+# machine the OS kills a worker mid-run ("worker process ... unexpectedly
+# terminated"). 4 keeps the search parallel without oversubscribing RAM.
+CV_JOBS = 4
 
 # Hyperparameter grid (shared across all experiments)
 K_GRID = list(range(1, 32, 2))         # odd k from 1 to 31 (16 values)

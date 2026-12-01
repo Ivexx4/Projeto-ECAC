@@ -10,6 +10,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
+from config import CV_JOBS
+
 # Default hyperparameter grid (shared across all conditions)
 K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31
 METRIC_GRID = ["euclidean", "manhattan"]
@@ -121,7 +123,7 @@ def nested_cv_evaluation(pipeline_factory, X, y, groups,
             pipe, param_grid,
             cv=inner_cv,
             scoring="f1_macro",
-            n_jobs=-1,
+            n_jobs=CV_JOBS,
             return_train_score=False
         )
         clf.fit(X_tr, y_tr, groups=groups_tr)

@@ -26,6 +26,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, f1_score, make_scorer
 from sklearn.base import clone
 
+from config import CV_JOBS
+
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN_DIR = ROOT / "data" / "clean"
 RESULTS_DIR = ROOT / "results"
@@ -52,7 +54,7 @@ def load_training_data():
       - Sample (numeric 1.0/0.0 with NaNs)
       - num_Genres, num_MoodsAll (numeric count features with NaNs)
     """
-    from config import METADATA_CSV, CLEAN_DIR
+    from config import METADATA_CSV, CLEAN_DIR, CV_JOBS
     train_path = CLEAN_DIR / "train_cleaned.parquet"
     train_df = pd.read_parquet(train_path)
 
@@ -150,7 +152,7 @@ def main():
             pipe, PARAM_GRID,
             cv=inner_cv,
             scoring=make_scorer(macro_f1_score),
-            n_jobs=-1,
+            n_jobs=CV_JOBS,
             return_train_score=False
         )
         clf.fit(X_tr, y_tr)
@@ -191,7 +193,7 @@ def main():
         pipe_wrong, PARAM_GRID,
         cv=skf,  # Same splits as outer evaluation
         scoring=make_scorer(macro_f1_score),
-        n_jobs=-1
+        n_jobs=CV_JOBS
     )
     grid_wrong.fit(X, y)
 

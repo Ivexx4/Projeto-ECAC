@@ -26,6 +26,7 @@ from config import (
     AUDIO_FEATURES_CSV,
     K_GRID, METRIC_GRID, WEIGHT_GRID, PARAM_GRID,
     TARGET_COL, ARTIST_COL, EXPECTED_TRAIN_SIZE, EXPECTED_TEST_SIZE,
+    CV_JOBS,
 )
 from utils import normalize_artist, macro_f1_score
 
@@ -98,7 +99,7 @@ def nested_cv_evaluation(X, y, groups, cv_strategy, cv_name):
             clone(pipe), PARAM_GRID,
             cv=inner_cv,
             scoring=make_scorer(macro_f1_score),
-            n_jobs=-1,
+            n_jobs=CV_JOBS,
             return_train_score=False
         )
         clf.fit(X_tr, y_tr, **inner_split_kwargs)
