@@ -42,23 +42,23 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import importlib
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 # Ensure src is on path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from config import (
-    ensure_dirs,
-    ROOT,
-    RESULTS_DIR,
+from common import (
     AUDIO_FEATURES_CSV,
-    LYRICS_FEATURES_CSV,
     COVERS_FEATURES_CSV,
     ENGINEERED_FEATURES_CSV,
+    LYRICS_FEATURES_CSV,
     MEDIA_BASE,
+    RESULTS_DIR,
+    ROOT,
+    ensure_dirs,
 )
 
 
@@ -112,6 +112,13 @@ def run_module(module_name: str, func_name: str = "main"):
     return action
 
 
+def run_sections_02_03() -> bool:
+    """Run the data-understanding and exploratory-analysis sections in order."""
+    run_module("section_02")()
+    run_module("section_03")()
+    return True
+
+
 def run_engineered_features() -> bool:
     """Run hand-crafted feature extraction unless its output already exists."""
     if ENGINEERED_FEATURES_CSV.is_file():
@@ -119,7 +126,7 @@ def run_engineered_features() -> bool:
             f"[skip] {ENGINEERED_FEATURES_CSV.relative_to(ROOT)} already exists — skipping engineered feature extraction"
         )
         return True
-    run_module("engineered_features")()
+    run_module("section_10", "run_engineered_features")()
     return True
 
 
@@ -160,43 +167,49 @@ def run_extraction() -> bool:
 
 # Unified single list of pipeline steps
 STEPS = [
-    ("1. EDA (Sections 2-3)", run_module("eda_analysis")),
-    ("2. Data Cleaning (Section 4)", run_module("cleaning")),
+    ("1. EDA (Sections 2-3)", run_sections_02_03),
+    ("2. Data Cleaning (Section 4)", run_module("section_04", "run_cleaning")),
     (
         "3. Audit: Duplicates (Section 4.1)",
-        run_module("audit_duplicates", "run_duplicate_audit"),
+        run_module("section_04", "run_duplicate_audit"),
     ),
     (
         "4. Audit: Detailed Duplicates (Section 4.1)",
-        run_module("detailed_duplicate_audit", "compute_hashes_detailed"),
+        run_module("section_04", "compute_hashes_detailed"),
     ),
-    ("5. Class Distribution (Section 5)", run_module("class_distribution")),
+    ("5. Class Distribution (Section 5)", run_module("section_05")),
     ("6. Engineered Features (Section 10.1)", run_engineered_features),
     ("7. Feature Extraction (Section 10.2)", run_extraction),
-    ("8. Cleaning Evaluation (Section 6)", run_module("cleaning_evaluation")),
-    ("9. The Classifier & Baseline (Section 7)", run_module("the_classifier")),
+    ("8. Cleaning Evaluation (Section 6)", run_module("section_06")),
+    ("9. The Classifier & Baseline (Section 7)", run_module("section_07")),
     (
         "10. Experiment 1: Validation Protocol (Section 8)",
-        run_module("validation_protocol_experiment"),
+        run_module("section_08"),
     ),
     (
         "11. Experiment 2: Effect of Preprocessing (Section 9)",
-        run_module("preprocessing_impact_experiment"),
+        run_module("section_09"),
     ),
     (
         "12. Experiments 2-4: Pre-trained Features (Section 10)",
-        run_module("pretrained_features_experiment"),
+        run_module("section_10", "run_pretrained_features"),
     ),
     (
         "13. Experiment 5: Feature Selection & Transformation (Section 11)",
-        run_module("feature_selection_experiment"),
+        run_module("section_11"),
     ),
     (
         "14. Tag Encoding Experiment (Section 10.5)",
-        run_module("tag_encoding_experiment"),
+        run_module("section_10", "run_tag_encoding"),
     ),
-    ("15. Generate All Required Results", run_module("generate_all_required_results")),
-    ("16. Generate Section 4 Figures", run_module("generate_section4_figures")),
+    (
+        "15. Generate All Required Results",
+        run_module("section_04", "generate_required_results"),
+    ),
+    (
+        "16. Generate Section 4 Figures",
+        run_module("section_04", "generate_section4_figures"),
+    ),
 ]
 
 

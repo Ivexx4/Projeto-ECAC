@@ -41,7 +41,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from config import (
+from common import (
     RAW_DIR,
     RAW_MERGE_ECAC,
     TRUTH_DIR,
@@ -50,8 +50,8 @@ from config import (
     REPORT_DIR,
     ensure_dirs,
 )
-from data import load_raw_data
-from utils import normalize_artist
+from common import load_raw_data
+from common import normalize_artist
 
 ensure_dirs()
 

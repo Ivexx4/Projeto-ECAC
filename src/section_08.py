@@ -20,7 +20,7 @@ from sklearn.metrics import accuracy_score, f1_score, make_scorer
 from sklearn.base import clone
 
 # Import centralized config and utilities
-from config import (
+from common import (
     RESULTS_DIR,
     TRAIN_CLEANED_PARQUET,
     METADATA_CSV,
@@ -34,7 +34,7 @@ from config import (
     EXPECTED_TRAIN_SIZE,
     CV_JOBS,
 )
-from utils import normalize_artist, macro_f1_score
+from common import normalize_artist, macro_f1_score
 
 RAW_NUMERIC_COLS = [
     "Duration",

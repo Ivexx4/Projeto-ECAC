@@ -159,9 +159,9 @@ and missing covers, are part of the work (Sections 2.2, 4.1 and 4.5).
 - **A download is blocked** (some networks block Zenodo or Hugging Face): run `check` on another
   network and copy the folder `~/.cache/ecac_extractors` across, or point `--models-dir` at a
   copy of it.
-- **An MP3 cannot be decoded**: check that `soundfile` is 0.12 or later
-  (`python -c "import soundfile; print(soundfile.__libsndfile_version__)"`, at least 1.1); for
-  other formats, installing `ffmpeg` lets librosa decode them.
+- **An MP3 cannot be decoded**: check that `soundfile` is 0.13.1 and that its bundled libsndfile
+  supports MPEG (`python -c "import soundfile; print(soundfile.__libsndfile_version__)"`). The
+  project audio pipeline uses this pip-installed decoder and does not require FFmpeg.
 - **Out of memory on the covers**: lower `--batch-size`.
 
 ## Credits

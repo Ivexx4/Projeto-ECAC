@@ -44,15 +44,7 @@ def load_audio(path, sample_rate: int = SAMPLE_RATE):
     import soundfile as sf
     import soxr
 
-    try:
-        data, file_rate = sf.read(str(path), dtype="float32", always_2d=True)
-    except (
-        Exception
-    ):  # formats libsndfile cannot read: librosa falls back on audioread/ffmpeg
-        import librosa
-
-        y, file_rate = librosa.load(str(path), sr=None, mono=False)
-        data = np.atleast_2d(y).T.astype(np.float32)
+    data, file_rate = sf.read(str(path), dtype="float32", always_2d=True)
     channels = data.shape[1]
     y = data.mean(axis=1)
     if file_rate != sample_rate:
@@ -96,6 +88,7 @@ class AudioEmbedder:
         window_seconds: float = WINDOW_SECONDS,
     ):
         import torch
+
         from .cnn14 import Cnn14
 
         self.device = resolve_device(device)

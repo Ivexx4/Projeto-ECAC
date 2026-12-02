@@ -26,26 +26,13 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, f1_score, make_scorer
 from sklearn.base import clone
 
-from config import CV_JOBS
+from common import CV_JOBS, K_GRID, METRIC_GRID, PARAM_GRID, WEIGHT_GRID
+from common import macro_f1_score
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN_DIR = ROOT / "data" / "clean"
 RESULTS_DIR = ROOT / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-# Full hyperparameter grid as required by the brief
-K_GRID = list(range(1, 32, 2))  # odd k from 1 to 31 (16 values)
-METRIC_GRID = ["euclidean", "manhattan"]
-WEIGHT_GRID = ["uniform", "distance"]
-PARAM_GRID = {
-    "knn__n_neighbors": K_GRID,
-    "knn__metric": METRIC_GRID,
-    "knn__weights": WEIGHT_GRID,
-}
-
-
-def macro_f1_score(y_true, y_pred):
-    return f1_score(y_true, y_pred, average="macro", zero_division=0)
 
 
 def load_training_data():
@@ -56,7 +43,7 @@ def load_training_data():
       - Sample (numeric 1.0/0.0 with NaNs)
       - num_Genres, num_MoodsAll (numeric count features with NaNs)
     """
-    from config import METADATA_CSV, CLEAN_DIR
+    from common import METADATA_CSV, CLEAN_DIR
 
     train_path = CLEAN_DIR / "train_cleaned.parquet"
     train_df = pd.read_parquet(train_path)

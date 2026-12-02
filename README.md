@@ -68,9 +68,7 @@ Raw metadata and partitioning files live under `dataset/build/MERGE_ECAC/merge_e
 
    > **Note**: `matplotlib==3.9.2` and `soxr==0.5.0.post1` are verified on PyPI (the old pins `matplotlib==3.8.5`, `soxr==0.4.2` do not exist). All requirements pass `pip install --dry-run` in a clean Python 3.11.9 venv.
 
-3. **Ensure ffmpeg is in PATH** (required for librosa MP3 support):
-   - Windows: Install via `winget install Gyan.FFmpeg` (adds to PATH automatically) or manually add the ffmpeg `bin` folder to PATH.
-   - Linux/macOS: `apt install ffmpeg` / `brew install ffmpeg`
+Audio decoding uses the `soundfile` dependency installed above. The pinned `soundfile==0.13.1` wheel includes MP3 support, so the Python pipeline does not require a separate FFmpeg installation.
 
 ---
 
@@ -88,17 +86,16 @@ python src/main.py
 | ---- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | 1    | **EDA (Sections 2–3)**                                            | `results/eda_*.csv`, `report/figures/*.png`                                                                          |
 | 2    | **Data Cleaning (Section 4)**                                     | `data/clean/clean_dataset.csv`, `results/cleaning_report.json`                                                       |
-| 3    | **Class Distribution (Section 5)**                                | `results/class_distribution.csv`, `report/figures/class_distribution.png`                                            |
-| 4    | **Engineered Features (Section 10.1)**                            | `data/processed/engineered_features.csv` (31 features: 10 audio, 11 lyrics, 10 covers)                               |
-| 5    | **Pre-trained Feature Extraction (Section 10.2)**                 | `results/features/{audio,lyrics,covers}_features.csv` (PANNs CNN14 2048-d, all-MiniLM-L6-v2 384-d, ResNet-50 2048-d) |
-| 6    | **Cleaning Evaluation (Section 6)**                               | `results/cleaning_evaluation_stats.csv`                                                                              |
-| 7    | **The Classifier & Baseline (Section 7)**                         | `results/classifier_stats.json`                                                                                      |
-| 8    | **Experiment 1: Validation Protocol (Section 8)**                 | `results/experiment1_cv_comparison.csv`                                                                              |
-| 9    | **Experiment 2: Effect of Preprocessing (Section 9)**             | `results/preprocessing_impact*.csv`                                                                                  |
-| 10   | **Experiments 2–4: Pre-trained Features (Section 10)**            | `results/experiment2_4_cv.csv`                                                                                       |
-| 11   | **Experiment 5: Feature Selection & Transformation (Section 11)** | `results/experiment5_*.csv`                                                                                          |
-| 12   | **Experiment 6: Tag Encoding (Section 10.5)**                     | `results/tag_encoding_*.csv`                                                                                         |
-| 13   | **Generate Figures & Reports**                                    | `report/figures/*.png`, `report/main.pdf`                                                                            |
+| 3–4  | **Duplicate audits (Section 4)**                                  | `results/duplicate_audit.txt` and detailed audit output                                                             |
+| 5    | **Class Distribution (Section 5)**                                | `results/class_distribution.csv`, `report/figures/class_distribution.png`                                            |
+| 6–7  | **Feature extraction (Section 10)**                               | `data/processed/engineered_features.csv`, `results/features/*.csv`                                                  |
+| 8    | **Cleaning Evaluation (Section 6)**                               | `results/cleaning_evaluation_stats.csv`                                                                              |
+| 9    | **The Classifier & Baseline (Section 7)**                         | `results/classifier_stats.json`                                                                                      |
+| 10   | **Experiment 1: Validation Protocol (Section 8)**                 | `results/experiment1_cv_comparison.csv`                                                                              |
+| 11   | **Experiment 2: Effect of Preprocessing (Section 9)**             | `results/preprocessing_impact*.csv`                                                                                  |
+| 12, 14 | **Pre-trained features and tag encoding (Section 10)**          | `results/experiment2_4_cv.csv`, `results/tag_encoding_*.csv`                                                        |
+| 13   | **Experiment 5: Feature Selection & Transformation (Section 11)** | `results/experiment5_*.csv`                                                                                          |
+| 15–16 | **Generate Section 4 results and figures**                       | `results/required_*.csv`, `report/figures/*.png`                                                                     |
 
 
 **Key points:**
@@ -111,7 +108,7 @@ python src/main.py
 
 ## Compiling the Report
 
-To compile the LaTeX report (12 pages):
+To optionally compile the LaTeX report (12 pages), install a TeX distribution that provides `latexmk`:
 
 ```bash
 cd report
@@ -147,19 +144,18 @@ The compiled PDF will be at `report/main.pdf`.
 │   └── figures/               # Generated plots (referenced by report)
 ├── src/
 │   ├── main.py                # Pipeline orchestrator (run this)
-│   ├── config.py              # Centralized paths & constants
-│   ├── engineered_features.py # 31 hand-crafted features extraction
-│   ├── evaluation.py          # Nested CV evaluation utilities
-│   ├── eda_analysis.py        # EDA (Sections 2–3)
-│   ├── cleaning.py            # Data cleaning (Section 4)
-│   ├── class_distribution.py  # Class distribution (Section 5)
-│   ├── cleaning_evaluation.py # Cleaning evaluation (Section 6)
-│   ├── the_classifier.py      # Classifier & baseline (Section 7)
-│   ├── validation_protocol_experiment.py  # Experiment 1 (Section 8)
-│   ├── preprocessing_impact_experiment.py # Experiment 2 (Section 9)
-│   ├── pretrained_features_experiment.py  # Experiments 2–4 (Section 10)
-│   ├── feature_selection_experiment.py    # Experiment 5 (Section 11)
-│   ├── tag_encoding_experiment.py         # Tag encoding (Section 10.5)
+│   ├── section_02.py          # Data understanding
+│   ├── section_03.py          # Exploratory data analysis
+│   ├── section_04.py          # Cleaning, duplicate audits, figures and outputs
+│   ├── section_05.py          # Class distribution
+│   ├── section_06.py          # Cleaning evaluation
+│   ├── section_07.py          # Classifier and baseline
+│   ├── section_08.py          # Validation protocol experiment
+│   ├── section_09.py          # Preprocessing impact experiment
+│   ├── section_10.py          # Engineered/pre-trained features and tag encoding
+│   ├── section_11.py          # Feature selection and transformation
+│   ├── common.py              # Shared configuration, data, media and experiment helpers
+│   ├── evaluation.py          # Shared nested CV and pipeline utilities
 │   └── ecac_extractors/       # Pre-trained feature extractors (PANNs, SBERT, ResNet)
 │       ├── cli.py
 │       ├── audio.py

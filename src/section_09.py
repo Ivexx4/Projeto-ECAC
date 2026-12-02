@@ -78,31 +78,29 @@ import numpy as np
 import pandas as pd
 
 # Import centralized config and utilities
-from config import (
-    RESULTS_DIR,
-    METADATA_CSV,
-    AV_VALUES_CSV,
-    TEST_SONGS_CSV,
-    MS_UPPER_BOUND,
-    MINUTES_UPPER,
-    SENTINEL_VALUES,
-    RAW_FEATURES,
+from common import (
+    ARTIST_COL,
+    EXPECTED_TEST_SIZE,
+    EXPECTED_TRAIN_SIZE,
     K_GRID,
     METRIC_GRID,
-    WEIGHT_GRID,
-    TARGET_COL,
-    ARTIST_COL,
-    EXPECTED_TRAIN_SIZE,
-    EXPECTED_TEST_SIZE,
+    MINUTES_UPPER,
+    MS_UPPER_BOUND,
     RANDOM_STATE,
+    RAW_FEATURES,
+    RESULTS_DIR,
+    SENTINEL_VALUES,
+    TARGET_COL,
+    WEIGHT_GRID,
+    load_ecac_partitions,
+    normalize_artist,
 )
-from utils import normalize_artist
 from evaluation import build_treatment_pipeline, nested_cv_evaluation
-from cleaning import (
-    clean_duration,
-    clean_actual_year,
-    parse_mixed_dates,
+from section_04 import (
     align_anachronisms,
+    clean_actual_year,
+    clean_duration,
+    parse_mixed_dates,
 )
 
 # ============================================================
@@ -112,36 +110,6 @@ LOGICAL_FEATURES: List[str] = list(
     RAW_FEATURES
 )  # Duration, ActualYear, LowestYear, Relevance
 INDICATOR_FEATURES: List[str] = [c + "_is_missing" for c in LOGICAL_FEATURES]
-
-# ============================================================
-# DATA LOADING (unchanged contract: A1 dedup + official split)
-# ============================================================
-
-
-def load_raw_metadata():
-    """Load raw metadata and av_values, merge, return (train, test, full)."""
-    meta = pd.read_csv(METADATA_CSV, dtype=str, keep_default_na=False)
-    av = pd.read_csv(AV_VALUES_CSV, dtype=str, keep_default_na=False)
-    test = pd.read_csv(TEST_SONGS_CSV, dtype=str, keep_default_na=False)
-
-    # Remove duplicates first (A1)
-    meta = meta.drop_duplicates(subset=["Audio_Song"], keep="first").reset_index(
-        drop=True
-    )
-    av = av.drop_duplicates(subset=["Audio_Song"], keep="first").reset_index(drop=True)
-
-    # Split train/test using official test_songs.csv
-    test_ids = set(test["Audio_Song"].unique())
-    train_meta = meta[~meta["Audio_Song"].isin(test_ids)].reset_index(drop=True)
-    test_meta = meta[meta["Audio_Song"].isin(test_ids)].reset_index(drop=True)
-    train_av = av[~av["Audio_Song"].isin(test_ids)].reset_index(drop=True)
-    test_av = av[av["Audio_Song"].isin(test_ids)].reset_index(drop=True)
-
-    train = pd.merge(train_meta, train_av, on=["Audio_Song", "Lyric_Song"], how="left")
-    test = pd.merge(test_meta, test_av, on=["Audio_Song", "Lyric_Song"], how="left")
-    full = pd.concat([train, test], ignore_index=True)
-    return train, test, full
-
 
 # ============================================================
 # FEATURE MATRIX BUILDERS (no fitted statistic anywhere)
@@ -332,7 +300,7 @@ def run_cv(
     )
 
     pipe_factory = lambda: build_treatment_pipeline(treatment)
-    res = nested_cv_evaluation(pipe_factory, X, y, groups, random_state=RANDOM_STATE)
+    res = nested_cv_evaluation(pipe_factory, X, y, groups)
 
     best_params_per_fold = res["best_params_per_fold"]
     fold_f1 = res["fold_f1"]
@@ -765,7 +733,7 @@ def main():
     print("EXPERIMENT 2: EFFECT OF PREPROCESSING (Section 9)")
     print("=" * 70)
 
-    train, test, full = load_raw_metadata()
+    train, test, full = load_ecac_partitions()
     print(f"\nLoaded training data: {len(train)} tracks")
     print(f"Loaded test data: {len(test)} tracks (HELD OUT — never used)")
     assert len(train) == EXPECTED_TRAIN_SIZE, (

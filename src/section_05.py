@@ -30,16 +30,17 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from config import (
+from common import (
     CLEAN_DIR,
     RESULTS_DIR,
     REPORT_DIR,
+    QUADRANTS,
     ensure_dirs,
 )
 
 ensure_dirs()
 
-QUADS = ["Q1", "Q2", "Q3", "Q4"]
+QUADS = QUADRANTS
 
 
 def f1_score(y_true: np.ndarray, y_pred: np.ndarray, k: str) -> float:

@@ -1,301 +1,27 @@
-#!/usr/bin/env python3
-"""
-Exploratory Data Analysis for ECAC Music Dataset
-Project: Feature Engineering for Machine Learning - Music Emotion Recognition
+"""Section 3: exploratory analysis of the ECAC music dataset."""
 
-Covers:
-- Section 2: Data Understanding (2.1 Column roles, 2.2 Relational integrity, 2.3 Prior leakage suspicion)
-- Section 3: Exploratory Analysis (3.1-3.5)
-
-Uses train/test split from test_songs.csv (409 tracks held out).
-All analysis on TRAIN partition only (N=914) to prevent leakage.
-"""
-
-import pandas as pd
-import numpy as np
-from pathlib import Path
-from sklearn.feature_selection import mutual_info_classif
-from sklearn.preprocessing import LabelEncoder
 import warnings
+from pathlib import Path
+
 import matplotlib
 
-matplotlib.use("Agg")  # Non-interactive backend
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 import seaborn as sns
+from sklearn.feature_selection import mutual_info_classif
+from sklearn.preprocessing import LabelEncoder
+
+from common import RESULTS_DIR, TEST_SONGS_CSV, ensure_dirs
+from section_02 import load_data, section_2_3_prior_leakage_suspicion
 
 warnings.filterwarnings("ignore")
-
-# Import centralized config and data loader
-from config import (
-    ROOT,
-    RAW_DIR,
-    RAW_MERGE_ECAC,
-    RAW_MERGE_ORIGINAL,
-    METADATA_CSV,
-    AV_VALUES_CSV,
-    TEST_SONGS_CSV,
-    RESULTS_DIR,
-    ensure_dirs,
-)
-from data import load_raw_data
-
-PROJECT_ROOT = ROOT
-DATA_DIR = RAW_MERGE_ECAC
-
-METADATA_PATH = METADATA_CSV
-AV_VALUES_PATH = AV_VALUES_CSV
-TEST_SONGS_PATH = TEST_SONGS_CSV
-
-MERGE_ORIGINAL_DIR = RAW_MERGE_ORIGINAL
-MEDIA_DIR = RAW_DIR
 
 OUTPUT_DIR = RESULTS_DIR
 
 ensure_dirs()
-
-# Column role classification per Section 2.1
-COLUMN_ROLES = {
-    # Identifiers (8)
-    "Audio_Song": "identifier",
-    "Lyric_Song": "identifier",
-    "AllMusic Id": "identifier",
-    "Artist": "identifier",
-    "Title": "identifier",
-    "SampleURL": "identifier",
-    "AppearancesTrackIDs": "identifier",
-    "AppearancesAlbumIDs": "identifier",
-    # Physical/Temporal Measurements (5)
-    "Duration": "physical_temporal",
-    "ActualYear": "physical_temporal",
-    "LowestYear": "physical_temporal",
-    "Year": "physical_temporal",
-    "Relevance": "physical_temporal",
-    # Psychometric/Taxonomic (14: 7 tags + 7 weights)
-    "Genres": "psychometric_taxonomic",
-    "GenreWeights": "psychometric_taxonomic",
-    "Moods": "psychometric_taxonomic",
-    "MoodsAll": "psychometric_taxonomic",
-    "MoodsAllWeights": "psychometric_taxonomic",
-    "Themes": "psychometric_taxonomic",
-    "ThemeWeights": "psychometric_taxonomic",
-    "Styles": "psychometric_taxonomic",
-    "StyleWeights": "psychometric_taxonomic",
-    # Target and Administrative (6)
-    "Quadrant": "target",
-    "AllMusic Extraction Date": "administrative",
-    "Sample": "administrative",
-    "num_Genres": "administrative",  # damaged - effectively empty
-    "num_MoodsAll": "administrative",  # damaged - effectively empty
-    # Derived (from av_values.csv)
-    "Arousal": "target_continuous",
-    "Valence": "target_continuous",
-}
-
-
-# ============================================================
-# HELPER FUNCTIONS
-# ============================================================
-def load_data():
-    """Load and merge metadata with arousal/valence values."""
-    meta, av, _ = load_raw_data()
-    merged = meta.merge(av, on=["Audio_Song", "Lyric_Song"], how="left")
-    return meta, av, merged
-
-
-# ============================================================
-# SECTION 2: DATA UNDERSTANDING
-# ============================================================
-
-
-def section_2_1_column_roles(meta, av, merged):
-    """Section 2.1: What is each column supposed to contain? Which are measurements, which are identifiers, which are administrative?"""
-    print("\n" + "=" * 80)
-    print("SECTION 2.1: COLUMN CONTENT, ROLE, AND TYPOLOGY")
-    print("=" * 80)
-
-    print("\nColumn classification (per DATA_DICTIONARY.md and project brief):")
-    print("-" * 80)
-
-    role_groups = {}
-    for col, role in COLUMN_ROLES.items():
-        if role not in role_groups:
-            role_groups[role] = []
-        role_groups[role].append(col)
-
-    role_labels = {
-        "identifier": "Identifiers (8)",
-        "physical_temporal": "Physical/Temporal Measurements (5)",
-        "psychometric_taxonomic": "Psychometric/Taxonomic (14: 7 tags + 7 weights)",
-        "target": "Target (1)",
-        "target_continuous": "Target Continuous (2: Arousal, Valence)",
-        "administrative": "Target and Administrative (6)",
-    }
-
-    for role, cols in role_groups.items():
-        print(f"\n{role_labels.get(role, role)}: {len(cols)} columns")
-        for col in cols:
-            in_meta = col in meta.columns
-            in_av = col in av.columns
-            source = []
-            if in_meta:
-                source.append("metadata.csv")
-            if in_av:
-                source.append("av_values.csv")
-            print(f"  {col:<30} Source: {', '.join(source)}")
-
-    print(f"\nTotal columns in merged: {len(merged.columns)}")
-    print(f"Columns from metadata.csv: {len(meta.columns)}")
-    print(f"Columns from av_values.csv: {len(av.columns)}")
-
-    # Missing rates for key columns
-    print("\nMissing rates for target/admin columns:")
-    for col in [
-        "Quadrant",
-        "AllMusic Extraction Date",
-        "Sample",
-        "num_Genres",
-        "num_MoodsAll",
-    ]:
-        if col in merged.columns:
-            null_pct = merged[col].isnull().sum() / len(merged) * 100
-            print(f"  {col:<30} {null_pct:.1f}% null")
-
-
-def section_2_2_relational_integrity(meta, av, merged):
-    """Section 2.2: Do the four sources join one to one? If not, where does it break, and what follows from that?"""
-    print("\n" + "=" * 80)
-    print("SECTION 2.2: RELATIONAL INTEGRITY OF THE FOUR SOURCES")
-    print("=" * 80)
-
-    # 1. Metadata-Target Join
-    print("\n1. Metadata-Target Join (metadata.csv <-> av_values.csv):")
-    meta_audio = set(meta["Audio_Song"].unique())
-    av_audio = set(av["Audio_Song"].unique())
-
-    print(f"   Unique Audio_Song in metadata: {len(meta_audio)}")
-    print(f"   Unique Audio_Song in av_values: {len(av_audio)}")
-    print(f"   Intersection: {len(meta_audio & av_audio)}")
-    print(f"   In metadata only: {len(meta_audio - av_audio)}")
-    print(f"   In av_values only: {len(av_audio - meta_audio)}")
-
-    # Check 1:1 join on merged
-    merged_dedup = merged.drop_duplicates(subset="Audio_Song", keep="first")
-    print(f"   Merged (deduplicated): {len(merged_dedup)} unique tracks")
-
-    # 2. Multimedia Coverage
-    print("\n2. Multimedia Coverage:")
-
-    # Count audio files
-    audio_dir = MEDIA_DIR / "audio"
-    lyric_dir = MEDIA_DIR / "lyrics"
-    cover_dir = MEDIA_DIR / "album_covers"
-
-    audio_files = set()
-    if audio_dir.exists():
-        for q in ["Q1", "Q2", "Q3", "Q4"]:
-            q_dir = audio_dir / q
-            if q_dir.exists():
-                audio_files.update(f.stem for f in q_dir.glob("*.mp3"))
-
-    lyric_files = set()
-    if lyric_dir.exists():
-        for q in ["Q1", "Q2", "Q3", "Q4"]:
-            q_dir = lyric_dir / q
-            if q_dir.exists():
-                lyric_files.update(f.stem for f in q_dir.glob("*.txt"))
-
-    cover_files = set()
-    if cover_dir.exists():
-        for q in ["Q1", "Q2", "Q3", "Q4"]:
-            q_dir = cover_dir / q
-            if q_dir.exists():
-                cover_files.update(f.stem for f in q_dir.glob("*.jpg"))
-
-    print(f"   Audio files (MP3): {len(audio_files)}")
-    print(f"   Lyric files (TXT): {len(lyric_files)}")
-    print(f"   Cover files (JPG): {len(cover_files)}")
-    print(f"   Clean tracks (merged_dedup): {len(merged_dedup)}")
-
-    clean_audio_ids = set(merged_dedup["Audio_Song"].unique())
-    missing_audio = clean_audio_ids - audio_files
-    missing_lyrics = clean_audio_ids - lyric_files
-    missing_covers = clean_audio_ids - cover_files
-
-    print(f"   Missing audio: {len(missing_audio)}")
-    print(f"   Missing lyrics: {len(missing_lyrics)}")
-    print(f"   Missing covers: {len(missing_covers)}")
-
-    # 3. Methodological Consequence
-    print("\n3. Methodological Consequence:")
-    print(f"   The multimodal pipeline never discards tracks due to missing covers,")
-    print(f"   relying instead on neutral latent imputation or conditional processing.")
-
-
-def section_2_3_prior_leakage_suspicion():
-    """Section 2.3: From the documentation alone, before computing anything: which columns are suspected of giving away the target?"""
-    print("\n" + "=" * 80)
-    print("SECTION 2.3: PRIOR SUSPICION OF TARGET LEAKAGE VIA DOCUMENTATION")
-    print("=" * 80)
-
-    print(
-        "\nCritical reading of DATA_DICTIONARY.md and Louro et al. (2026) prior to computation:"
-    )
-    print("established the following a priori list of suspect columns:")
-
-    print("\n1. CRITICAL SUSPICION / FATAL LEAKAGE:")
-    print("   - MoodsAll: MERGE annotations project AllMusic tags onto Russell's axes")
-    print("     via Warriner et al.'s norms for 13,915 English lemmas [4].")
-    print(
-        "   - Moods: Reduced vocabulary derived from MoodsAll; retains target information."
-    )
-
-    print("\n2. INTERMEDIATE SUSPICION:")
-    print(
-        "   - Genres: Strong a priori correlations with affect (e.g., 'Classical' -> Q4,"
-    )
-    print("     'Metal' -> Q2). Not definitional but highly predictive.")
-    print("   - Styles: Similar to Genres; style tags carry emotional connotations.")
-    print(
-        "   - Themes: Thematic tags (e.g., 'Love', 'Death', 'Celebration') directly map"
-    )
-    print("     to valence/arousal regions.")
-
-    print("\n3. NO THEORETICAL RISK (require empirical testing):")
-    print("   - Physical attributes: Duration, ActualYear, Relevance")
-    print(
-        "   - Administrative: AllMusic Extraction Date, Sample, num_Genres, num_MoodsAll"
-    )
-    print("   - Identifiers: Audio_Song, Lyric_Song, AllMusic Id, Artist, Title,")
-    print("     SampleURL, AppearancesTrackIDs, AppearancesAlbumIDs")
-    print("   - Temporal: Year, LowestYear (release dates, not composition)")
-
-    print(
-        "\nRecorded before any computation. This list will be compared with empirical MI in Section 3.4."
-    )
-
-    return {
-        "critical": ["MoodsAll", "Moods"],
-        "intermediate": ["Genres", "Styles", "Themes"],
-        "no_risk": [
-            "Duration",
-            "ActualYear",
-            "Relevance",
-            "Year",
-            "LowestYear",
-            "AllMusic Extraction Date",
-            "Sample",
-            "num_Genres",
-            "num_MoodsAll",
-            "Audio_Song",
-            "Lyric_Song",
-            "AllMusic Id",
-            "Artist",
-            "Title",
-            "SampleURL",
-            "AppearancesTrackIDs",
-            "AppearancesAlbumIDs",
-        ],
-    }
 
 
 def generate_histograms(df, output_dir):
@@ -398,7 +124,7 @@ def split_train_test(merged):
         f"After deduplication: {len(merged_dedup)} unique tracks (was {len(merged)} rows)"
     )
 
-    test_songs = pd.read_csv(TEST_SONGS_PATH)
+    test_songs = pd.read_csv(TEST_SONGS_CSV)
     test_audio_ids = set(test_songs["Audio_Song"].unique())
 
     # Split on Audio_Song
@@ -422,8 +148,8 @@ def split_train_test(merged):
     return train_df, test_df
 
 
-def clean_duration(df):
-    """Clean Duration: handle -1 sentinel, convert ms to s where needed."""
+def prepare_duration_for_eda(df):
+    """Create the preliminary duration values used by Section 3 analysis."""
     dur = df["Duration"].copy()
     # -1 is sentinel for missing
     dur = dur.replace(-1, np.nan)
@@ -439,8 +165,8 @@ def clean_duration(df):
     return dur_clean
 
 
-def clean_actual_year(df):
-    """Clean ActualYear: replace 9999 with NaN, convert to numeric."""
+def prepare_actual_year_for_eda(df):
+    """Create the preliminary year values used by Section 3 analysis."""
     ay = df["ActualYear"].copy()
     # Replace 9999 with NaN
     ay = ay.replace(9999, np.nan)
@@ -881,7 +607,7 @@ def generate_correlation_plots(train_df, output_dir):
     # Clean duration for plotting
     plot_df = train_df[available + ["Quadrant"]].copy()
     if "Duration" in plot_df.columns:
-        plot_df["Duration"] = clean_duration(plot_df)
+        plot_df["Duration"] = prepare_duration_for_eda(plot_df)
 
     # 1. Correlation matrix
     plt.figure(figsize=(8, 6))
@@ -1033,23 +759,12 @@ def emit_column_summary_tex(
 
 def main():
     print("=" * 80)
-    print("EXPLORATORY DATA ANALYSIS - ECAC MUSIC EMOTION RECOGNITION")
-    print("Sections 2 (Data Understanding) and 3 (Exploratory Analysis)")
+    print("SECTION 3: EXPLORATORY ANALYSIS")
     print("=" * 80)
 
     print("\nLoading data...")
-    meta, av, merged = load_data()
-
-    print(f"metadata.csv: {meta.shape[0]} rows, {meta.shape[1]} cols")
-    print(f"av_values.csv: {av.shape[0]} rows, {av.shape[1]} cols")
-    print(f"Merged (full): {merged.shape[0]} rows, {merged.shape[1]} cols")
-
-    # ============================================================
-    # SECTION 2: DATA UNDERSTANDING
-    # ============================================================
-    section_2_1_column_roles(meta, av, merged)
-    section_2_2_relational_integrity(meta, av, merged)
-    prior_suspicion = section_2_3_prior_leakage_suspicion()
+    _, _, merged = load_data()
+    prior_suspicion = section_2_3_prior_leakage_suspicion(print_report=False)
 
     # ============================================================
     # SECTION 3: EXPLORATORY ANALYSIS (on TRAIN partition only)
@@ -1062,14 +777,14 @@ def main():
     full_clean = merged.drop_duplicates(subset="Audio_Song", keep="first").reset_index(
         drop=True
     )
-    full_clean["Duration_Clean"] = clean_duration(full_clean)
-    full_clean["ActualYear_Clean"] = clean_actual_year(full_clean)
+    full_clean["Duration_Clean"] = prepare_duration_for_eda(full_clean)
+    full_clean["ActualYear_Clean"] = prepare_actual_year_for_eda(full_clean)
     print(f"Clean corpus (full): {len(full_clean)} unique tracks")
 
     # Clean key columns for train analysis
     train_clean = train_df.copy()
-    train_clean["Duration_Clean"] = clean_duration(train_clean)
-    train_clean["ActualYear_Clean"] = clean_actual_year(train_clean)
+    train_clean["Duration_Clean"] = prepare_duration_for_eda(train_clean)
+    train_clean["ActualYear_Clean"] = prepare_actual_year_for_eda(train_clean)
 
     # 3.1 Describe every column: distribution, range, missing values
     print("\n" + "=" * 80)
@@ -1200,7 +915,7 @@ def main():
     )
 
     print("\n" + "=" * 80)
-    print("ANALYSIS COMPLETE - Sections 2 and 3")
+    print("ANALYSIS COMPLETE - Section 3")
     print("=" * 80)
     print(f"Outputs saved to: {OUTPUT_DIR}")
     print("  - mutual_information_scores_train.csv")
