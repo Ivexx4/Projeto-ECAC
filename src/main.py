@@ -28,7 +28,8 @@ All experiments honor the project's methodological constraints:
 - Nested CV for hyperparameter selection (k∈{1,3,...,31} × {euclidean,manhattan} × {uniform,distance})
 - Frozen pre-trained feature extractors (PANNs CNN14, all-MiniLM-L6-v2, ResNet-50)
 - Leakage prevention: Arousal/Valence/Moods excluded, nothing fitted on test partition
-- Test partition (409 tracks) frozen until Section 14
+- Test targets and evaluation metrics frozen until Section 14; Section 3.5 reads
+  only test track IDs and artist names for the prescribed overlap audit
 
 Usage:
     python src/main.py

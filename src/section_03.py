@@ -14,14 +14,37 @@ import seaborn as sns
 from sklearn.feature_selection import mutual_info_classif
 from sklearn.preprocessing import LabelEncoder
 
-from common import RESULTS_DIR, TEST_SONGS_CSV, ensure_dirs
+from common import IDENTIFIER_COLS, RESULTS_DIR, TEST_SONGS_CSV, ensure_dirs
 from section_02 import load_data, section_2_3_prior_leakage_suspicion
 
 warnings.filterwarnings("ignore")
 
 OUTPUT_DIR = RESULTS_DIR
+NUMERIC_EDA_COLUMNS = (
+    "Duration",
+    "ActualYear",
+    "Arousal",
+    "Valence",
+    "Relevance",
+    "Sample",
+    "num_Genres",
+    "num_MoodsAll",
+)
 
 ensure_dirs()
+
+
+def normalize_eda_values(df):
+    """Normalize blank cells and numeric fields for descriptive analysis."""
+    normalized = df.copy()
+    text_columns = normalized.select_dtypes(include=["object", "string"]).columns
+    normalized[text_columns] = normalized[text_columns].replace(
+        r"^\s*$", np.nan, regex=True
+    )
+    for column in NUMERIC_EDA_COLUMNS:
+        if column in normalized.columns:
+            normalized[column] = pd.to_numeric(normalized[column], errors="coerce")
+    return normalized
 
 
 def generate_histograms(df, output_dir):
@@ -31,8 +54,7 @@ def generate_histograms(df, output_dir):
     print("=" * 80)
 
     numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
-    # Exclude target columns and identifier-like numerics
-    exclude = {"Quadrant", "Arousal", "Valence", "Sample"}
+    exclude = {"Quadrant"}
     plot_cols = [c for c in numeric_cols if c not in exclude]
 
     if not plot_cols:
@@ -67,7 +89,7 @@ def generate_histograms(df, output_dir):
 
 
 def generate_mi_bar_chart(mi_df, output_dir, dataset_name="Train"):
-    """Generate sorted bar chart of MI with target (Section 3.3 suggested output)."""
+    """Generate a sorted bar chart of permutation-corrected MI with the target."""
     print("\n" + "=" * 80)
     print(f"GENERATING MI BAR CHART ({dataset_name})")
     print("=" * 80)
@@ -82,9 +104,9 @@ def generate_mi_bar_chart(mi_df, output_dir, dataset_name="Train"):
 
     plt.barh(range(len(plot_df)), plot_df["mi_nats"], color=colors, edgecolor="black")
     plt.yticks(range(len(plot_df)), plot_df["column"])
-    plt.xlabel("Mutual Information (nats)")
+    plt.xlabel("Permutation-corrected MI (nats)")
     plt.title(
-        f"MI with Quadrant - Sorted ({dataset_name} Partition, N={len(plot_df)} columns)"
+        f"Corrected MI with Quadrant ({dataset_name}, N={len(plot_df)} columns)"
     )
     plt.gca().invert_yaxis()
 
@@ -100,7 +122,7 @@ def generate_mi_bar_chart(mi_df, output_dir, dataset_name="Train"):
     legend_elements = [
         Patch(facecolor="steelblue", edgecolor="black", label="Metadata feature"),
         Patch(
-            facecolor="red", edgecolor="black", label="Identifier (spuriously high MI)"
+            facecolor="red", edgecolor="black", label="Identifier (not a predictor)"
         ),
     ]
     plt.legend(handles=legend_elements, loc="lower right")
@@ -129,7 +151,9 @@ def split_train_test(merged):
 
     # Split on Audio_Song
     is_test = merged_dedup["Audio_Song"].isin(test_audio_ids)
-    test_df = merged_dedup[is_test].copy()
+    test_df = merged_dedup[is_test].drop(
+        columns=["Quadrant", "Arousal", "Valence"], errors="ignore"
+    ).copy()
     train_df = merged_dedup[~is_test].copy()
 
     print(
@@ -137,9 +161,6 @@ def split_train_test(merged):
     )
     print(
         f"Train partition: {len(train_df)} rows, {train_df['Audio_Song'].nunique()} unique tracks"
-    )
-    print(
-        f"Test Quadrant distribution:\n{test_df['Quadrant'].value_counts().sort_index()}"
     )
     print(
         f"Train Quadrant distribution:\n{train_df['Quadrant'].value_counts().sort_index()}"
@@ -150,7 +171,7 @@ def split_train_test(merged):
 
 def prepare_duration_for_eda(df):
     """Create the preliminary duration values used by Section 3 analysis."""
-    dur = df["Duration"].copy()
+    dur = pd.to_numeric(df["Duration"], errors="coerce")
     # -1 is sentinel for missing
     dur = dur.replace(-1, np.nan)
     # Values > 5000 are likely milliseconds (5000ms = 5s, but tracks are ~200s)
@@ -240,14 +261,15 @@ def check_semantic_mismatches(df):
 
     # Duration: should be seconds > 0, but has negatives and huge values
     if "Duration" in df.columns:
-        dur = df["Duration"].dropna()
-        neg = (dur < 0).sum()
-        huge = (dur > 1000).sum()
-        huge_pct = huge / len(dur) * 100
-        if neg > 0 or huge_pct > 1:
-            issues.append(
-                f"Duration: {neg} negative values, {huge} values >1000s ({huge_pct:.1f}%) - likely mixed units (ms vs s)"
-            )
+        dur = pd.to_numeric(df["Duration"], errors="coerce").dropna()
+        if not dur.empty:
+            neg = (dur < 0).sum()
+            huge = (dur > 1000).sum()
+            huge_pct = huge / len(dur) * 100
+            if neg > 0 or huge_pct > 1:
+                issues.append(
+                    f"Duration: {neg} negative values, {huge} values >1000s ({huge_pct:.1f}%) - likely mixed units (ms vs s)"
+                )
 
     # Year/LowestYear: mixed formats
     for col in ["Year", "LowestYear"]:
@@ -260,7 +282,8 @@ def check_semantic_mismatches(df):
 
     # ActualYear: 9999 placeholder
     if "ActualYear" in df.columns:
-        n_9999 = (df["ActualYear"] == 9999).sum()
+        actual_year = pd.to_numeric(df["ActualYear"], errors="coerce")
+        n_9999 = (actual_year == 9999).sum()
         if n_9999 > 0:
             issues.append(
                 f"ActualYear: {n_9999} rows have value 9999 (placeholder for unknown)"
@@ -342,7 +365,7 @@ def check_semantic_mismatches(df):
 
 
 def compute_mutual_information(df, target_col="Quadrant"):
-    """Compute MI between each column and Quadrant target."""
+    """Compute permutation-corrected MI between each column and the target."""
     print("\n" + "=" * 80)
     print("4. MUTUAL INFORMATION WITH QUADRANT (target)")
     print("=" * 80)
@@ -364,17 +387,10 @@ def compute_mutual_information(df, target_col="Quadrant"):
     target_probs = pd.Series(y).value_counts(normalize=True).sort_index()
     target_entropy = entropy(target_probs, base=np.e)
     print(f"  Target entropy H(Y): {target_entropy:.3f} nats")
+    print("  MI uses the same 100-permutation null correction for every column.")
 
     # Identifier columns that are essentially unique (high cardinality = spuriously high MI)
-    identifier_cols = {
-        "Audio_Song",
-        "Lyric_Song",
-        "AllMusic Id",
-        "Title",
-        "SampleURL",
-        "AppearancesTrackIDs",
-        "AppearancesAlbumIDs",
-    }
+    identifier_cols = set(IDENTIFIER_COLS)
 
     mi_results = []
 
@@ -386,38 +402,38 @@ def compute_mutual_information(df, target_col="Quadrant"):
 
         try:
             if pd.api.types.is_numeric_dtype(df[col]):
-                # Numeric column
                 X = df[col].fillna(df[col].median()).values.reshape(-1, 1)
-                mi = mutual_info_classif(X, y, random_state=42, n_neighbors=3)[0]
+                discrete_features = False
                 col_type = "numeric"
             else:
-                # Categorical column - label encode
-                X = df[col].fillna("MISSING").astype(str)
-                le = LabelEncoder()
-                X_encoded = le.fit_transform(X).reshape(-1, 1)
-
-                # Permutation-based null correction for cardinality/overfitting
-                # Calculate MI for the real target
-                mi = mutual_info_classif(
-                    X_encoded, y, random_state=42, n_neighbors=3, discrete_features=True
-                )[0]
-
-                # Estimate null MI via target permutation (baseline)
-                null_mi_scores = []
-                rng = np.random.default_rng(seed=100)
-                for _ in range(100):  # 100 permutations
-                    y_perm = rng.permutation(y)
-                    null_mi = mutual_info_classif(
-                        X_encoded,
-                        y_perm,
-                        random_state=42,
-                        n_neighbors=3,
-                        discrete_features=True,
-                    )[0]
-                    null_mi_scores.append(null_mi)
-
-                mi = max(0, mi - np.mean(null_mi_scores))
+                X = LabelEncoder().fit_transform(
+                    df[col].fillna("MISSING").astype(str)
+                ).reshape(-1, 1)
+                discrete_features = True
                 col_type = "categorical"
+
+            mi = mutual_info_classif(
+                X,
+                y,
+                random_state=42,
+                n_neighbors=3,
+                discrete_features=discrete_features,
+            )[0]
+
+            null_mi_scores = []
+            rng = np.random.default_rng(seed=100)
+            for _ in range(100):
+                y_perm = rng.permutation(y)
+                null_mi = mutual_info_classif(
+                    X,
+                    y_perm,
+                    random_state=42,
+                    n_neighbors=3,
+                    discrete_features=discrete_features,
+                )[0]
+                null_mi_scores.append(null_mi)
+
+            mi = max(0, mi - np.mean(null_mi_scores))
 
             mi_results.append(
                 {
@@ -486,14 +502,15 @@ def quadrant_continuous_stats(df):
     available = [c for c in continuous_cols if c in df.columns]
 
     if available:
-        stats = df.groupby("Quadrant")[available].mean()
+        numeric = df[available].apply(pd.to_numeric, errors="coerce")
+        stats = numeric.groupby(df["Quadrant"]).mean()
         print(stats.round(3).to_string())
 
     # Also show Arousal/Valence ranges per quadrant
     if "Arousal" in df.columns and "Valence" in df.columns:
         print("\nArousal/Valence ranges per quadrant:")
         for q in sorted(df["Quadrant"].unique()):
-            subset = df[df["Quadrant"] == q]
+            subset = numeric.loc[df["Quadrant"] == q]
             print(
                 f"  {q}: Arousal [{subset['Arousal'].min():.3f}, {subset['Arousal'].max():.3f}] "
                 f"| Valence [{subset['Valence'].min():.3f}, {subset['Valence'].max():.3f}]"
@@ -608,6 +625,7 @@ def generate_correlation_plots(train_df, output_dir):
     plot_df = train_df[available + ["Quadrant"]].copy()
     if "Duration" in plot_df.columns:
         plot_df["Duration"] = prepare_duration_for_eda(plot_df)
+    plot_df[available] = plot_df[available].apply(pd.to_numeric, errors="coerce")
 
     # 1. Correlation matrix
     plt.figure(figsize=(8, 6))
@@ -650,110 +668,107 @@ def generate_correlation_plots(train_df, output_dir):
 
 
 def emit_column_summary_tex(
-    train_clean: pd.DataFrame, full_clean: pd.DataFrame, out_path: Path
+    train: pd.DataFrame, mi_results: pd.DataFrame, out_path: Path
 ) -> None:
-    """Generate tab_column_summary.tex with per-column descriptive stats.
+    """Write a train-only profile for every column, including target association."""
+    mi_by_column = mi_results.set_index("column").to_dict("index")
+    replacements = {
+        "\\": r"\textbackslash{}",
+        "&": r"\&",
+        "%": r"\%",
+        "$": r"\$",
+        "#": r"\#",
+        "_": r"\_",
+        "{": r"\{",
+        "}": r"\}",
+        "~": r"\textasciitilde{}",
+        "^": r"\textasciicircum{}",
+    }
 
-    Writes a table* environment with per-column min/median/IQR on train (N=914)
-    and full clean corpus (N=1323), side by side. Consistent with §3.1 prose
-    values and the "30 columns (27 original + 3 derived)" claim.
-    """
+    def escape_latex(value):
+        return "".join(replacements.get(char, char) for char in str(value))
 
-    # Columns to report: all columns present in train_clean
-    all_cols = list(train_clean.columns)
+    def summary_for(column):
+        values = train[column].dropna()
+        if values.empty:
+            return "--"
+        if pd.api.types.is_numeric_dtype(train[column]):
+            values = values.astype(float)
+            q1, q3 = values.quantile([0.25, 0.75])
+            return (
+                f"min={values.min():.3g}; median={values.median():.3g}; "
+                f"IQR={q3 - q1:.3g}; max={values.max():.3g}"
+            )
+        counts = values.value_counts()
+        mode = str(counts.index[0])
+        if len(mode) > 28:
+            mode = mode[:25] + "..."
+        return f"mode={mode} (n={int(counts.iloc[0])})"
 
-    def compute_stats(df, n):
-        """Return dict: col -> {min, median, iqr} for numeric cols."""
-        stats = {}
-        for col in all_cols:
-            if col not in df.columns:
-                continue
-            col_data = df[col].dropna()
-            if len(col_data) == 0:
-                continue
-            null_pct = df[col].isnull().sum() / n * 100
-            unique = col_data.nunique()
-            if pd.api.types.is_numeric_dtype(col_data):
-                stats[col] = {
-                    "min": float(col_data.min()),
-                    "median": float(col_data.median()),
-                    "iqr": float(col_data.quantile(0.75) - col_data.quantile(0.25)),
-                    "null_pct": null_pct,
-                    "unique": unique,
-                }
-        return stats
+    lines = [
+        r"\begin{table*}[htbp]",
+        r"    \centering",
+        r"    \scriptsize",
+        r"    \caption{Type, missingness, distribution summary, and training-only mutual information with the quadrant target ($N=914$). MI is corrected against 100 target permutations for every column. Numeric summaries report range, median, and IQR; categorical summaries report the mode.}",
+        r"    \label{tab:column_summary}",
+        r"    \resizebox{\textwidth}{!}{",
+        r"    \begin{tabular}{l l r r p{5.3cm} r r}",
+        r"        \toprule",
+        r"        \textbf{Column} & \textbf{Type} & \textbf{Missing} & "
+        r"\textbf{Unique} & \textbf{Distribution / range} & "
+        r"\textbf{MI (nats)} & \textbf{\% $H(Y)$} \\",
+        r"        \midrule",
+    ]
 
-    train_stats = compute_stats(train_clean, len(train_clean))
-    full_stats = compute_stats(full_clean, len(full_clean))
-
-    # Build LaTeX table*
-    lines = []
-    lines.append(r"\begin{table*}[t]")
-    lines.append(r"    \centering")
-    lines.append(r"    \footnotesize")
-    lines.append(
-        r"    \caption{Per-column descriptive statistics for the ECAC corpus,}"
-    )
-    lines.append(r"    \label{tab:column_summary}")
-    lines.append(r"    \begin{tabular}{l l r r r r r r}")
-    lines.append(r"        \toprule")
-    lines.append(
-        r"        \textbf{Column} & \textbf{Type} & \multicolumn{3}{c}{\textbf{Train} ($N=914$)} & \multicolumn{3}{c}{\textbf{Full clean} ($N=1323$)} \\"
-    )
-    lines.append(r"        & & Min & Median & IQR & Min & Median & IQR \\")
-    lines.append(r"        \midrule")
-
-    for col in all_cols:
-        if col not in train_stats and col not in full_stats:
-            continue
-
-        # Determine type tag
-        if col in {"Duration_Clean", "ActualYear_Clean"}:
-            type_tag = "cleaned"
-        elif col in {"Arousal", "Valence"}:
-            type_tag = "derived"
-        elif col in {"Duration", "ActualYear", "Relevance", "Year", "LowestYear"}:
-            type_tag = "raw"
+    for column in train.columns:
+        values = train[column]
+        if column == "Quadrant":
+            column_type = "target"
+        elif column in {"Arousal", "Valence"}:
+            column_type = "target axis"
+        elif column in IDENTIFIER_COLS:
+            column_type = "identifier"
+        elif pd.api.types.is_numeric_dtype(values):
+            column_type = "numeric"
         else:
-            type_tag = "other"
+            column_type = "categorical"
 
-        def fmt(v):
-            if v is None:
-                return "--"
-            if isinstance(v, float) and v == int(v):
-                return f"{int(v):d}"
-            return f"{v:.1f}"
-
-        ts = train_stats.get(col, {})
-        fs = full_stats.get(col, {})
-
-        train_min = fmt(ts.get("min"))
-        train_median = fmt(ts.get("median"))
-        train_iqr = fmt(ts.get("iqr"))
-        full_min = fmt(fs.get("min"))
-        full_median = fmt(fs.get("median"))
-        full_iqr = fmt(fs.get("iqr"))
+        mi = mi_by_column.get(column)
+        mi_nats = "--" if mi is None or pd.isna(mi["mi_nats"]) else f"{mi['mi_nats']:.3f}"
+        mi_pct = (
+            "--"
+            if mi is None or pd.isna(mi["mi_pct_H"])
+            else f"{mi['mi_pct_H']:.1f}\\%"
+        )
+        if column == "Quadrant":
+            mi_nats = mi_pct = "--"
 
         lines.append(
-            r"        {} & {} & {} & {} & {} & {} & {} & {} \\".format(
-                col.replace("_", r"\_"),
-                type_tag,
-                train_min,
-                train_median,
-                train_iqr,
-                full_min,
-                full_median,
-                full_iqr,
+            "        "
+            + " & ".join(
+                [
+                    escape_latex(column),
+                    column_type,
+                    f"{values.isna().mean() * 100:.1f}\\%",
+                    str(values.nunique(dropna=True)),
+                    escape_latex(summary_for(column)),
+                    mi_nats,
+                    mi_pct,
+                ]
             )
+            + r" \\"
         )
 
-    lines.append(r"        \bottomrule")
-    lines.append(r"    \end{tabular}")
-    lines.append(r"\end{table*}")
+    lines.extend(
+        [
+            r"        \bottomrule",
+            r"    \end{tabular}}",
+            r"\end{table*}",
+        ]
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"  Wrote: {out_path}")
 
 
@@ -773,16 +788,8 @@ def main():
     # Split train/test FIRST (with deduplication)
     train_df, test_df = split_train_test(merged)
 
-    # Also create full clean corpus (deduplicated merged)
-    full_clean = merged.drop_duplicates(subset="Audio_Song", keep="first").reset_index(
-        drop=True
-    )
-    full_clean["Duration_Clean"] = prepare_duration_for_eda(full_clean)
-    full_clean["ActualYear_Clean"] = prepare_actual_year_for_eda(full_clean)
-    print(f"Clean corpus (full): {len(full_clean)} unique tracks")
-
-    # Clean key columns for train analysis
-    train_clean = train_df.copy()
+    # Keep empirical summaries inside the training partition.
+    train_clean = normalize_eda_values(train_df)
     train_clean["Duration_Clean"] = prepare_duration_for_eda(train_clean)
     train_clean["ActualYear_Clean"] = prepare_actual_year_for_eda(train_clean)
 
@@ -806,13 +813,6 @@ def main():
     print("=" * 80)
     mi_df_train, target_entropy_train = compute_mutual_information(train_clean)
     generate_mi_bar_chart(mi_df_train, OUTPUT_DIR, "Train")
-
-    # 3.3b Mutual Information on FULL CLEAN CORPUS (for comparison with LaTeX)
-    print("\n" + "=" * 80)
-    print("SECTION 3.3b: MUTUAL INFORMATION WITH QUADRANT (Clean Corpus, N=1323)")
-    print("=" * 80)
-    mi_df_full, target_entropy_full = compute_mutual_information(full_clean)
-    generate_mi_bar_chart(mi_df_full, OUTPUT_DIR, "FullClean")
 
     # 3.4 Compare 3.3 with the list of 2.3
     print("\n" + "=" * 80)
@@ -856,11 +856,16 @@ def main():
         and mi_df_train_clean[mi_df_train_clean["column"] == col].iloc[0]["mi_pct_H"]
         > 50
     )
+    critical_count = len(prior_suspicion["critical"])
+    documented_pct = 100 if critical_count else 0
+    confirmed_pct = critical_confirmed / critical_count * 100 if critical_count else 0
     print(
-        f"\nCritical suspicion confirmed: {critical_confirmed}/{len(prior_suspicion['critical'])} columns"
+        f"\nCritical candidates recorded before analysis: "
+        f"{critical_count}/{critical_count} ({documented_pct:.0f}%)"
     )
     print(
-        f"Proportion of leakage identifiable by documentation alone: {critical_confirmed / len(prior_suspicion['critical']) * 100:.0f}%"
+        f"Critical candidates above 50% corrected MI: "
+        f"{critical_confirmed}/{critical_count} ({confirmed_pct:.0f}%)"
     )
 
     # 3.5 How many songs does each artist have? How many test songs share an artist with the rest of the data?
@@ -879,11 +884,6 @@ def main():
         mi_output = OUTPUT_DIR / "mutual_information_scores_train.csv"
         mi_df_train.to_csv(mi_output, index=False)
         print(f"\nMI scores (train) saved to: {mi_output}")
-
-    if mi_df_full is not None:
-        mi_output_full = OUTPUT_DIR / "mutual_information_scores_full.csv"
-        mi_df_full.to_csv(mi_output_full, index=False)
-        print(f"MI scores (full clean) saved to: {mi_output_full}")
 
     # Save artist stats
     artist_output = OUTPUT_DIR / "artist_overlap_stats.csv"
@@ -910,7 +910,7 @@ def main():
     print("=" * 80)
     emit_column_summary_tex(
         train_clean,
-        full_clean,
+        mi_df_train,
         OUTPUT_DIR / ".." / "report" / "tables" / "tab_column_summary.tex",
     )
 
@@ -919,13 +919,11 @@ def main():
     print("=" * 80)
     print(f"Outputs saved to: {OUTPUT_DIR}")
     print("  - mutual_information_scores_train.csv")
-    print("  - mutual_information_scores_full.csv")
     print("  - artist_overlap_stats.csv")
     print("  - correlation_matrix.png")
     print("  - pairwise_scatter_matrix.png")
     print("  - histograms_numeric.png")
     print("  - mi_bar_chart_train.png")
-    print("  - mi_bar_chart_fullclean.png")
 
 
 if __name__ == "__main__":

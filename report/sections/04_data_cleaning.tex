@@ -69,13 +69,13 @@ Imputation statistics are fitted \textbf{strictly on the training partition} ($N
 \end{itemize}
 
 \subsubsection{The Tempting but Incorrect Imputation}
-Imputing \texttt{Duration} by mean or median alone induces a \textbf{negative bias of $-75.78\text{ s}$} (median) or $-67.13\text{ s}$ (mean) under MNAR, flattening long tracks. Table~\ref{tab:imputation_duration} (Section 6.3, audited against the $n=180$ annotated original durations in the \texttt{truth/} directory) confirms:
+Imputing \texttt{Duration} by mean or median alone induces a \textbf{negative bias of $-75.78\text{ s}$} (median) or $-67.13\text{ s}$ (mean) under MNAR, flattening long tracks. Table~\ref{tab:duration_imputation_comparison} (Section 6.3, audited against the $n=180$ annotated original durations in the \texttt{truth/} directory) confirms:
 
 \begin{table}[htbp]
     \centering
     \footnotesize
     \caption{Duration imputation error against the annotated original values ($n=180$; train fold $N=914$, observed pool $n=431$.)}
-    \label{tab:imputation_duration}
+    \label{tab:duration_imputation_comparison}
     \begin{tabular}{l l r r r}
         \toprule
         Method & Estimated value & MAE (s) & RMSE (s) & Bias (s) \\

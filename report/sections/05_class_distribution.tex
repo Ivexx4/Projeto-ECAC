@@ -1,10 +1,10 @@
 \section{Class Distribution}\label{sec:class_distribution}
 
 \subsection{Class Distribution and Imbalance Ratio}\label{subsec:5_1}
-Table~\ref{tab:class_dist} and Figure~\ref{fig:class_dist} quantify the distribution across the 914 training tracks and the total clean corpus ($N=1\,323$ tracks):
+Table~\ref{tab:class_dist} and Figure~\ref{fig:class_dist} compare the 914-track training partition with the full clean corpus ($N=1\,323$, including training and test tracks). In the training partition, $Q_1$ and $Q_3$ account for 78.00\% of tracks together, whereas $Q_4$ is the smallest class at 9.74\%.
 \begin{enumerate}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
-    \item \textbf{Training Partition ($N=914$)}: $Q_1$ comprises 366 tracks ($40.04\%$), $Q_3$ comprises 347 tracks ($37.96\%$), $Q_2$ comprises 112 tracks ($12.25\%$), and $Q_4$ comprises 89 tracks ($9.74\%$);
-    \item \textbf{Imbalance Ratio}: The ratio between the majority class ($Q_1$) and the minority class ($Q_4$) is $\mathbf{4.11 : 1}$ in the training set ($4.04 : 1$ in the global clean corpus, where $Q_1=525$ and $Q_4=130$). This severe imbalance stems from the synthetic subsampling described in \texttt{IMBALANCE.md}.
+    \item \textbf{Training Partition ($N=914$)}: $Q_1$ comprises 366 tracks ($40.04\%$), $Q_3$ 347 ($37.96\%$), $Q_2$ 112 ($12.25\%$), and $Q_4$ 89 ($9.74\%$);
+    \item \textbf{Imbalance Ratio}: The majority-to-minority ratio ($Q_1:Q_4$) is $\mathbf{4.11:1}$ in the training set and $\mathbf{4.04:1}$ in the full clean corpus ($Q_1=525$, $Q_4=130$). These counts describe the observed distribution; they do not by themselves establish its cause.
 \end{enumerate}
 
 \input{tables/tab_class_dist.tex}
@@ -16,8 +16,8 @@ Table~\ref{tab:class_dist} and Figure~\ref{fig:class_dist} quantify the distribu
     \label{fig:class_dist}
 \end{figure}
 
-\subsection{Failure of Conventional Metrics}\label{subsec:5_2}
-Under a $4.11 : 1$ ratio, \textbf{Conventional Accuracy} becomes inoperative: a null model predicting only $Q_1$ reaches $40.04\%$ while scoring $0\%$ on $Q_2$ and $Q_4$, and weighted $F_1$ gives $78\%$ of the weight to $Q_1$ and $Q_3$. It is therefore mandatory to report \textbf{Macro-$F_1$} (unweighted mean of per-class $F_1$) and \textbf{Balanced Accuracy}.
+\subsection{Limitations of Accuracy and Weighted Metrics}\label{subsec:5_2}
+Accuracy alone can be misleading: a classifier that always predicts $Q_1$ reaches $40.04\%$ training accuracy while having zero recall for $Q_2$, $Q_3$, and $Q_4$. Support-weighted $F_1$ can also be dominated by frequent classes; $Q_1$ and $Q_3$ represent 78.00\% of the training tracks. We therefore report \textbf{Macro-$F_1$}, the unweighted mean of the per-class $F_1$ scores, and \textbf{Balanced Accuracy}, the mean per-class recall, alongside accuracy.
 
-\subsection{Performance of the Blind Majority Classifier}\label{subsec:5_3}
-A trivial majority classifier ($y = Q_1$) obtains $\mathbf{40.04\%}$ global accuracy and $\text{Macro-}F_1 = \mathbf{0.1430}$ (precision $0.1001$ and recall $0.2500$ on $Q_1$, zero elsewhere). This is the \textit{blind evaluation floor}: any legitimate pipeline must substantially surpass it to demonstrate real affective learning (Section~\ref{sec:cleaning_evaluation}).
+\subsection{Majority-Class Baseline}\label{subsec:5_3}
+On the training partition, the majority-class baseline ($y=Q_1$ for every track) obtains $\mathbf{40.04\%}$ accuracy and $\text{Macro-}F_1=\mathbf{0.1430}$. For $Q_1$, precision is $0.4004$ and recall is $1.0000$; for $Q_2$--$Q_4$, both are zero. The macro-averaged precision is $0.1001$, and the macro-averaged recall (therefore Balanced Accuracy) is $0.2500$. This is a naive reference, not a cross-validation estimate; model performance should be compared under the same evaluation protocol (Section~\ref{sec:the_classifier}).

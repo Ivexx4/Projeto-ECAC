@@ -1158,6 +1158,26 @@ def find_connected_components(sim_matrix, audio_songs, threshold):
     return duplicate_groups
 
 
+_LATEX_ESCAPE_MAP = str.maketrans(
+    {
+        "&": r"\&",
+        "%": r"\%",
+        "$": r"\$",
+        "#": r"\#",
+        "_": r"\_",
+        "{": r"\{",
+        "}": r"\}",
+        "~": r"\textasciitilde{}",
+        "^": r"\textasciicircum{}",
+        "\\": r"\textbackslash{}",
+    }
+)
+
+
+def _escape_latex_cell(value) -> str:
+    return str(value).translate(_LATEX_ESCAPE_MAP)
+
+
 def generate_required_results():
     print("Starting comprehensive analysis for report requirements...")
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1373,8 +1393,17 @@ def generate_required_results():
         r"        \midrule",
     ]
     for row in duplicate_evidence_data:
+        cells = [
+            row["Evidence Stream"],
+            row["Groups"],
+            row["Agreement (%)"],
+            row["Consensus"],
+            row["Notes"],
+        ]
         tex_lines.append(
-            f"        {row['Evidence Stream']} & {row['Groups']} & {row['Agreement (%)']} & {row['Consensus']} & {row['Notes']} \\\\"
+            "        "
+            + " & ".join(_escape_latex_cell(cell) for cell in cells)
+            + r" \\"
         )
     tex_lines.extend([r"        \bottomrule", r"    \end{tabular}", r"\end{table}", ""])
     (ROOT / "report" / "tables" / "tab_duplicate_evidence.tex").write_text(

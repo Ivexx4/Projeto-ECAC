@@ -7,7 +7,7 @@ Academic project for 4-quadrant music emotion classification (Russell's circumpl
 - **Validation**: 5-fold GroupKFold CV grouped by normalized artist name.
 - **Nested CV**: Outer 5-fold GroupKFold + inner 5-fold GroupKFold for hyperparameter tuning ($k \in \{1, 3, \dots, 31\}$, metric $\in \{\text{euclidean, manhattan}\}$, weights $\in \{\text{uniform, distance}\}$).
 - **Leakage Prevention**: Arousal, Valence, and Moods features strictly excluded; all transformations (imputation, scaling, PCA, LDA) fitted strictly inside each fold.
-- **Partitioning**: Official test partition (409 tracks, held out via `test_songs.csv`) is frozen until Section 14. All training and cross-validation is performed on the 914 training tracks.
+- **Partitioning**: The official test partition (409 tracks, held out via `test_songs.csv`) is reserved for Section 14 evaluation. Section 3.5 reports its artist overlap using metadata only; test targets are not used for empirical feature associations or model development. All training and cross-validation is performed on the 914 training tracks.
 
 ---
 
@@ -101,7 +101,7 @@ python src/main.py
 **Key points:**
 
 - Steps 4 and 5 are **skipped if their output files already exist** (to avoid re-running slow extraction).
-- The test partition (409 tracks in `data/raw/merge_ecac/test_songs.csv`) is **never touched** until Section 14.
+- Test targets and evaluation metrics remain untouched until Section 14. The prescribed Section 3.5 audit uses only test track IDs and artist names to measure artist overlap.
 - All cross-validation uses **GroupKFold by normalized artist name** (seed 42).
 
 ---

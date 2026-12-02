@@ -1,8 +1,11 @@
 """Section 2: data understanding and leakage-risk assessment."""
 
+import pandas as pd
+
 from common import (
     MEDIA_BASE,
     QUADRANTS,
+    TEST_SONGS_CSV,
     load_raw_data,
 )
 
@@ -61,12 +64,12 @@ def section_2_1_column_roles(meta, av, merged):
         role_groups.setdefault(role, []).append(column)
 
     role_labels = {
-        "identifier": "Identifiers (8)",
-        "physical_temporal": "Physical/Temporal Measurements (5)",
-        "psychometric_taxonomic": "Psychometric/Taxonomic (14: 7 tags + 7 weights)",
-        "target": "Target (1)",
-        "target_continuous": "Target Continuous (2: Arousal, Valence)",
-        "administrative": "Target and Administrative (6)",
+        "identifier": "Identifiers",
+        "physical_temporal": "Physical/Temporal Measurements",
+        "psychometric_taxonomic": "Psychometric/Taxonomic Tags and Weights",
+        "target": "Categorical Target",
+        "target_continuous": "Continuous Target Values",
+        "administrative": "Administrative Fields",
     }
 
     for role, columns in role_groups.items():
@@ -103,6 +106,14 @@ def section_2_2_relational_integrity(meta, av, merged):
     print("=" * 80)
 
     print("\n1. Metadata-Target Join (metadata.csv <-> av_values.csv):")
+    print(f"   Metadata rows: {len(meta)}")
+    print(f"   av_values rows: {len(av)}")
+    print(
+        "   Duplicate Audio_Song rows: "
+        f"metadata={int(meta['Audio_Song'].duplicated().sum())}, "
+        f"av_values={int(av['Audio_Song'].duplicated().sum())}"
+    )
+
     meta_audio = set(meta["Audio_Song"].unique())
     av_audio = set(av["Audio_Song"].unique())
 
@@ -112,8 +123,26 @@ def section_2_2_relational_integrity(meta, av, merged):
     print(f"   In metadata only: {len(meta_audio - av_audio)}")
     print(f"   In av_values only: {len(av_audio - meta_audio)}")
 
-    merged_dedup = merged.drop_duplicates(subset="Audio_Song", keep="first")
+    meta_keys = set(zip(meta["Audio_Song"], meta["Lyric_Song"]))
+    av_keys = set(zip(av["Audio_Song"], av["Lyric_Song"]))
+    print(
+        "   Matching (Audio_Song, Lyric_Song) keys: "
+        f"{len(meta_keys & av_keys)}; metadata-only={len(meta_keys - av_keys)}; "
+        f"av_values-only={len(av_keys - meta_keys)}"
+    )
+
+    merged_dedup = merged.drop_duplicates(
+        subset=["Audio_Song", "Lyric_Song"], keep="first"
+    )
     print(f"   Merged (deduplicated): {len(merged_dedup)} unique tracks")
+
+    test_songs = pd.read_csv(TEST_SONGS_CSV)
+    test_ids = set(test_songs["Audio_Song"].dropna().unique())
+    print(
+        "\n   Official test partition: "
+        f"{len(test_songs)} rows, {len(test_ids)} unique tracks, "
+        f"{len(test_ids - meta_audio)} IDs absent from metadata"
+    )
 
     print("\n2. Multimedia Coverage:")
     media_files = {}

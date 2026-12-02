@@ -1,22 +1,44 @@
-\begin{table*}[t]
+\begin{table*}[htbp]
     \centering
-    \footnotesize
-    \caption{Per-column descriptive statistics for the ECAC corpus,}
+    \scriptsize
+    \caption{Type, missingness, distribution summary, and training-only mutual information with the quadrant target ($N=914$). MI is corrected against 100 target permutations for every column. Numeric summaries report range, median, and IQR; categorical summaries report the mode.}
     \label{tab:column_summary}
-    \begin{tabular}{l l r r r r r r}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{l l r r p{5.3cm} r r}
         \toprule
-        \textbf{Column} & \textbf{Type} & \multicolumn{3}{c}{\textbf{Train} ($N=914$)} & \multicolumn{3}{c}{\textbf{Full clean} ($N=1323$)} \\
-        & & Min & Median & IQR & Min & Median & IQR \\
+        \textbf{Column} & \textbf{Type} & \textbf{Missing} & \textbf{Unique} & \textbf{Distribution / range} & \textbf{MI (nats)} & \textbf{\% $H(Y)$} \\
         \midrule
-        Relevance & raw & 1.0 & 1.0 & 0.0 & 1.0 & 1.0 & 0.0 \\
-        Duration & raw & -1 & 197 & 94.5 & -1 & 200 & 96 \\
-        Sample & other & 0 & 1 & 0 & 0 & 1 & 0 \\
-        num\_Genres & other & 0 & 1 & 0.8 & 0 & 1 & 0.8 \\
-        num\_MoodsAll & other & 0 & 12.5 & 3.5 & 0 & 12.5 & 3.5 \\
-        Arousal & derived & 0.1 & 0.5 & 0.2 & 0.1 & 0.5 & 0.2 \\
-        Valence & derived & 0.1 & 0.5 & 0.5 & 0.1 & 0.5 & 0.5 \\
-        Duration\_Clean & cleaned & 0 & 193 & 80 & 0 & 196 & 83.2 \\
-        ActualYear\_Clean & cleaned & 0 & 1997 & 21 & 0 & 1996 & 23 \\
+        Audio\_Song & identifier & 0.0\% & 914 & mode=A165 (n=1) & 0.000 & 0.0\% \\
+        Lyric\_Song & identifier & 0.0\% & 914 & mode=L165 (n=1) & 0.000 & 0.0\% \\
+        Quadrant & target & 0.0\% & 4 & mode=Q1 (n=366) & -- & -- \\
+        AllMusic Id & identifier & 0.0\% & 911 & mode=not\_found (n=4) & 0.001 & 0.1\% \\
+        AllMusic Extraction Date & categorical & 0.0\% & 2 & mode=Old (n=843) & 0.000 & 0.0\% \\
+        Artist & identifier & 0.0\% & 655 & mode=Billie Holiday (n=17) & 0.203 & 16.7\% \\
+        Title & identifier & 0.0\% & 898 & mode=Billie's Blues (n=3) & 0.011 & 0.9\% \\
+        Relevance & numeric & 17.2\% & 757 & min=1.01; median=1.04; IQR=0.0191; max=1.84 & 0.209 & 17.2\% \\
+        Year & categorical & 12.5\% & 487 & mode=1983-??-?? (n=10) & 0.083 & 6.8\% \\
+        LowestYear & categorical & 34.4\% & 371 & mode=1994-??-?? (n=8) & 0.070 & 5.8\% \\
+        Duration & numeric & 20.1\% & 272 & min=-1; median=197; IQR=94.5; max=3.67e+05 & 0.030 & 2.5\% \\
+        Moods & categorical & 7.8\% & 731 & mode=Negative,Nervous/Jittery (n=22) & 0.131 & 10.7\% \\
+        MoodsAll & categorical & 2.2\% & 809 & mode=Aggressive,Belligerent,Bo... (n=11) & 0.093 & 7.6\% \\
+        MoodsAllWeights & categorical & 2.5\% & 617 & mode=5,5,5,5,5 (n=39) & 0.133 & 10.9\% \\
+        Genres & categorical & 13.7\% & 116 & mode=Pop/Rock (n=197) & 0.274 & 22.5\% \\
+        GenreWeights & categorical & 2.3\% & 88 & mode=9 (n=302) & 0.091 & 7.5\% \\
+        Themes & categorical & 16.0\% & 628 & mode=Feeling Blue,Hanging Out,... (n=10) & 0.119 & 9.8\% \\
+        ThemeWeights & categorical & 16.0\% & 252 & mode=9,9,9,9 (n=87) & 0.071 & 5.8\% \\
+        Styles & categorical & 8.8\% & 582 & mode=Honky Tonk,Traditional Co... (n=10) & 0.194 & 15.9\% \\
+        StyleWeights & categorical & 8.8\% & 265 & mode=9,9 (n=51) & 0.108 & 8.8\% \\
+        AppearancesTrackIDs & identifier & 11.7\% & 807 & mode=MT0001802307,MT0004761949... (n=1) & 0.000 & 0.0\% \\
+        AppearancesAlbumIDs & identifier & 11.7\% & 780 & mode=MW0000645476 (n=4) & 0.029 & 2.4\% \\
+        Sample & numeric & 7.8\% & 2 & min=0; median=1; IQR=0; max=1 & 0.001 & 0.1\% \\
+        SampleURL & identifier & 8.3\% & 838 & mode=http://rovimusic.rovicorp... (n=1) & 0.002 & 0.2\% \\
+        ActualYear & numeric & 23.1\% & 68 & min=0; median=2e+03; IQR=21; max=1e+04 & 0.044 & 3.6\% \\
+        num\_Genres & numeric & 98.9\% & 3 & min=0; median=1; IQR=0.75; max=2 & 0.005 & 0.4\% \\
+        num\_MoodsAll & numeric & 98.9\% & 8 & min=0; median=12.5; IQR=3.5; max=23 & 0.008 & 0.6\% \\
+        Arousal & target axis & 0.0\% & 269 & min=0.0625; median=0.506; IQR=0.229; max=0.975 & 0.924 & 75.9\% \\
+        Valence & target axis & 0.0\% & 305 & min=0.075; median=0.494; IQR=0.49; max=0.988 & 0.905 & 74.3\% \\
+        Duration\_Clean & numeric & 22.4\% & 236 & min=0; median=193; IQR=80; max=656 & 0.032 & 2.6\% \\
+        ActualYear\_Clean & numeric & 23.9\% & 67 & min=0; median=2e+03; IQR=21; max=2.04e+03 & 0.042 & 3.4\% \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}}
 \end{table*}
