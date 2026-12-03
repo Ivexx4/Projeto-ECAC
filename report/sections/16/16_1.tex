@@ -1,0 +1,11 @@
+\subsection{Final Pipeline in the Base Application}
+\label{subsec:16_1_app}
+
+The base application now loads the frozen Section 14 estimator from
+\texttt{src/base\_app/model.joblib}. The user supplies metadata and may upload
+audio, lyrics, and a cover. The app returns the predicted quadrant, the four
+class probabilities, and their maximum as a confidence score. The probabilities
+are the fitted distance-weighted kNN vote, not a separately calibrated
+probability estimate. The selected FS2 model uses audio and lyrics, but not
+cover-image features; a supplied cover is therefore accepted and reported but
+does not affect the prediction.

@@ -1,0 +1,11 @@
+\subsection{Ten Held-Out Songs Through the Application}
+\label{subsec:16_3_agreement}
+
+Ten test IDs with audio and lyrics files were selected in sorted ID order.
+The deployment check did not load their quadrant labels or compute test
+metrics. It compared each application input vector against the corresponding
+saved Section 14 feature row with an absolute tolerance of $2\times10^{-6}$,
+then compared the application's result with direct inference from the frozen
+Section 14 estimator. All ten predicted quadrants matched.
+
+\input{tables/tab_section16_test_agreement}

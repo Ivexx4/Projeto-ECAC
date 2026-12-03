@@ -1,0 +1,17 @@
+\subsection{Application Contract and Pipeline Changes}
+\label{subsec:16_2_contract}
+
+The application contract is
+\texttt{predict(metadata, audio\_path, lyrics\_path, cover\_path)}, returning a
+quadrant and one probability per class. The prototype's duration/year model
+was replaced with the exact fitted Section 14 estimator. The adapter now
+produces the same 2435 inputs in the same order: Relevance, cleaned duration,
+its missingness flag, 2048 PANNs values, and 384 MiniLM values. The PANNs
+checkpoint hash and MiniLM revision are pinned to those used to create the
+training matrices; embeddings are cached by file content and model version.
+
+The serialized estimator applies its already-fitted median imputation,
+non-centering standardization, adaptive PCA, LDA, and kNN in their original
+order. The application does not fit any step. A small compatibility
+definition for the serialized adaptive PCA transformer is included with the
+app so the same fitted object can be loaded outside the analysis pipeline.
