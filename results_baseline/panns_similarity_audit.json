@@ -1,9 +1,0 @@
-{
-  "total_tracks": 1323,
-  "total_pairs": 874503,
-  "valley_threshold": 0.20500000000000002,
-  "pairs_above_threshold": 874503,
-  "groups_above_threshold": 1,
-  "mean_similarity": 0.7286142618042798,
-  "std_similarity": 0.10400426692328926
-}

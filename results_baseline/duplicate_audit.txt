@@ -1,8 +1,0 @@
-Total rows: 1348
-Duplicates (Artist+Title Norm): 27
-Tracks with qualifiers/parens: 106
-Raw unique artists: 835
-Normalized unique artists: 777
-Artists merged by normalization: 58
-Lyric Hash Duplicates: 56
-Audio Size Duplicates: 1306

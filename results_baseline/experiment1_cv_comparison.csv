@@ -1,3 +1,0 @@
-Protocol,Accuracy_Mean_Pct,Accuracy_Std_Pct,MacroF1_Mean,MacroF1_Std
-StratifiedKFold (Class-Stratified),36.87,1.88,0.29,0.0312
-GroupKFold (Artist-Grouped),40.15,3.3,0.3136,0.0467

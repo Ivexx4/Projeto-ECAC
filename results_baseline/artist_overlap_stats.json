@@ -1,8 +1,0 @@
-{
-  "train_artists_count": 617,
-  "test_artists_count": 271,
-  "shared_artists_count": 111,
-  "test_tracks_sharing_artist": 223,
-  "total_test_tracks": 409,
-  "total_train_tracks": 914
-}

@@ -1,5 +1,0 @@
-method,k,best_metric,best_weights,n_features_kept,macro_f1_mean,macro_f1_std,accuracy_mean,accuracy_std,recall_Q1,recall_Q2,recall_Q3,recall_Q4
-all features (31),9,manhattan,distance,31,0.5248,0.0279,0.6824,0.0112,0.7758,0.4384,0.8221,0.0574
-"MI filter, top 10",3,manhattan,distance,10,0.5309,0.0552,0.6424,0.0616,0.7104,0.5309,0.7428,0.1307
-"RFE(RandomForest), top 10",5,manhattan,distance,10,0.5252,0.0311,0.6776,0.0225,0.7925,0.4431,0.7892,0.059
-"L1-LogReg, top 10",3,manhattan,distance,10,0.5451,0.0277,0.6606,0.0311,0.7292,0.567,0.7617,0.1144
