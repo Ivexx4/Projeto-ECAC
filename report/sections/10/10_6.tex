@@ -1,0 +1,20 @@
+\subsection{No Fitting on the Official Test Partition}
+\label{subsec:10_frozen}
+
+Frozen extraction is separate from data-dependent fitting:
+\begin{enumerate}
+    \item The three pre-trained networks are used as fixed inference functions; no
+    gradients, weight updates, or model selection on this project's test partition
+    are performed. Precomputing an embedding for a media file is a transform, not a
+    fit.
+    \item The engineered measurements use fixed formulas. Their Valence/Arousal
+    association analysis above joins features only to the 914 training tracks (825
+    with covers).
+    \item In the downstream experiments, the official test IDs are used to define
+    the partition, but only the training partition is passed to nested CV. The
+    vectorizer, imputer, scaler, PCA, LDA, and $k$NN estimator are all inside fresh
+    pipelines; nested CV fits them on the relevant training fold and evaluates on
+    that fold's held-out validation split.
+\end{enumerate}
+No official test metric is used for model selection or reported here. The final
+pipeline is evaluated on the held-out test partition once, in Section~14.

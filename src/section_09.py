@@ -54,15 +54,12 @@ untouched; a family that does not alter the features is flagged
 explicitly (no CV run, "no-op" row). C7/F/H do not touch the 4 numeric
 columns and are marked "n/a (não afeta estas colunas)".
 
-Ordering case (Section 9.3): on this dataset the concrete, runnable
-ordering comparison is "impute-then-clean" (= condition (a)) vs
-"clean-then-impute" (= condition (b)): imputing first contaminates the
-fold median (the raw Duration median is pulled by sentinel values
--1/0/9999 and ms values > 5000), so the imputed value is on the wrong
-scale. The infeasible pair "scaled -> imputed" is documented
-analytically: sklearn's StandardScaler rejects NaN inputs, so the
-imputer must always precede the scaler; there is no
-"scale-then-impute" pipeline to run.
+Ordering case (Section 9.3): the experiment compares raw inputs, where
+sentinels and millisecond durations enter the fold-local imputer as
+observations, with cleaned inputs, where invalid values are corrected or
+made missing before imputation. It does not evaluate scaling before
+imputation. In the pinned scikit-learn 1.5.2, StandardScaler preserves NaN
+values; KNeighborsClassifier still requires imputation before fitting.
 
 Decision on lowered steps (Section 9.5): the decision log records, for
 every consecutive stage transition, whether the score dropped, the
@@ -456,22 +453,22 @@ def run_main_experiment(train: pd.DataFrame) -> list:
 
 
 # ============================================================
-# SECTION 9.3: ORDERING CASE (impute-then-clean vs clean-then-impute)
+# SECTION 9.3: ORDERING CASE (raw inputs vs cleaning before imputation)
 # ============================================================
 
 
 def run_ordering_case(train: pd.DataFrame, main_results: list) -> dict:
     """Concrete ordering case on this dataset.
 
-    'impute -> clean' = condition (a): the fold median is computed on the
-    RAW Duration (sentinels -1/0/9999 and ms values > 5000 contaminate
-    it), and cleaning applied afterwards cannot undo what was imputed.
-    'clean -> impute' = condition (b): the median is computed on the
-    CORRECTED Duration, so imputed values are on the correct scale.
+    Raw inputs = condition (a): the fold median is computed from raw
+    Duration values, including sentinels and millisecond values.
+    Clean before imputation = condition (b): invalid values are corrected
+    or made missing before the fold median is computed.
     Both are already run in the main experiment; the paired difference
-    b - a (fold-by-fold) is the ordering effect. The infeasible pair
-    'scaled -> imputed' is documented analytically: StandardScaler
-    rejects NaN, so the imputer must precede the scaler.
+    b - a (fold-by-fold) measures this treatment difference. The
+    scale-before-impute ordering is not evaluated here; in scikit-learn
+    1.5.2 StandardScaler preserves NaNs, while kNN requires imputation
+    before fitting.
 
     Illustrative medians (computed on the full train partition, for
     exposition only — the evaluation itself is the paired CV):
@@ -492,14 +489,14 @@ def run_ordering_case(train: pd.DataFrame, main_results: list) -> dict:
     a, b = main_results[0], main_results[1]
     diff = paired_diff(a, b)
     ordering = {
-        "case": "impute-then-clean vs clean-then-impute (Duration sentinels/ms)",
+        "case": "raw inputs vs cleaning before imputation (Duration sentinels/ms)",
         "impute_then_clean": strip_arrays(a),  # condition (a)
         "clean_then_impute": strip_arrays(b),  # condition (b)
         "paired_diff_clean_minus_impute": diff,
         "medians_full_train_illustrative": medians,
-        "scaled_then_imputed": "infeasible: sklearn StandardScaler rejects NaN; "
-        "the imputer must precede the scaler (documented, "
-        "not run)",
+        "scaled_then_imputed": "not evaluated: scikit-learn 1.5.2 StandardScaler "
+        "preserves NaNs, but KNeighborsClassifier requires imputation "
+        "before fitting",
     }
     return ordering
 
@@ -661,10 +658,10 @@ def build_decision_log(main_results: list) -> list:
     """For every consecutive stage transition: did the score drop, what is
     the verdict, and is the step kept in the final pipeline?
 
-    Decision facts (the final pipeline retains Cleaning + Median
-    Imputation + StandardScaler, condition (d)): no stage is dropped,
-    because kNN/StandardScaler cannot operate on a matrix with missing
-    entries and scaling is the only condition with a real improvement.
+    The final tested condition retains cleaning, median imputation,
+    missingness indicators and StandardScaler. Imputation is required
+    because kNN cannot fit with missing values; scaling balances distance
+    features, although the observed score gains are within fold variability.
     """
     decisions = []
     final_label = "(d) Cleaned + Imputed + Scaled"
@@ -686,21 +683,21 @@ def build_decision_log(main_results: list) -> list:
 
         if curr["label"] == "(b) Cleaned":
             reason = (
-                "cleaning is kept: it removes unit/sentinel defects and is "
-                "prerequisite for correct imputation; the small F1 dip is "
-                "within noise while accuracy rises"
+                "cleaning is kept to correct unit/sentinel defects before "
+                "imputation; the observed metric changes are within fold "
+                "variability"
             )
         elif curr["label"] == "(c) Cleaned + Imputed":
             reason = (
-                "kept: median imputation is present in every pipeline (kNN "
-                "cannot run with NaN); the indicators only document the "
-                "imputation mechanism at (near) zero cost"
+                "kept: median imputation is present in every pipeline because "
+                "kNN cannot fit with NaN; the indicators have no decisive "
+                "incremental score effect in this run"
             )
         else:
             reason = (
-                "kept: the only condition with a real improvement; "
-                "standardization equalizes feature scales for distance "
-                "metrics"
+                "kept: standardization equalizes feature scales for distance "
+                "metrics; its positive score change is within fold "
+                "variability in this run"
             )
 
         decisions.append(
@@ -748,10 +745,10 @@ def main():
 
     cleaned_cv = main_results[1]  # (b) Cleaned — reused for the Full row
 
-    # ---- Ordering case (9.3): impute-then-clean vs clean-then-impute ----
+    # ---- Ordering case (9.3): raw inputs vs clean-before-impute ----
     ordering = run_ordering_case(train, main_results)
-    main_results[0]["ordering_note"] = "impute-then-clean (raw medians contaminated)"
-    main_results[1]["ordering_note"] = "clean-then-impute (cleaned medians)"
+    main_results[0]["ordering_note"] = "raw inputs (sentinels enter imputer)"
+    main_results[1]["ordering_note"] = "clean before fold-local imputation"
 
     # ---- Per-defect-family analysis (9.4) ----
     # Baseline reference = main condition (a) Raw: identical matrix,
@@ -771,7 +768,7 @@ def main():
     df_ordering = pd.DataFrame(
         [
             {
-                "condition": "A: impute-then-clean (= main (a) Raw)",
+                "condition": "A: raw inputs (no cleaning before imputation)",
                 "pipeline_treatment": "raw",
                 "macro_f1_mean": ordering["impute_then_clean"]["macro_f1_mean"],
                 "macro_f1_std": ordering["impute_then_clean"]["macro_f1_std"],
@@ -791,7 +788,7 @@ def main():
                 "contaminated by sentinels -1/0/9999 and ms values > 5000",
             },
             {
-                "condition": "B: clean-then-impute (= main (b) Cleaned)",
+                "condition": "B: cleaned inputs before fold-local imputation",
                 "pipeline_treatment": "raw",
                 "macro_f1_mean": ordering["clean_then_impute"]["macro_f1_mean"],
                 "macro_f1_std": ordering["clean_then_impute"]["macro_f1_std"],
@@ -892,7 +889,7 @@ def main():
     print(f"  Raw Duration median (contaminated):  {med['raw_duration_median']}")
     print(f"  Cleaned Duration median (corrected): {med['cleaned_duration_median']}")
     print(f"  n_sentinel_or_ms_values_in_raw = {med['n_sentinel_or_ms_values_in_raw']}")
-    print(f"  scale-then-impute: {ordering['scaled_then_imputed']}")
+    print(f"  scale/imputation order: {ordering['scaled_then_imputed']}")
 
     print("\n" + "=" * 70)
     print("SUMMARY: DEFECT FAMILIES (9.4)")

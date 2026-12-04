@@ -1,0 +1,10 @@
+\subsection{Which Estimate Matches the Test Partition?}\label{subsec:8_3}
+
+The test partition was sampled by track, not artist. Exactly 200/409 test
+tracks ($48.90\%$) share an artist with training, or 223/409 ($54.52\%$) after
+normalization (Section~\ref{subsec:3_5}). Its split design is closer to
+StratifiedKFold than to artist-disjoint GroupKFold.
+
+This correspondence does not imply identical estimates: the test sample is
+finite and includes seen and unseen artists. Labels remain reserved for
+Section~14.

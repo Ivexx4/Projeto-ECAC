@@ -115,6 +115,10 @@ def test_nested_cv_returns_recall_for_all_target_classes():
     assert recall_mean.shape == (3,)
     assert recall_std.shape == (3,)
     assert results["fold_f1"].shape == (5,)
+    assert results["fold_confusion"].shape == (5, 3, 3)
+    np.testing.assert_array_equal(
+        results["fold_confusion"].sum(axis=(1, 2)), np.full(5, 20)
+    )
 
 
 if __name__ == "__main__":

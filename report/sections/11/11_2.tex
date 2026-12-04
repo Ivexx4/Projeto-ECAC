@@ -1,0 +1,10 @@
+\subsection{Does the Embedded Model Have to Match $k$NN?}
+\label{subsec:11_2_non_knn_embedded}
+
+No. L1 logistic regression ranks features by fitted coefficients; $k$NN then
+scores the selected subset. Its result measures selection usefulness for $k$NN,
+not logistic-regression accuracy.
+
+Linear and local $k$NN objectives differ, so rankings are model-dependent.
+Here L1 gives the highest Macro-F1 ($0.5451$), but fold variation and one
+comparison do not establish general irrelevance of the mismatch.

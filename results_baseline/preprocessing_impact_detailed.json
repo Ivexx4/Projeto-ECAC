@@ -53,7 +53,7 @@
       "acc_diff_std": NaN,
       "f1_diff_sig": NaN,
       "acc_diff_sig": NaN,
-      "ordering_note": "impute-then-clean (raw medians contaminated)"
+      "ordering_note": "raw inputs (sentinels enter imputer)"
     },
     {
       "label": "(b) Cleaned",
@@ -108,7 +108,7 @@
       "acc_diff_std": 1.7757460993739822,
       "f1_diff_sig": "noise",
       "acc_diff_sig": "noise",
-      "ordering_note": "clean-then-impute (cleaned medians)"
+      "ordering_note": "clean before fold-local imputation"
     },
     {
       "label": "(c) Cleaned + Imputed",
@@ -793,10 +793,10 @@
     "acc_diff_std": NaN,
     "f1_diff_sig": NaN,
     "acc_diff_sig": NaN,
-    "ordering_note": "impute-then-clean (raw medians contaminated)"
+    "ordering_note": "raw inputs (sentinels enter imputer)"
   },
   "ordering_case": {
-    "case": "impute-then-clean vs clean-then-impute (Duration sentinels/ms)",
+    "case": "raw inputs vs cleaning before imputation (Duration sentinels/ms)",
     "impute_then_clean": {
       "label": "(a) Raw",
       "pipeline_treatment": "raw",
@@ -920,7 +920,7 @@
       "n_raw_nan": 184,
       "n_cleaned_nan": 272
     },
-    "scaled_then_imputed": "infeasible: sklearn StandardScaler rejects NaN; the imputer must precede the scaler (documented, not run)"
+    "scaled_then_imputed": "not evaluated: scikit-learn 1.5.2 StandardScaler preserves NaNs, but KNeighborsClassifier requires imputation before fitting"
   },
   "decision_log_9_5": [
     {
@@ -936,7 +936,7 @@
       "score_lowered_noise": true,
       "kept_in_final_pipeline": true,
       "final_pipeline_condition": "(d) Cleaned + Imputed + Scaled",
-      "reason": "cleaning is kept: it removes unit/sentinel defects and is prerequisite for correct imputation; the small F1 dip is within noise while accuracy rises"
+      "reason": "cleaning is kept to correct unit/sentinel defects before imputation; the observed metric changes are within fold variability"
     },
     {
       "from": "(b) Cleaned",
@@ -951,7 +951,7 @@
       "score_lowered_noise": false,
       "kept_in_final_pipeline": true,
       "final_pipeline_condition": "(d) Cleaned + Imputed + Scaled",
-      "reason": "kept: median imputation is present in every pipeline (kNN cannot run with NaN); the indicators only document the imputation mechanism at (near) zero cost"
+      "reason": "kept: median imputation is present in every pipeline because kNN cannot fit with NaN; the indicators have no decisive incremental score effect in this run"
     },
     {
       "from": "(c) Cleaned + Imputed",
@@ -966,7 +966,7 @@
       "score_lowered_noise": false,
       "kept_in_final_pipeline": true,
       "final_pipeline_condition": "(d) Cleaned + Imputed + Scaled",
-      "reason": "kept: the only condition with a real improvement; standardization equalizes feature scales for distance metrics"
+      "reason": "kept: standardization equalizes feature scales for distance metrics; its positive score change is within fold variability in this run"
     }
   ],
   "grid_size": 64,

@@ -1,0 +1,14 @@
+\subsection{Leakage from Resampling Before Cross-Validation}
+\label{subsec:13_4_leakage}
+
+The valid estimate applies SMOTE inside inner training folds after imputation.
+The invalid diagnostic includes outer validation rows and labels before
+resampling, holding hyperparameters fixed. It isolates leakage with artist
+grouping and is not a performance estimate.
+
+\input{tables/tab_section13_leakage}
+
+The leaky diagnostic reaches Macro-$F_1=0.450\pm0.039$, versus
+$0.304\pm0.033$ for fold-local SMOTE, an increase of 0.145. It is higher in
+every outer fold. Synthetic points encode validation observations and labels;
+only fold-local SMOTE is valid.

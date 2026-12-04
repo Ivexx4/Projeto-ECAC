@@ -1,30 +1,6 @@
 \section{The Classifier}\label{sec:the_classifier}
 
-\subsection{Simplest Possible Pipeline}\label{subsec:7_1}
-As prescribed by the \textit{Project Brief}, the elemental end-to-end pipeline was constructed without scaling or engineering:
-\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
-    \item \textbf{Features Used}: the numerical columns of \textit{metadata.csv} read as they are (\texttt{Duration}, \texttt{ActualYear}, \texttt{LowestYear}, \texttt{Relevance}, \texttt{Sample}, \texttt{num\_Genres}, \texttt{num\_MoodsAll});
-    \item \textbf{Imputation}: simple median computed strictly within each fold's training partition (\texttt{SimpleImputer} as a Pipeline step, leak-free);
-    \item \textbf{Scaling}: None (preserving raw physical quantities in seconds, years, and scores);
-    \item \textbf{Algorithm and Protocol}: $k$-Nearest Neighbors ($k\text{NN}$), evaluated via 5-fold stratified cross-validation by class (\texttt{StratifiedKFold}, compared against artist grouping in Section~\ref{sec:validation_protocol}) on the 914 tracks outside the test partition.
-\end{enumerate}
-\noindent Note that \texttt{num\_Genres} and \texttt{num\_MoodsAll} are missing for 904 of the 914 training tracks, so after the in-fold median imputation they contribute (nearly) constant columns that $k\text{NN}$ effectively discounts; they are retained only to keep the hyperparameter grid uniform across all conditions.
-
-\subsection{Performance with $k=5$ and Grid-Optimized $k$}\label{subsec:7_2}
-\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
-    \item \textbf{Fixed Configuration $k=5$ (Euclidean, Uniform)}:
-    $\text{Accuracy} = \mathbf{39.93\%} \pm 1.48\%$, $\text{Macro-}F_1 = \mathbf{0.2657} \pm 0.0117$;
-    \item \textbf{Correctly Chosen Hyperparameters} (nested grid $k \in \{1, 3, \dots, 31\}$, Euclidean/Manhattan metrics, uniform/distance weights; 64 combinations):
-    $\text{Accuracy} = \mathbf{36.87\%} \pm 1.88\%$, $\text{Macro-}F_1 = \mathbf{0.2900} \pm 0.0312$ (selecting varying $k$, metric, and weights per fold: predominantly Manhattan metric with distance weighting);
-    \item \textbf{Conclusion from the new numbers}: reading the raw metadata as-is (instead of the imputed \texttt{Duration\_Clean} baseline) \emph{lowers} the fixed-$k$ accuracy ($39.93\%$ vs.\ the earlier $41.03\%$) and lowers the Macro-$F_1$ of the $k{=}5$ setting ($0.2657$ vs.\ $0.2782$), while the nested estimate holds almost steady on Macro-$F_1$ ($0.2900$ vs.\ $0.2896$) at a \emph{lower} accuracy ($36.87\%$ vs.\ $37.85\%$). As before, the tuned configuration trades gross hit rate for minority-quadrant sensitivity: Macro-$F_1$ rises by $+0.0243$ over the fixed $k{=}5$ estimate while Accuracy drops by $-3.06$ points, because accuracy is dominated by the voluminous classes $Q_1$ and $Q_3$ (78\% of the corpus).
-\end{enumerate}
-
-\subsection{Risk of Choosing $k$ on the Reported Folds Themselves}\label{subsec:7_3}
-Choosing $k$ on the same folds that are reported introduces an \textbf{optimistic selection bias}: $k$ memorizes the idiosyncrasy of those five splits and does not survive the independent test partition. It must therefore be chosen strictly via nested cross-validation or on the internal training partition of each fold.
-
-Evidence from this dataset: when hyperparameters are selected on the full 914 tracks via \texttt{GridSearchCV} (using the same 5 folds for both selection and evaluation), the reported Macro-$F_1$ is $\mathbf{0.3239} \pm 0.0437$ (Accuracy $40.92\% \pm 2.15\%$), compared to the properly nested estimate of $\mathbf{0.2900} \pm 0.0312$ (Accuracy $36.87\% \pm 1.88\%$). The \textbf{selection bias} amounts to $+0.0338$ in Macro-$F_1$ ($+3.38$ points) and $+4.05\%$ in Accuracy. The \texttt{GridSearchCV.best\_score\_} (optimistic inner-CV estimate) reports $0.3239$, further inflating the apparent performance.
-
-\subsection{Shift of the Optimal $k$ and Space Topology}\label{subsec:7_4}
-When a methodological intervention (sentinel cleaning in Section~\ref{sec:cleaning} or scaling in Section~\ref{sec:effect_of_preprocessing}) shifts the optimal $k$, a shift toward a \textbf{smaller $k$} ($k=3$) indicates a metrically purer neighborhood enabling fine boundaries, whereas a shift toward a \textbf{larger $k$} ($k \ge 11$) signals noisy class overlap requiring stronger stochastic aggregation.
-
-A concrete case from these results (\texttt{classifier\_stats.json}, \texttt{experiment1\_detailed.json}): in the nested \texttt{StratifiedKFold} estimate of \ref{subsec:7_2}, the five outer folds selected $k \in \{3, 3, 5, 1, 3\}$ --- predominantly small $k$ under Manhattan geometry, with fold 4 selecting $k{=}1$ (Accuracy $0.3825$ on that fold): the raw-metadata neighborhoods are locally clean enough that a single nearest neighbor suffices. When the 2048-dimensional PANNs audio embeddings are stacked onto the metadata features and the same selection is repeated (Table~\ref{tab:experiment1_cv_audio}), the per-fold optimum polarizes: under \texttt{StratifiedKFold} four of the five folds settle at $k{=}1$ (uniform weighting) with one fold at $k{=}5$ (distance weighting), while under \texttt{GroupKFold} --- where artists are withheld from the fold's training partition --- three folds keep $k{=}1$ (uniform) and two jump to $k{=}11$ and $k{=}15$ (distance weighting). That jump toward larger $k$ is precisely the noisy-overlap signature described above: in the cold-start regime the higher-dimensional acoustic space mixes class neighborhoods, so the classifier must aggregate over many more neighbors --- without changing the underlying geometry choice (Manhattan throughout).
+\input{sections/07/7_1}
+\input{sections/07/7_2}
+\input{sections/07/7_3}
+\input{sections/07/7_4}

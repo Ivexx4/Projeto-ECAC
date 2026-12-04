@@ -1,0 +1,15 @@
+\subsection{Input Forms and Information Lost}
+\label{subsec:10_inputs}
+
+\begin{itemize}
+    \item \textbf{Audio}: mono 32 kHz and 10-second windows; the mean 2048-vector
+    removes timing and phase and is limited to the log-mel frequency range.
+    \item \textbf{Lyrics}: UTF-8 chunks of 256 word-pieces are embedded and
+    weighted by length; averaging removes cross-chunk structure and prosody.
+    \item \textbf{Covers}: RGB resize and $224\times224$ crop discard borders,
+    resolution, and alpha. FS3 uses 825/914 tracks (90.3\%).
+\end{itemize}
+
+The exact preprocessing, model identifiers, and library versions are captured in
+\texttt{results/features/models\_used.json}. The embedding is a compressed,
+task-specific representation rather than a lossless encoding of the source file.

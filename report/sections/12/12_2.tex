@@ -1,0 +1,9 @@
+\subsection{Does the Best Treatment Depend on Representation?}
+\label{subsec:12_2_treatment_by_representation}
+
+LDA is best for all representations: Macro-F1 $0.5638\pm0.0309$ engineered,
+$0.6790\pm0.0407$ learned, and $0.6435\pm0.0533$ joined. PCA beats L1 for
+learned and joined features; L1 beats PCA for engineered features. L1 retains
+coordinates, PCA maximizes variance, and LDA maximizes class separation. The
+same winner does not imply equivalent representations: learned features score
+highest, and adding engineered features does not improve them.

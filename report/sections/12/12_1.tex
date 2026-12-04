@@ -1,0 +1,24 @@
+\subsection{Best Representation, Treatment, and Dimension}
+\label{subsec:12_1_grid_winner}
+
+The grid compares engineered, learned audio/lyrics/cover, and joined features
+using L1 and PCA at 5, 10, 20, and 30 dimensions. LDA uses three dimensions,
+its maximum for four classes. All 825 common training tracks use nested
+normalized-artist \texttt{GroupKFold}.
+
+\input{tables/tab_section12_representation_grid}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/section12_representation_grid.png}
+    \caption{Nested cross-validation Macro-F1 against output dimension for each
+    representation and treatment. LDA has one point because its output is limited
+    to three dimensions.}
+    \label{fig:section12_representation_grid}
+\end{figure}
+
+The best cell is the learned representation reduced to three LDA components:
+Macro-F1 is $0.6790\pm0.0407$, with accuracy $0.7782\pm0.0262$. Its outer-fold
+mean is the highest among the 27 cells. The result is specific to this dataset
+and evaluation protocol; the low Q4 recall (0.2042) also shows that the overall
+score does not imply equally strong performance across all quadrants.

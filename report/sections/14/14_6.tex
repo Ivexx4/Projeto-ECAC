@@ -1,0 +1,12 @@
+\subsection{Comparison with Baselines and Published MERGE Results}
+\label{subsec:14_6_benchmarks}
+
+The majority baseline uses the same test labels
+(Table~\ref{tab:section14_test_metrics}). Section 7 gives nested metadata
+Macro-$F_1=0.2900\pm0.0312$ under StratifiedKFold; Section 8 gives
+$0.3136\pm0.0467$ with artist grouping.
+
+MERGE reports $81.74\%\pm2.69\%$ F1 with 10-by-10 CV and $80.53\%$ on TVT
+\cite{louro2026}. It is contextual: MERGE uses bimodal neural networks,
+different embeddings/splits, while this project uses $k$NN and Macro-$F_1$ on
+409 official test tracks \cite{louro2024}.

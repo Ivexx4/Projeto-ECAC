@@ -1,0 +1,29 @@
+\subsection{Pre-trained Representations}\label{subsec:10_extractors}
+
+Three frozen extractors provide one representation per domain:
+\begin{itemize}
+    \item \textbf{PANNs CNN14}: 2048-dimensional AudioSet activations
+    \cite{kong2020panns,gemmeke2017audioset}.
+    \item \textbf{all-MiniLM-L6-v2}: 384-dimensional text embeddings
+    \cite{reimers2019sentencebert}.
+    \item \textbf{ResNet-50}: 2048-dimensional ImageNet1K\_V2 activations
+    \cite{he2016resnet}.
+\end{itemize}
+Versions and preprocessing are recorded in
+\texttt{results/features/models\_used.json}.
+
+\paragraph{Downstream comparison.}
+Experiments 2--4 compare metadata (FS0), audio (FS1), lyrics (FS2), and covers
+(FS3) using nested five-fold artist GroupKFold. Imputation, scaling, PCA,
+LDA, and $k$NN are fitted inside CV. Full results are in
+Table~\ref{tab:experiment2_4_cv}.
+
+The best CV macro-$F_1$ is 0.3573 for FS0 (LDA, $k=5$), 0.6563 for FS1 (scaled,
+$k=5$), 0.6831 for FS2 (LDA, $k=3$), and 0.6405 for FS3 (LDA, $k=13$). Adding the
+audio block corresponds to a large descriptive increase over the best metadata-only
+result; adding lyrics raises the best mean by a further 0.0268 on the same 914 tracks.
+FS3 uses only 825 tracks with covers, so its score is not a like-for-like comparison
+with FS2's 914-track score. Q4 recall remains weak even for the best configurations
+(0.0507, 0.1502, 0.1825, and 0.0845, respectively). These are cross-validation
+results only; the official test score remains reserved for Section~14.
+\input{tables/tab_experiment2_4_cv}

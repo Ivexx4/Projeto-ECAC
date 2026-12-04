@@ -1,0 +1,33 @@
+\subsection{Column Distributions, Ranges, and Missingness}\label{subsec:3_1}
+Using only the training partition ($N=914$), the profile covers 29 source and
+two derived columns; blank strings are missing, and test targets are unused.
+Table~\ref{tab:column_summary} reports type, missingness, cardinality,
+distribution, and target association. Numeric summaries show range, median,
+and IQR; categorical summaries show the mode and distinct-value count.
+
+\input{tables/tab_column_summary.tex}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/histograms_numeric.png}
+    \caption{Histograms for every numeric field in the training partition, including the continuous target axes and derived EDA values.}
+    \label{fig:numeric_histograms}
+\end{figure}
+
+\begin{figure*}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[height=3.2cm,keepaspectratio]{figures/correlation_matrix.png}
+        \caption{Pearson correlation matrix.}
+        \label{fig:corr_matrix}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.60\textwidth}
+        \centering
+        \includegraphics[height=3.2cm,keepaspectratio]{figures/pairwise_scatter_matrix.png}
+        \caption{Pairwise scatter matrix with marginal densities by quadrant.}
+        \label{fig:pairwise_scatter}
+    \end{subfigure}
+    \caption{Relationships among the continuous columns in the training partition.}
+    \label{fig:correlations_and_scatter}
+\end{figure*}

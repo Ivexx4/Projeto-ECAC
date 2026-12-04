@@ -431,7 +431,7 @@ def run_pretrained_features():
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, LabelEncoder, StandardScaler
 
 # Import centralized config and utilities
 from common import (
@@ -461,6 +461,7 @@ def build_tag_pipeline():
     """
     return Pipeline(
         [
+            ("flatten", FunctionTransformer(np.ravel, validate=False)),
             (
                 "vectorizer",
                 CountVectorizer(
@@ -480,7 +481,7 @@ def run_tag_experiment(df, column_name):
     """Run nested CV for a specific tag column."""
     print(f"\nEvaluating column: {column_name}")
 
-    X = df[column_name].fillna("").astype(str).to_numpy()
+    X = df[column_name].fillna("").astype(str).to_numpy().reshape(-1, 1)
 
     # Encode target labels to integers. KNeighborsClassifier.predict_proba
     # (used when weights='distance') internally casts labels to np.intp,

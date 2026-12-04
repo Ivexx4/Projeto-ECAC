@@ -1,0 +1,45 @@
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Section 12 representation grid. Macro-F1 and runtime are measured
+    over five outer folds; each cell tunes $k$, distance, and neighbour weights
+    in the inner folds.}
+    \label{tab:section12_representation_grid}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{llr r r l r}
+        \toprule
+        Representation & Treatment & $d$ & Macro-F1 & $k$ & Metric / weights & Time (s) \\
+        \midrule
+        Engineered & L1 selection & 5  & $0.5137\pm0.0244$ & 5 & Euclidean / distance & 14.9 \\
+        Engineered & L1 selection & 10 & $0.5308\pm0.0111$ & 3 & Euclidean / distance & 11.8 \\
+        Engineered & L1 selection & 20 & $0.5354\pm0.0191$ & 5 & Manhattan / distance & 11.1 \\
+        Engineered & L1 selection & 30 & $0.5519\pm0.0348$ & 5 & Manhattan / distance & 12.1 \\
+        Engineered & PCA & 5  & $0.4894\pm0.0385$ & 5 & Manhattan / uniform & 9.9 \\
+        Engineered & PCA & 10 & $0.4979\pm0.0320$ & 5 & Manhattan / distance & 10.8 \\
+        Engineered & PCA & 20 & $0.5270\pm0.0155$ & 7 & Euclidean / distance & 10.4 \\
+        Engineered & PCA & 30 & $0.5211\pm0.0265$ & 5 & Manhattan / distance & 9.1 \\
+        Engineered & LDA & 3 & $0.5638\pm0.0309$ & 5 & Manhattan / distance & 10.9 \\
+        \midrule
+        Learned & L1 selection & 5  & $0.5823\pm0.0452$ & 5 & Euclidean / distance & 97.8 \\
+        Learned & L1 selection & 10 & $0.6167\pm0.0285$ & 7 & Manhattan / distance & 92.3 \\
+        Learned & L1 selection & 20 & $0.5941\pm0.0422$ & 7 & Euclidean / distance & 93.7 \\
+        Learned & L1 selection & 30 & $0.6026\pm0.0294$ & 3 & Manhattan / distance & 85.3 \\
+        Learned & PCA & 5  & $0.6254\pm0.0307$ & 7 & Euclidean / distance & 82.3 \\
+        Learned & PCA & 10 & $0.6480\pm0.0388$ & 3 & Euclidean / distance & 82.7 \\
+        Learned & PCA & 20 & $0.6493\pm0.0375$ & 3 & Euclidean / distance & 82.7 \\
+        Learned & PCA & 30 & $0.6540\pm0.0480$ & 3 & Euclidean / distance & 83.0 \\
+        Learned & LDA & 3 & $\mathbf{0.6790\pm0.0407}$ & 7 & Euclidean / uniform & 86.5 \\
+        \midrule
+        Joined & L1 selection & 5  & $0.5137\pm0.0244$ & 5 & Euclidean / distance & 82.6 \\
+        Joined & L1 selection & 10 & $0.5339\pm0.0065$ & 5 & Euclidean / distance & 83.2 \\
+        Joined & L1 selection & 20 & $0.5286\pm0.0110$ & 7 & Manhattan / distance & 82.9 \\
+        Joined & L1 selection & 30 & $0.5519\pm0.0348$ & 5 & Manhattan / distance & 85.6 \\
+        Joined & PCA & 5  & $0.5174\pm0.0245$ & 9 & Manhattan / uniform & 82.3 \\
+        Joined & PCA & 10 & $0.5263\pm0.0201$ & 7 & Manhattan / distance & 84.6 \\
+        Joined & PCA & 20 & $0.5621\pm0.0279$ & 5 & Manhattan / distance & 85.1 \\
+        Joined & PCA & 30 & $0.5930\pm0.0204$ & 7 & Manhattan / distance & 85.9 \\
+        Joined & LDA & 3 & $0.6435\pm0.0533$ & 3 & Manhattan / distance & 86.9 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}

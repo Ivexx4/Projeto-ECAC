@@ -1,42 +1,44 @@
 \begin{table}[htbp]
     \centering
-    \footnotesize
-    \caption{Transform Summary}
+    \scriptsize
+    \caption{Section 11.4 transformation results: nested five-fold GroupKFold on the training partition. Values are mean $\pm$ standard deviation; $d$ is the output dimension.}
     \label{tab:experiment5_transform_summary}
-    \begin{tabular}{lllllllllllllll}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{l l r r r l c c r}
         \toprule
-        \textbf{representation} & \textbf{treatment} & \textbf{k} & \textbf{best\_metric} & \textbf{best\_weights} & \textbf{dims\_out} & \textbf{n\_tracks\_used} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} & \textbf{recall\_Q1} & \textbf{recall\_Q2} & \textbf{recall\_Q3} & \textbf{recall\_Q4} \\
+        Representation & Treatment & $n$ & $d$ & $k$ & Metric / weights & Macro-F1 & Accuracy & $R_{Q4}$ \\
         \midrule
-        audio & lda3 & 1 & euclidean & uniform & 3 dims & 914 & 0.2139 & 0.032 & 0.2407 & 0.04 & 0.1334 & 0.4738 & 0.2715 & 0.2723 \\
-        audio & pca10 & 5 & manhattan & distance & 10 dims & 914 & 0.6475 & 0.0395 & 0.7407 & 0.034 & 0.8486 & 0.8341 & 0.7496 & 0.1691 \\
-        audio & pca100 & 3 & manhattan & distance & 100 dims & 914 & 0.5963 & 0.0274 & 0.7156 & 0.023 & 0.8247 & 0.7481 & 0.7585 & 0.0774 \\
-        audio & pca5 & 5 & euclidean & distance & 5 dims & 914 & 0.6264 & 0.0391 & 0.7418 & 0.0357 & 0.8314 & 0.8604 & 0.7863 & 0.0905 \\
-        audio & pca50 & 3 & manhattan & distance & 50 dims & 914 & 0.6307 & 0.0527 & 0.732 & 0.0236 & 0.8169 & 0.8147 & 0.7701 & 0.1532 \\
-        audio & raw & 5 & manhattan & distance & 2048 dims & 914 & 0.6408 & 0.0132 & 0.7429 & 0.03 & 0.8562 & 0.7681 & 0.7726 & 0.1572 \\
-        both & lda3 & 3 & manhattan & distance & 3 dims & 825 & 0.6727 & 0.0434 & 0.7758 & 0.0199 & 0.844 & 0.8318 & 0.8279 & 0.1891 \\
-        both & pca10 & 7 & euclidean & distance & 10 dims & 825 & 0.5988 & 0.0259 & 0.7297 & 0.003 & 0.8556 & 0.7162 & 0.7652 & 0.0687 \\
-        both & pca100 & 5 & euclidean & distance & 100 dims & 825 & 0.5812 & 0.0393 & 0.7018 & 0.0412 & 0.8412 & 0.7044 & 0.7045 & 0.0898 \\
-        both & pca5 & 5 & manhattan & distance & 5 dims & 825 & 0.6014 & 0.0486 & 0.7115 & 0.027 & 0.8137 & 0.7621 & 0.7459 & 0.0855 \\
-        both & pca50 & 5 & euclidean & distance & 50 dims & 825 & 0.6228 & 0.0354 & 0.7394 & 0.0355 & 0.8301 & 0.7904 & 0.7834 & 0.1106 \\
-        both & raw & 3 & manhattan & distance & 4511 dims & 825 & 0.6014 & 0.0426 & 0.6885 & 0.0537 & 0.8524 & 0.7395 & 0.6254 & 0.1775 \\
-        covers & lda3 & 3 & manhattan & uniform & 3 dims & 825 & 0.3369 & 0.0487 & 0.4024 & 0.0308 & 0.4867 & 0.2398 & 0.4266 & 0.1842 \\
-        covers & pca10 & 5 & euclidean & distance & 10 dims & 825 & 0.3204 & 0.0377 & 0.4352 & 0.0472 & 0.5825 & 0.1871 & 0.4499 & 0.0711 \\
-        covers & pca100 & 5 & manhattan & distance & 100 dims & 825 & 0.2872 & 0.0448 & 0.4182 & 0.0266 & 0.5328 & 0.1173 & 0.481 & 0.0427 \\
-        covers & pca5 & 3 & euclidean & distance & 5 dims & 825 & 0.2892 & 0.0294 & 0.4 & 0.0395 & 0.5376 & 0.1686 & 0.4189 & 0.0479 \\
-        covers & pca50 & 3 & euclidean & distance & 50 dims & 825 & 0.3174 & 0.0404 & 0.4279 & 0.0396 & 0.5389 & 0.1718 & 0.4835 & 0.0868 \\
-        covers & raw & 5 & euclidean & distance & 2048 dims & 825 & 0.2823 & 0.0512 & 0.4121 & 0.0572 & 0.6126 & 0.1039 & 0.3843 & 0.0714 \\
-        engineered & lda3 & 23 & euclidean & distance & 3 dims & 825 & 0.6253 & 0.0451 & 0.7273 & 0.0227 & 0.8117 & 0.714 & 0.7862 & 0.1751 \\
-        engineered & pca10 & 5 & euclidean & distance & 10 dims & 825 & 0.5378 & 0.0718 & 0.6958 & 0.0283 & 0.801 & 0.4152 & 0.8239 & 0.0983 \\
-        engineered & pca100 & 7 & euclidean & distance & 31 dims & 825 & 0.5441 & 0.0424 & 0.6788 & 0.0158 & 0.7806 & 0.4138 & 0.7936 & 0.1372 \\
-        engineered & pca5 & 5 & euclidean & distance & 5 dims & 825 & 0.5422 & 0.0573 & 0.6836 & 0.0295 & 0.8172 & 0.4714 & 0.7543 & 0.1033 \\
-        engineered & pca50 & 7 & euclidean & distance & 31 dims & 825 & 0.5441 & 0.0424 & 0.6788 & 0.0158 & 0.7806 & 0.4138 & 0.7936 & 0.1372 \\
-        engineered & raw & 5 & manhattan & distance & 31 dims & 825 & 0.5489 & 0.0135 & 0.6752 & 0.0225 & 0.7598 & 0.4401 & 0.8011 & 0.1309 \\
-        lyrics & lda3 & 3 & euclidean & distance & 3 dims & 914 & 0.5021 & 0.0224 & 0.5536 & 0.0341 & 0.6043 & 0.5794 & 0.5612 & 0.2832 \\
-        lyrics & pca10 & 9 & manhattan & distance & 10 dims & 914 & 0.5669 & 0.0184 & 0.6685 & 0.0232 & 0.7304 & 0.5911 & 0.7573 & 0.1461 \\
-        lyrics & pca100 & 5 & euclidean & distance & 100 dims & 914 & 0.576 & 0.0323 & 0.6762 & 0.0122 & 0.8026 & 0.7261 & 0.6491 & 0.1594 \\
-        lyrics & pca5 & 9 & euclidean & distance & 5 dims & 914 & 0.5328 & 0.0276 & 0.6445 & 0.0389 & 0.7186 & 0.5763 & 0.7252 & 0.103 \\
-        lyrics & pca50 & 5 & euclidean & distance & 50 dims & 914 & 0.5609 & 0.0264 & 0.6641 & 0.0231 & 0.7643 & 0.6849 & 0.6899 & 0.1113 \\
-        lyrics & raw & 7 & manhattan & distance & 384 dims & 914 & 0.5487 & 0.0453 & 0.6663 & 0.0274 & 0.7785 & 0.6928 & 0.6778 & 0.0988 \\
+        Engineered & Raw & 825 & 31 & 9 & manhattan / distance & $0.5248\pm0.0279$ & $0.6824\pm0.0112$ & 0.0574 \\
+        Engineered & PCA-5 & 825 & 5 & 9 & euclidean / distance & $0.5052\pm0.0510$ & $0.6739\pm0.0238$ & 0.0262 \\
+        Engineered & PCA-10 & 825 & 10 & 5 & manhattan / distance & $0.4913\pm0.0395$ & $0.6485\pm0.0297$ & 0.0539 \\
+        Engineered & PCA-50 & 825 & 31 & 5 & euclidean / distance & $0.5111\pm0.0414$ & $0.6582\pm0.0286$ & 0.0872 \\
+        Engineered & PCA-100 & 825 & 31 & 5 & euclidean / distance & $0.5111\pm0.0414$ & $0.6582\pm0.0286$ & 0.0872 \\
+        Engineered & LDA-3 & 825 & 3 & 9 & euclidean / distance & $0.5859\pm0.0392$ & $0.7079\pm0.0290$ & 0.0841 \\
+        Audio & Raw & 914 & 2048 & 3 & manhattan / distance & $0.6579\pm0.0260$ & $0.7495\pm0.0377$ & 0.2090 \\
+        Audio & PCA-5 & 914 & 5 & 9 & manhattan / distance & $0.6144\pm0.0368$ & $0.7331\pm0.0401$ & 0.0910 \\
+        Audio & PCA-10 & 914 & 10 & 5 & euclidean / distance & $0.6087\pm0.0312$ & $0.7243\pm0.0233$ & 0.0749 \\
+        Audio & PCA-50 & 914 & 50 & 3 & manhattan / distance & $0.6115\pm0.0225$ & $0.7342\pm0.0385$ & 0.0897 \\
+        Audio & PCA-100 & 914 & 100 & 7 & euclidean / distance & $0.6239\pm0.0297$ & $0.7473\pm0.0445$ & 0.0892 \\
+        Audio & LDA-3 & 914 & 3 & 5 & euclidean / uniform & $0.6254\pm0.0140$ & $0.7538\pm0.0375$ & 0.0930 \\
+        Lyrics & Raw & 914 & 384 & 5 & euclidean / distance & $0.5314\pm0.0345$ & $0.6433\pm0.0266$ & 0.1113 \\
+        Lyrics & PCA-5 & 914 & 5 & 9 & euclidean / distance & $0.5232\pm0.0218$ & $0.6236\pm0.0125$ & 0.1194 \\
+        Lyrics & PCA-10 & 914 & 10 & 11 & euclidean / distance & $0.5457\pm0.0231$ & $0.6685\pm0.0119$ & 0.0928 \\
+        Lyrics & PCA-50 & 914 & 50 & 5 & euclidean / distance & $0.5659\pm0.0411$ & $0.6696\pm0.0088$ & 0.1490 \\
+        Lyrics & PCA-100 & 914 & 100 & 9 & euclidean / distance & $0.5572\pm0.0403$ & $0.6543\pm0.0309$ & 0.1817 \\
+        Lyrics & LDA-3 & 914 & 3 & 15 & euclidean / distance & $0.5896\pm0.0381$ & $0.6882\pm0.0146$ & 0.1560 \\
+        Covers & Raw & 825 & 2048 & 5 & euclidean / distance & $0.2748\pm0.0269$ & $0.4097\pm0.0433$ & 0.1176 \\
+        Covers & PCA-5 & 825 & 5 & 3 & manhattan / distance & $0.3069\pm0.0364$ & $0.4158\pm0.0619$ & 0.0367 \\
+        Covers & PCA-10 & 825 & 10 & 3 & euclidean / distance & $0.3376\pm0.0291$ & $0.4303\pm0.0353$ & 0.1059 \\
+        Covers & PCA-50 & 825 & 50 & 3 & euclidean / distance & $0.3466\pm0.0359$ & $0.4618\pm0.0378$ & 0.0797 \\
+        Covers & PCA-100 & 825 & 100 & 5 & euclidean / distance & $0.3185\pm0.0498$ & $0.4509\pm0.0355$ & 0.0411 \\
+        Covers & LDA-3 & 825 & 3 & 17 & manhattan / distance & $0.3632\pm0.0369$ & $0.4800\pm0.0462$ & 0.0318 \\
+        Both & Raw & 825 & 4511 & 5 & manhattan / distance & $0.5957\pm0.0155$ & $0.6970\pm0.0299$ & 0.1500 \\
+        Both & PCA-5 & 825 & 5 & 5 & euclidean / distance & $0.6016\pm0.0332$ & $0.7139\pm0.0208$ & 0.0989 \\
+        Both & PCA-10 & 825 & 10 & 3 & euclidean / distance & $0.6028\pm0.0267$ & $0.7224\pm0.0193$ & 0.0926 \\
+        Both & PCA-50 & 825 & 50 & 3 & euclidean / distance & $0.6043\pm0.0064$ & $0.7345\pm0.0215$ & 0.0710 \\
+        Both & PCA-100 & 825 & 100 & 9 & euclidean / distance & $0.5758\pm0.0127$ & $0.7309\pm0.0174$ & 0.0000 \\
+        Both & LDA-3 & 825 & 3 & 3 & manhattan / distance & $0.6375\pm0.0139$ & $0.7624\pm0.0118$ & 0.0916 \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}

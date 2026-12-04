@@ -1,0 +1,27 @@
+\subsection{Near-Empty, Constant, and Misleading Columns}\label{subsec:3_2}
+No column is fully empty or constant. \texttt{num\_Genres} and
+\texttt{num\_MoodsAll} are missing in 904/914 rows ($98.9\%$) and are excluded.
+\texttt{Sample} is nearly constant and has corrected MI $0.001$ nats;
+\texttt{AllMusic Extraction Date} has two values and zero MI.
+
+Other representations require cleaning. \texttt{Duration} contains 21 negative
+values and 53 values above 1,000 s ($7.3\%$), indicating a $-1$ sentinel and
+mixed units. Exploratory \texttt{Duration\_Clean} removes $-1$, converts
+millisecond-scale values, and has median 193 s and IQR 80 s. \texttt{Year} and
+\texttt{LowestYear} mix date formats, while \texttt{ActualYear} has seven 9999
+placeholders; cleaned \texttt{ActualYear\_Clean} has median 2000 and IQR 21
+years. There are 43 reversed ActualYear/LowestYear cases, 276 identical
+\texttt{Moods}/\texttt{MoodsAll} rows, and 6--8 mismatches between tags and weights.
+
+\paragraph{Columns to exclude from predictors.}
+\begin{itemize}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Targets}: \texttt{Quadrant}, \texttt{Arousal}, and
+    \texttt{Valence}.
+    \item \textbf{Mood-provenance risk}: \texttt{Moods}, \texttt{MoodsAll}, and
+    \texttt{MoodsAllWeights}.
+    \item \textbf{Identifiers}: track, catalogue, artist, title, sample, and
+    appearance keys. Artist is retained only for grouping and overlap audits.
+    \item \textbf{Low utility}: \texttt{num\_Genres}, \texttt{num\_MoodsAll},
+    \texttt{Sample}, and \texttt{AllMusic Extraction Date}. Use cleaned duration
+    and actual-year fields subject to Section 4 rules.
+\end{itemize}

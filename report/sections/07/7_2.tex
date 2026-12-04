@@ -1,0 +1,48 @@
+\subsection{Fixed $k=5$ Versus Proper Hyperparameter Selection}\label{subsec:7_2}
+
+Nested CV tunes $k$, metric, and weights in each outer training fold using
+five-fold inner \texttt{StratifiedKFold}. The grid has 64 combinations:
+odd $k=1$--31, Euclidean/Manhattan, and uniform/distance weights.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Fixed and nested-CV performance on the training partition.}
+    \label{tab:classifier_fixed_vs_nested}
+    \begin{tabular}{lcc}
+        \toprule
+        Condition & Accuracy & Macro-$F_1$ \\
+        \midrule
+        Fixed $k=5$ (Euclidean, uniform) &
+        $39.93\% \pm 1.48\%$ & $0.2657 \pm 0.0117$ \\
+        Nested hyperparameter selection &
+        $36.87\% \pm 1.88\%$ & $0.2900 \pm 0.0312$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The selected outer-fold configurations vary, which is why the tuned condition
+is a procedure rather than one globally fixed $k$:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Hyperparameters selected inside each outer fold.}
+    \label{tab:classifier_nested_params}
+    \begin{tabular}{rlll}
+        \toprule
+        Fold & $k$ & Metric & Weights \\
+        \midrule
+        1 & 3 & Euclidean & Distance \\
+        2 & 3 & Manhattan & Distance \\
+        3 & 5 & Manhattan & Uniform \\
+        4 & 1 & Manhattan & Uniform \\
+        5 & 3 & Euclidean & Distance \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The metrics disagree because they reward different outcomes. Tuning for
+Macro-$F_1$ raises it by $0.0243$, while accuracy falls by 3.06 percentage
+points. Accuracy counts all tracks equally, and $Q_1$ and $Q_3$ together
+represent 78\% of the training data; Macro-$F_1$ gives each quadrant equal
+weight. The tuned result therefore improves the class-balanced score without
+increasing the overall fraction classified correctly.

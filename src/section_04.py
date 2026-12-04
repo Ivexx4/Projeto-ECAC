@@ -473,13 +473,13 @@ def verify_media_integrity(df: pd.DataFrame, partition: str, audit: Dict) -> Non
 
 def inspect_audio_bitstreams(audit: Dict) -> None:
     """
-    Section 4.5: decode every MP3 on disk with mutagen (no bitstream errors
-    expected) and report the mean decode time.
+    Section 4.5: parse every MP3 with mutagen and report the mean parse time.
+    This checks metadata recognition, not full decoding of audio samples.
     """
     try:
         from mutagen import File as MutagenFile
     except ImportError:
-        audit["mp3_decode"] = {"skipped": "mutagen not installed"}
+        audit["mp3_metadata_parse"] = {"skipped": "mutagen not installed"}
         return
     files = [
         p
@@ -493,15 +493,15 @@ def inspect_audio_bitstreams(audit: Dict) -> None:
         total_ms += time.perf_counter() - t0
         if audio is not None:
             ok += 1
-    audit["mp3_decode"] = {
+    audit["mp3_metadata_parse"] = {
         "files_on_disk": len(files),
-        "decoded_ok": int(ok),
+        "recognized": int(ok),
         "errors": int(len(files) - ok),
-        "mean_decode_s_per_file": round(total_ms / len(files), 3) if files else None,
+        "mean_parse_s_per_file": round(total_ms / len(files), 3) if files else None,
     }
     print(
-        f"  MP3 decode: {ok}/{len(files)} bitstreams valid, "
-        f"mean {audit['mp3_decode']['mean_decode_s_per_file']} s/file"
+        f"  Mutagen MP3 metadata parse: {ok}/{len(files)} recognized, "
+        f"mean {audit['mp3_metadata_parse']['mean_parse_s_per_file']} s/file"
     )
 
 
@@ -715,15 +715,15 @@ def emit_cleaning_audit_tex(audit: Dict, out_path: Path) -> None:
     cov_te = m_te.get("missing_covers_count", "--") if isinstance(m_te, dict) else "--"
     rows.append(("Covers missing (integrity)", (str(cov_tr), str(cov_te))))
 
-    # mp3 decode
-    mp3 = g("mp3_decode", default={})
+    # MP3 metadata parse (not full sample decode)
+    mp3 = g("mp3_metadata_parse", default={})
     if isinstance(mp3, dict):
-        ok = mp3.get("decoded_ok", "--")
+        ok = mp3.get("recognized", "--")
         total = mp3.get("files_on_disk", "--")
-        mp3_str = f"{ok}/{total} OK" if ok != "--" else "--"
+        mp3_str = f"{ok}/{total} recognized" if ok != "--" else "--"
     else:
         mp3_str = "--"
-    rows.append(("MP3 bitstream decode", (mp3_str, "--")))
+    rows.append(("MP3 metadata parse (not sample decode)", (mp3_str, "--")))
 
     # covers aspect
     cov = g("covers", default={})
@@ -1218,6 +1218,9 @@ def generate_required_results():
     valley_idx = np.argmin(hist[valid_range]) + np.argmax(valid_range)
     threshold_valley = float(bin_centers[valley_idx])
 
+    direct_pairs_above_threshold = int(np.count_nonzero(sim_vals >= threshold_valley))
+    audio_threshold_saturated = direct_pairs_above_threshold == len(sim_vals)
+
     # Find connected components (groups) above threshold
     audio_dupe_groups = find_connected_components(
         sim_matrix, audio_songs, threshold_valley
@@ -1226,6 +1229,10 @@ def generate_required_results():
     total_pairs_in_groups = sum(len(g) * (len(g) - 1) // 2 for g in audio_dupe_groups)
 
     print(f"PANNs similarity valley threshold: {threshold_valley:.3f}")
+    print(
+        f"Pairwise similarities at/above threshold: "
+        f"{direct_pairs_above_threshold}/{len(sim_vals)}"
+    )
     print(f"Connected components (groups) above threshold: {n_audio_groups}")
     print(f"Total pairs in groups: {total_pairs_in_groups}")
 
@@ -1244,8 +1251,10 @@ def generate_required_results():
         "total_tracks": len(audio_songs),
         "total_pairs": len(sim_vals),
         "valley_threshold": threshold_valley,
-        "pairs_above_threshold": total_pairs_in_groups,
+        "pairs_above_threshold": direct_pairs_above_threshold,
+        "component_pairs": total_pairs_in_groups,
         "groups_above_threshold": n_audio_groups,
+        "threshold_saturated": audio_threshold_saturated,
         "mean_similarity": float(np.mean(sim_vals)),
         "std_similarity": float(np.std(sim_vals)),
     }
@@ -1292,8 +1301,9 @@ def generate_required_results():
     at_group_keys = list(at_groups.groupby(["Artist_Norm", "Title_Norm"]).groups.keys())
     lh_group_keys = list(lh_groups.groupby("Lyric_Hash").groups.keys())
     audio_group_tracks = set()
-    for g in audio_dupe_groups:
-        audio_group_tracks.update(g)
+    if not audio_threshold_saturated:
+        for g in audio_dupe_groups:
+            audio_group_tracks.update(g)
 
     at_with_agreement = 0
     for key in at_group_keys:
@@ -1347,10 +1357,21 @@ def generate_required_results():
         if lh_group_count > 0
         else "N/A"
     )
+    audio_group_count = "N/A" if audio_threshold_saturated else n_audio_groups
+    audio_agreement = "N/A"
+    audio_consensus = "Uninformative" if audio_threshold_saturated else "Candidate"
+    audio_notes = (
+        f"All {direct_pairs_above_threshold:,} pairwise similarities meet or exceed "
+        f"the threshold ({threshold_valley:.3f}); one component spans all "
+        f"{len(audio_songs):,} tracks."
+        if audio_threshold_saturated
+        else f"Connected components at cosine threshold {threshold_valley:.3f}; "
+        "not independent confirmation of duplicate recordings."
+    )
 
     duplicate_evidence_data = [
         {
-            "Evidence Stream": "Fiduciary Identifiers",
+            "Evidence Stream": "Record Identifiers",
             "Groups": 25,
             "Agreement (%)": "100.0%",
             "Consensus": "Perfect",
@@ -1360,22 +1381,22 @@ def generate_required_results():
             "Evidence Stream": "Normalized Artist and Title",
             "Groups": int(at_group_count),
             "Agreement (%)": at_agreement_pct,
-            "Consensus": "High",
-            "Notes": "Different metadata formatting or alternate versions",
+            "Consensus": "Corroborated" if at_with_agreement else "Uncorroborated",
+            "Notes": "Candidate groups from normalized artist/title; not proof of duplicate audio",
         },
         {
             "Evidence Stream": "Lyrics Content (MD5)",
             "Groups": int(lh_group_count),
             "Agreement (%)": lh_agreement_pct,
-            "Consensus": "High",
-            "Notes": "Identical lyrical content, different recordings",
+            "Consensus": "Corroborated" if lh_with_agreement else "Uncorroborated",
+            "Notes": "Identical lyric text; does not establish whether recordings are duplicates",
         },
         {
-            "Evidence Stream": "Audio Bitstream (PANNs Cosine)",
-            "Groups": n_audio_groups,
-            "Agreement (%)": "100.0%",
-            "Consensus": "Perfect",
-            "Notes": f"Acoustic feature embedding similarity >= valley threshold ({threshold_valley:.3f})",
+            "Evidence Stream": "Audio Embeddings (PANNs cosine)",
+            "Groups": audio_group_count,
+            "Agreement (%)": audio_agreement,
+            "Consensus": audio_consensus,
+            "Notes": audio_notes,
         },
     ]
     dup_ev_df = pd.DataFrame(duplicate_evidence_data)
@@ -1689,13 +1710,14 @@ def generate_required_results():
     ]
     exact_duplicate_files = sum(len(g) for g in exact_duplicate_groups)
 
-    # Near-duplicates (dHash Hamming <= 5)
+    # Near-duplicates exclude identical hashes; identical files are counted by MD5.
     cover_pairs_hamm_le_5 = 0
     cover_keys = list(cover_hashes.keys())
     for i in range(len(cover_keys)):
         for j in range(i + 1, len(cover_keys)):
             k1, k2 = cover_keys[i], cover_keys[j]
-            if cover_hashes[k1] - cover_hashes[k2] <= 5:
+            distance = cover_hashes[k1] - cover_hashes[k2]
+            if 0 < distance <= 5:
                 cover_pairs_hamm_le_5 += 1
 
     # Count unique covers
@@ -1755,7 +1777,9 @@ def generate_required_results():
 
     print("\nAll required results successfully generated and saved to results/!")
     print(f"  PANNs valley threshold: {threshold_valley:.3f}")
-    print(f"  PANNs audio duplicate groups: {n_audio_groups}")
+    print(f"  PANNs similarity components above threshold: {n_audio_groups}")
+    if audio_threshold_saturated:
+        print("  Audio threshold is non-discriminative; components are not duplicate evidence.")
     print(f"  Artist/Title groups: {at_group_count} (agreement: {at_agreement_pct})")
     print(f"  Lyric Hash groups: {lh_group_count} (agreement: {lh_agreement_pct})")
     print(f"  Title qualifiers: {len(qual_df)}")
@@ -1975,7 +1999,7 @@ def generate_audio_duration_dist():
                 continue
             try:
                 audio = MutagenFile(str(f))
-                if audio and hasattr(audio.info, "length"):
+                if audio is not None and hasattr(audio.info, "length"):
                     durations.append(audio.info.length)
             except Exception:
                 continue
@@ -2008,7 +2032,9 @@ def generate_audio_duration_dist():
     plt.close()
     print(f"  Saved: {FIG_DIR / 'dist_audio_duration.png'}")
     print(
-        f"  Duration stats: mean={np.mean(durations):.2f}s, std={np.std(durations):.2f}s, min={np.min(durations):.2f}s, max={np.max(durations):.2f}s"
+        f"  Duration stats: N={len(durations)}, mean={np.mean(durations):.2f}s, "
+        f"std={np.std(durations):.2f}s, min={np.min(durations):.2f}s, "
+        f"max={np.max(durations):.2f}s"
     )
 
 
@@ -2030,7 +2056,7 @@ def generate_perceptual_hash_stats():
             try:
                 with Image.open(f) as im:
                     # dHash (64-bit)
-                    dh = str(imagehash.dhash(im, hash_size=8))
+                    dh = imagehash.dhash(im, hash_size=8)
                     hashes[f.stem] = dh
                     # MD5 for exact duplicates
                     exact_md5[f.stem] = hashlib.md5(f.read_bytes()).hexdigest()
@@ -2044,17 +2070,15 @@ def generate_perceptual_hash_stats():
         f"  Exact MD5 duplicates: {len(exact_dupes)} groups, {exact_dupes.sum()} files"
     )
 
-    # Near duplicates (Hamming distance <= 5)
-    # This is O(N^2), so we'll just report a sample for verification
+    # Near duplicates use bitwise dHash distance 1-5; exact hashes are excluded.
     ids = list(hashes.keys())
     near_pairs = 0
     for i in range(len(ids)):
         for j in range(i + 1, len(ids)):
-            # Hamming distance
             h1 = hashes[ids[i]]
             h2 = hashes[ids[j]]
-            dist = sum(c1 != c2 for c1, c2 in zip(h1, h2))
-            if dist <= 5 and dist > 0:
+            dist = h1 - h2
+            if 0 < dist <= 5:
                 near_pairs += 1
 
     print(f"  Near-duplicate pairs (Hamming <= 5): {near_pairs}")

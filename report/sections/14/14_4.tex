@@ -1,0 +1,13 @@
+\subsection{Validation--Test Difference and Limitations}
+\label{subsec:14_4_validation_test}
+
+\input{tables/tab_section14_validation_test}
+
+Nested artist-GroupKFold validation is $0.6831\pm0.0284$;
+Table~\ref{tab:section14_validation_test} reports the one-time test difference.
+It is optimistic because many feature sets, transformations, and hyperparameters
+were compared.
+
+The track-level test split overlaps training artists in 223/409 tracks
+(54.52\%), unlike fully grouped validation. The test gap may reflect sample
+size, artist overlap, and generalization. Per-class uncertainty is in 14.7.

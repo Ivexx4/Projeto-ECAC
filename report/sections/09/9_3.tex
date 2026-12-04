@@ -1,0 +1,9 @@
+\subsection{Does the Order of Steps Matter?}\label{sec:preprocessing_ordering}
+
+Cleaning before fold-local imputation prevents sentinels and millisecond
+durations from entering medians; the full-training median changes from
+197.0 s to 205.0 s. Clean-minus-raw changes are
+$+0.0069\pm0.0556$ Macro-$F_1$ and $-0.66\pm1.78$ accuracy points, both
+inconclusive. kNN still requires complete inputs.
+
+\input{tables/tab_preprocessing_impact_ordering}

@@ -1,0 +1,54 @@
+\subsection{Outliers}\label{subsec:4_4_outliers}
+
+\subsubsection{Outlier criteria}
+On training ($N=914$), Tukey, MAD-modified Z-score, and Z-score disagree.
+Table~\ref{tab:univariate_outliers} reports candidates; none alone justifies deletion.
+
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Univariate outlier candidates by criterion on the training partition.}
+    \label{tab:univariate_outliers}
+    \begin{tabular}{l r r r}
+        \toprule
+        Feature & Tukey & MAD & Z-score \\
+        \midrule
+        \texttt{Relevance} & 36 & 28 & 7 \\
+        \texttt{Duration\_Clean} & 12 & 4 & 1 \\
+        \texttt{ActualYear\_Clean} & 26 & 19 & 1 \\
+        \texttt{LowestYear\_Parsed} & 10 & 18 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Multivariate detection}
+Four numeric features were fitted on 330 complete training rows. K-Means
+selected $k=4$; DBSCAN used $\text{MinPts}=5$, $\epsilon=1.35$, and marked
+8 noise points.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\linewidth]{figures/elbow_wcss.png}
+    \includegraphics[width=0.48\linewidth]{figures/knn_dist_dbscan.png}
+    \caption{Parameter selection: K-Means WCSS elbow (left, $k=4$) and sorted 5-NN distance for DBSCAN (right, $\epsilon=1.35$).}
+    \label{fig:outlier_param_selection}
+\end{figure}
+
+\subsubsection{Review cases}
+DBSCAN distinguishes dense distant groups from isolated noise.
+\texttt{MT0033459750} has plausible marginal values (Relevance $1.043$, Duration
+$345$ s, years 1967/1962) but is jointly isolated and merits review.
+
+\subsubsection{Retained extremes}
+Michael Bloomfield's \textit{It's My Own Fault} (656 s), Laurie Anderson's
+\textit{O Superman (For Massenet)} (507 s), and Peter Gabriel's
+\textit{I Grieve} (444 s) survive domain review.
+
+\subsubsection{Errors and outliers are different}
+\begin{enumerate}
+    \item $-1$ Duration is both an impossible value and a univariate outlier.
+    \item $\texttt{ActualYear}<\texttt{LowestYear}$ is relationally invalid
+    without extreme marginal values (55 cases).
+    \item Joint isolation identifies \texttt{MT0033459750} as a review candidate.
+    \item A 656 s valid recording may be an outlier but is not an error.
+\end{enumerate}

@@ -1,43 +1,43 @@
 \begin{table}[htbp]
     \centering
-    \footnotesize
-    \caption{Selection Overlap}
+    \scriptsize
+    \caption{Feature selection stability across five training folds; a feature is persistent when selected in at least three folds.}
     \label{tab:experiment5_selection_overlap}
-    \begin{tabular}{p{4.5cm}lllll}
+    \begin{tabular}{p{4.2cm}rrrrr}
         \toprule
-        \textbf{feature} & \textbf{mi\_score\_train} & \textbf{kept\_mi\_folds} & \textbf{kept\_rfe\_folds} & \textbf{kept\_l1\_folds} & \textbf{survived\_all\_three} \\
+        Feature & MI score & MI folds & RFE folds & L1 folds & All three? \\
         \midrule
-        \makecell[l]{audio\_spectral\_centroid} & 0.2706 & 5 & 5 & 5 & 1 \\
-        \makecell[l]{audio\_spectral\_rolloff\_85} & 0.2359 & 5 & 5 & 5 & 1 \\
-        \makecell[l]{audio\_spectral\_flux} & 0.2377 & 5 & 5 & 5 & 1 \\
-        \makecell[l]{lyrics\_ttr} & 0.1307 & 4 & 5 & 5 & 1 \\
-        \makecell[l]{lyrics\_neg\_density} & 0.1188 & 4 & 4 & 5 & 1 \\
-        \makecell[l]{audio\_rms\_energy} & 0.1322 & 3 & 2 & 5 & 0 \\
-        \makecell[l]{audio\_zcr} & 0.1792 & 5 & 5 & 2 & 0 \\
-        \makecell[l]{lyrics\_char\_count} & 0.0998 & 2 & 5 & 2 & 0 \\
-        \makecell[l]{lyrics\_sentiment\_polarity} & 0.1152 & 2 & 2 & 4 & 0 \\
-        \makecell[l]{audio\_spectral\_bandwidth} & 0.1419 & 5 & 1 & 4 & 0 \\
-        \makecell[l]{audio\_spectral\_flatness} & 0.1112 & 3 & 1 & 0 & 0 \\
-        \makecell[l]{audio\_low\_energy\_ratio} & 0.0486 & 0 & 1 & 0 & 0 \\
-        \makecell[l]{audio\_tempo\_bpm\_est} & 0.015 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{audio\_spectral\_contrast} & 0.0076 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{lyrics\_word\_count} & 0.1244 & 5 & 5 & 0 & 0 \\
-        \makecell[l]{lyrics\_avg\_word\_length} & 0.0333 & 0 & 2 & 1 & 0 \\
-        \makecell[l]{lyrics\_punctuation\_density} & 0.0694 & 0 & 1 & 0 & 0 \\
-        \makecell[l]{lyrics\_exclamation\_freq} & 0.0442 & 0 & 0 & 1 & 0 \\
-        \makecell[l]{lyrics\_question\_freq} & 0.0287 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{lyrics\_stopword\_ratio} & 0.0399 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{lyrics\_pos\_density} & 0.0419 & 0 & 0 & 3 & 0 \\
-        \makecell[l]{cover\_mean\_brightness} & 0.0386 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_std\_brightness} & 0.065 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_mean\_saturation} & 0.0609 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_color\_entropy} & 0.0404 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_warm\_tone\_ratio} & 0.0545 & 1 & 0 & 2 & 0 \\
-        \makecell[l]{cover\_cool\_tone\_ratio} & 0.1058 & 1 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_dark\_pixel\_ratio} & 0.0484 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_dominant\_hue} & 0.033 & 0 & 0 & 0 & 0 \\
-        \makecell[l]{cover\_aspect\_ratio} & 0.0216 & 0 & 0 & 1 & 0 \\
-        \makecell[l]{cover\_edge\_density} & 0.0603 & 0 & 1 & 0 & 0 \\
+        \texttt{audio\_zcr} & 0.2331 & 5 & 5 & 5 & yes \\
+        \texttt{audio\_spectral\_contrast} & 0.2888 & 5 & 5 & 5 & yes \\
+        \texttt{lyrics\_ttr} & 0.1296 & 5 & 5 & 5 & yes \\
+        \texttt{audio\_spectral\_centroid} & 0.2523 & 5 & 5 & 4 & yes \\
+        \texttt{audio\_spectral\_flux} & 0.1233 & 4 & 5 & 5 & yes \\
+        \texttt{audio\_spectral\_rolloff\_85} & 0.2323 & 5 & 5 & 3 & yes \\
+        \texttt{lyrics\_char\_count} & 0.0998 & 2 & 5 & 5 & no \\
+        \texttt{audio\_low\_energy\_ratio} & 0.0912 & 1 & 2 & 3 & no \\
+        \texttt{audio\_rms\_energy} & 0.1034 & 3 & 3 & 0 & no \\
+        \texttt{audio\_spectral\_flatness} & 0.2440 & 5 & 1 & 0 & no \\
+        \texttt{audio\_spectral\_bandwidth} & 0.0980 & 2 & 0 & 5 & no \\
+        \texttt{audio\_tempo\_bpm\_est} & 0.0104 & 0 & 0 & 0 & no \\
+        \texttt{lyrics\_word\_count} & 0.1244 & 5 & 5 & 0 & no \\
+        \texttt{lyrics\_avg\_word\_length} & 0.0260 & 0 & 1 & 1 & no \\
+        \texttt{lyrics\_punctuation\_density} & 0.0736 & 1 & 1 & 0 & no \\
+        \texttt{lyrics\_exclamation\_freq} & 0.0453 & 0 & 0 & 3 & no \\
+        \texttt{lyrics\_question\_freq} & 0.0329 & 0 & 0 & 0 & no \\
+        \texttt{lyrics\_stopword\_ratio} & 0.0360 & 0 & 2 & 0 & no \\
+        \texttt{lyrics\_pos\_density} & 0.0848 & 0 & 0 & 5 & no \\
+        \texttt{lyrics\_neg\_density} & 0.0434 & 0 & 0 & 0 & no \\
+        \texttt{lyrics\_sentiment\_polarity} & 0.0743 & 1 & 0 & 0 & no \\
+        \texttt{cover\_mean\_brightness} & 0.0669 & 0 & 0 & 0 & no \\
+        \texttt{cover\_std\_brightness} & 0.0595 & 0 & 0 & 0 & no \\
+        \texttt{cover\_mean\_saturation} & 0.0205 & 0 & 0 & 1 & no \\
+        \texttt{cover\_color\_entropy} & 0.0391 & 0 & 0 & 0 & no \\
+        \texttt{cover\_warm\_tone\_ratio} & 0.0510 & 0 & 0 & 0 & no \\
+        \texttt{cover\_cool\_tone\_ratio} & 0.0523 & 0 & 0 & 0 & no \\
+        \texttt{cover\_dark\_pixel\_ratio} & 0.0416 & 0 & 0 & 0 & no \\
+        \texttt{cover\_dominant\_hue} & 0.0522 & 0 & 0 & 0 & no \\
+        \texttt{cover\_aspect\_ratio} & 0.0181 & 0 & 0 & 0 & no \\
+        \texttt{cover\_edge\_density} & 0.0660 & 1 & 0 & 0 & no \\
         \bottomrule
     \end{tabular}
 \end{table}

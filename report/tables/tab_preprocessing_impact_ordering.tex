@@ -1,14 +1,14 @@
 \begin{table}[htbp]
     \centering
     \footnotesize
-    \caption{Preprocessing impact --- ordering case (impute-then-clean vs clean-then-impute; diff vs A, paired fold-by-fold)}
+    \caption{Nested cross-validation comparison of raw inputs and cleaning before fold-local imputation}
     \label{tab:preprocessing_impact_ordering}
-    \begin{tabular}{lllll}
+    \begin{tabular}{p{4.2cm}ccc}
         \toprule
-        \textbf{Ordering case} & \textbf{macro-F1} & \textbf{Acc. (\%)} & \textbf{k/metric/weights} & \textbf{F1 diff (paired)} \\
+        \textbf{Condition} & \textbf{Macro-$F_1$} & \textbf{Accuracy (\%)} & \textbf{Paired $\Delta$ Macro-$F_1$ vs A} \\
         \midrule
-        A: impute-then-clean (= main (a) Raw) & 0.3037 ± 0.0184 & 38.52 ± 2.14 & 3 manhattan dist. & — \\
-        B: clean-then-impute (= main (b) Cleaned) & 0.2955 ± 0.0330 & 40.80 ± 2.53 & 3 manhattan unif. & -0.0082 ± 0.0456 \\
+        A: Raw inputs; no cleaning before imputation & $0.2924 \pm 0.0452$ & $39.49 \pm 3.33$ & --- \\
+        B: Cleaned inputs before imputation & $0.2993 \pm 0.0180$ & $38.84 \pm 3.51$ & $+0.0069 \pm 0.0556$ (noise) \\
         \bottomrule
     \end{tabular}
 \end{table}

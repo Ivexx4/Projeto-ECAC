@@ -1,0 +1,10 @@
+\subsection{Agreement with the Leakage Analysis in Section 3}
+\label{subsec:15_3_leakage}
+
+\input{tables/tab_section15_leakage_audit}
+
+Section~\ref{sec:3} excluded target-axis fields and mood provenance risks.
+FS2 contains only Relevance, cleaned Duration and missingness indicator, plus
+frozen audio and lyrics embeddings. No identified leakage field reaches the
+model. Embedding-emotion correlations do not imply contamination by these
+metadata fields.

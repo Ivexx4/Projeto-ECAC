@@ -1,0 +1,13 @@
+\subsection{Distance Concentration and Native Dimensions}
+\label{subsec:11_6_no_native_dimension_comparison}
+
+High-dimensional distances can concentrate, weakening nearest/farthest
+contrast and challenging $k$NN \cite{beyer1999nearest}. Scaling, normalization,
+signal quality, and metric still matter.
+
+Raw 2048-dimensional audio reaches $0.6579$ Macro-F1, versus $0.2748$ for
+covers and $0.5957$ for 4511-dimensional joined features. LDA-3 improves covers
+and joined features to $0.3632$ and $0.6375$, but lowers audio to $0.6254$.
+Thus reduction is representation-dependent, not controlled evidence of distance
+concentration. Native-dimension scores remain contextual; Section~12 compares
+matched output dimensions under one protocol.

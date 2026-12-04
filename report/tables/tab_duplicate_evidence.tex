@@ -7,10 +7,10 @@
         \toprule
         \textbf{Evidence Stream} & \textbf{Groups} & \textbf{Agreement} & \textbf{Consensus} & \textbf{Notes} \\
         \midrule
-        Fiduciary Identifiers & 25 & 100.0\% & Perfect & Exact matches on Audio\_Song and SampleURL \\
-        Normalized Artist and Title & 2 & 100.0\% & High & Different metadata formatting or alternate versions \\
-        Lyrics Content (MD5) & 3 & 100.0\% & High & Identical lyrical content, different recordings \\
-        Audio Bitstream (PANNs Cosine) & 1 & 100.0\% & Perfect & Acoustic feature embedding similarity >= valley threshold (0.205) \\
+        Record Identifiers & 25 & 100.0\% & Perfect & Exact matches on Audio\_Song and SampleURL \\
+        Normalized Artist and Title & 2 & 0.0\% & Uncorroborated & Candidate groups from normalized artist/title; not proof of duplicate audio \\
+        Lyrics Content (MD5) & 3 & 0.0\% & Uncorroborated & Identical lyric text; does not establish whether recordings are duplicates \\
+        Audio Embeddings (PANNs cosine) & N/A & N/A & Uninformative & All 874,503 pairwise similarities meet or exceed the threshold (0.205); one component spans all 1,323 tracks. \\
         \bottomrule
     \end{tabular}
 \end{table}

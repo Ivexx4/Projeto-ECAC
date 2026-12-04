@@ -1,11 +1,7 @@
 \subsection{Missing Inputs}
 \label{subsec:16_5_missing}
 
-Blank Relevance or Duration values become missing numeric inputs. A missing
-Duration also sets \texttt{Duration\_is\_missing} to one. If audio or lyrics
-are not supplied, the adapter provides an all-missing vector of the expected
-dimension; the fitted training medians impute it in the serialized pipeline.
-No imputer, scaler, PCA, LDA, or classifier is refitted. A missing cover has no
-effect because covers are not part of FS2. An unreadable supplied audio or
-lyrics file raises an error and is surfaced by the application instead of
-being silently treated as an absent file.
+Blank metadata become missing numerics; missing Duration sets
+\texttt{Duration\_is\_missing}. Missing audio/lyrics produce an all-missing
+vector and are training-medians-imputed. Missing covers have no effect.
+Unreadable supplied media raise an application error, not absence.

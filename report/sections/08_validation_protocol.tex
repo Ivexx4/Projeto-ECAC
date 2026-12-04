@@ -1,23 +1,6 @@
 \section{Validation Protocol}\label{sec:validation_protocol}
 
-\subsection{Estimates of Both Protocols and Gap}\label{subsec:8_1}
-In \textbf{Experiment 1}, the baseline pipeline from Section~\ref{sec:the_classifier} was evaluated under two strict 5-fold protocols across the 914 training tracks (Table~\ref{tab:experiment1_cv}), with hyperparameters chosen via nested cross-validation inside each fold:
-\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
-    \item \textbf{5-Fold StratifiedKFold (Class-Stratified)}:
-    Macro-$F_1 = \mathbf{0.2900} \pm 0.0312$ (Accuracy of $36.87\% \pm 1.88\%$);
-    \item \textbf{5-Fold GroupKFold (Grouped by Normalized Artist)}:
-    Macro-$F_1 = \mathbf{0.3216} \pm 0.0260$ (Accuracy of $40.15\% \pm 2.90\%$);
-    \item \textbf{Observed Gap}: The absolute discrepancy is $\mathbf{0.0316}$ in Macro-$F_1$ ($3.28$ percentage points in Accuracy). On the physical metadata features alone, both protocols perform at a comparable, low level, so the gap does not yet separate the two questions.
-    \item \textbf{Audio Measurement (gap claim tested)}: With 2048-dimensional PANNs CNN14 embeddings stacked onto the metadata features (Table~\ref{tab:experiment1_cv_audio}, \texttt{experiment1\_detailed.json}), both protocols rise by $\approx 28$ points in Accuracy ($64.87\% \pm 3.41\%$ Stratified, $65.22\% \pm 5.53\%$ Grouped), and the protocol gap \emph{collapses} rather than widens: $0.0193$ in Macro-$F_1$ ($0.35$ points in Accuracy). This contradicts the expectation that acoustic features, memorizing studio signatures, would inflate the artist-isolation gap; with informative audio embeddings the two protocols nearly coincide.
-\end{enumerate}
-
-\input{tables/tab_experiment1_cv.tex}
-
-\subsection{The Two Distinct Questions Answered by Each Estimate}\label{subsec:8_2}
-\textbf{StratifiedKFold} answers \textit{``how well does the model classify new songs by artists already seen?''}, measuring recognition on familiar artists and benefiting from vocal identity memorization. \textbf{GroupKFold} answers \textit{``how well does it classify songs by completely new artists?''}, measuring genuine affective generalization (\textit{cold-start}) immune to studio-signature leakage.
-
-\subsection{Reproduction of the Test Partition vs. \texorpdfstring{\ref{subsec:3_5}}{3.5}}\label{subsec:8_3}
-The published test partition (\texttt{test\_songs.csv}) was selected by random stratified sampling, \textbf{not by artist}. As shown in Section~\ref{subsec:3_5}, \textbf{$53.55\%$ of test tracks share an artist with training} ($54.52\%$ after normalization). It therefore reproduces the \textbf{StratifiedKFold} regime, and evaluating solely on it would yield a performance illusion that does not survive unseen artists.
-
-\subsection{Protocol Required by the Application and Final Decision}\label{subsec:8_4}
-The interactive application (Section~16 of the \textit{Brief}) receives tracks by arbitrary independent creators and will face the \textbf{GroupKFold} question. We therefore adopt \textbf{5-fold GroupKFold by normalized artist} as the sole inviolable protocol for Experiments 2--4 (Section~\ref{sec:learned_representations}).
+\input{sections/08/8_1}
+\input{sections/08/8_2}
+\input{sections/08/8_3}
+\input{sections/08/8_4}

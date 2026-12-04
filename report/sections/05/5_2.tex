@@ -1,0 +1,9 @@
+\subsection{Metrics Under Class Imbalance}\label{subsec:5_2}
+
+The 4.11:1 ratio makes accuracy insufficient: predicting $Q_1$ for every track
+scores 40.04\% while ignoring all other classes. Support-weighted $F_1$ and
+micro-$F_1$ (equal to accuracy here) similarly favor frequent classes.
+
+Evaluation therefore reports per-class precision, recall, and $F_1$, plus
+Macro-$F_1$ (equal class weighting) and Balanced Accuracy (mean per-class
+recall). These expose poor performance on $Q_2$ or $Q_4$ hidden by aggregates.

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Grouped permutation importance on training-only GroupKFold validation rows.}
+\label{tab:section15_importance}
+\begin{tabular}{lrrr}
+\toprule
+Input group & Dimensions & Macro-$F_1$ decrease & Fold/repeat SD \\
+\midrule
+PANNs audio embedding & 2048 & 0.3722 & 0.0372 \\
+MiniLM lyrics embedding & 384 & 0.0910 & 0.0297 \\
+Relevance & 1 & 0.0003 & 0.0009 \\
+Duration\_is\_missing & 1 & 0.0002 & 0.0008 \\
+Duration\_Clean & 1 & -0.0004 & 0.0015 \\
+\bottomrule
+\end{tabular}
+\end{table}

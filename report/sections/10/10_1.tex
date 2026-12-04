@@ -1,0 +1,112 @@
+\subsection{Engineered Features}\label{subsec:10_1}
+
+The 31 hand-crafted measurements comprise 10 audio, 11 lyrics, and 10 cover
+features. They use fixed formulas and were correlated with Valence and Arousal
+on training only: 914 tracks for audio/lyrics and 825 for covers. These
+associations are descriptive, not causal or significance-tested.
+
+\paragraph{Audio.}
+The first 10 seconds are converted to mono and resampled to 22.05 kHz.
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Audio engineered features and training-only Spearman correlations
+    ($n=914$).}
+    \label{tab:engineered_audio}
+    \begin{tabular}{p{3.4cm}p{7.5cm}p{2.2cm}rr}
+        \toprule
+        \textbf{Feature} & \textbf{Measurement} & \textbf{Expected axis} &
+        $\boldsymbol{\rho_V}$ & $\boldsymbol{\rho_A}$ \\
+        \midrule
+        \texttt{audio\_rms\_energy} & Mean frame-level root-mean-square energy. & Arousal $+$ & 0.104 & 0.332 \\
+        \texttt{audio\_zcr} & Mean zero-crossing rate. & Arousal $+$ & 0.290 & 0.522 \\
+        \texttt{audio\_spectral\_centroid} & Mean spectral centroid, in Hz. & Arousal $+$ & 0.297 & 0.520 \\
+        \texttt{audio\_spectral\_rolloff\_85} & Mean frequency below which 85\% of spectral energy falls. & Arousal $+$ & 0.308 & 0.508 \\
+        \texttt{audio\_spectral\_flux} & Mean librosa onset-strength envelope. & Arousal $+$ & 0.359 & 0.379 \\
+        \texttt{audio\_spectral\_flatness} & Mean spectral geometric/arithmetic-mean ratio. & Arousal $+$ (tentative) & 0.242 & 0.421 \\
+        \texttt{audio\_low\_energy\_ratio} & Fraction of frame RMS values below the song's mean frame RMS. & Arousal $-$ & $-0.063$ & $-0.215$ \\
+        \texttt{audio\_spectral\_bandwidth} & Mean spectral bandwidth around the centroid. & Arousal $+$ (tentative) & 0.258 & 0.402 \\
+        \texttt{audio\_tempo\_bpm\_est} & Librosa beat-tracker tempo estimate, in BPM. & Arousal $+$ & 0.062 & 0.043 \\
+        \texttt{audio\_spectral\_contrast} & Mean spectral contrast across librosa's frequency bands. & No clear prior & $-0.282$ & $-0.531$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Lyrics.}
+Lyrics are read as UTF-8, lower-cased, and tokenized with the regular expression
+\texttt{\textbackslash b\textbackslash w+\textbackslash b}. The positive and negative
+densities use fixed five-word lists, respectively
+\texttt{\{happy, love, light, joy, smile\}} and
+\texttt{\{sad, bad, pain, cry, dark\}}.
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Lyrics engineered features and training-only Spearman correlations
+    ($n=914$).}
+    \label{tab:engineered_lyrics}
+    \begin{tabular}{p{3.4cm}p{7.5cm}p{2.2cm}rr}
+        \toprule
+        \textbf{Feature} & \textbf{Measurement} & \textbf{Expected axis} &
+        $\boldsymbol{\rho_V}$ & $\boldsymbol{\rho_A}$ \\
+        \midrule
+        \texttt{lyrics\_word\_count} & Number of word tokens. & No clear prior & 0.324 & 0.417 \\
+        \texttt{lyrics\_char\_count} & Number of characters in the lower-cased text. & No clear prior & 0.324 & 0.421 \\
+        \texttt{lyrics\_ttr} & Unique word tokens divided by total word tokens. & No clear prior & $-0.359$ & $-0.367$ \\
+        \texttt{lyrics\_avg\_word\_length} & Mean number of characters per word token. & No clear prior & $-0.064$ & $-0.057$ \\
+        \texttt{lyrics\_punctuation\_density} & Non-word, non-whitespace characters divided by text length. & Arousal $+$ (tentative) & 0.249 & 0.279 \\
+        \texttt{lyrics\_exclamation\_freq} & Count of ``!'' divided by word count. & Arousal $+$ & 0.130 & 0.254 \\
+        \texttt{lyrics\_question\_freq} & Count of ``?'' divided by word count. & No clear prior & $-0.018$ & 0.055 \\
+        \texttt{lyrics\_stopword\_ratio} & English stopwords divided by word count. & No clear prior & $-0.253$ & $-0.282$ \\
+        \texttt{lyrics\_pos\_density} & Positive-list matches divided by word count. & Valence $+$ & 0.094 & $-0.058$ \\
+        \texttt{lyrics\_neg\_density} & Negative-list matches divided by word count. & Valence $-$ & $-0.160$ & $-0.131$ \\
+        \texttt{lyrics\_sentiment\_polarity} & (Positive-list matches $-$ negative-list matches) divided by word count. & Valence $+$ & 0.165 & 0.026 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Album covers.}
+Images are converted to RGB; brightness is the per-pixel mean of the three channels
+scaled to $[0,1]$, and saturation and hue come from PIL's HSV conversion.
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Cover engineered features and training-only Spearman correlations
+    ($n=825$).}
+    \label{tab:engineered_covers}
+    \begin{tabular}{p{3.4cm}p{7.5cm}p{2.2cm}rr}
+        \toprule
+        \textbf{Feature} & \textbf{Measurement} & \textbf{Expected axis} &
+        $\boldsymbol{\rho_V}$ & $\boldsymbol{\rho_A}$ \\
+        \midrule
+        \texttt{cover\_mean\_brightness} & Mean per-pixel brightness. & Valence $+$ (tentative) & 0.110 & 0.039 \\
+        \texttt{cover\_std\_brightness} & Standard deviation of per-pixel brightness. & No clear prior & 0.079 & 0.057 \\
+        \texttt{cover\_mean\_saturation} & Mean HSV saturation divided by 255. & Valence $+$ (tentative) & $-0.022$ & $-0.027$ \\
+        \texttt{cover\_color\_entropy} & Entropy-like value from a 16-bin hue histogram. & No clear prior & 0.090 & 0.102 \\
+        \texttt{cover\_warm\_tone\_ratio} & Hue counts below 30 or above 150, divided by RGB-array size. & No clear prior & $-0.069$ & 0.042 \\
+        \texttt{cover\_cool\_tone\_ratio} & Hue counts from 30 to 150, divided by RGB-array size. & No clear prior & 0.069 & $-0.042$ \\
+        \texttt{cover\_dark\_pixel\_ratio} & Fraction of pixels with brightness below 0.2. & Valence $-$ (tentative) & $-0.070$ & 0.002 \\
+        \texttt{cover\_dominant\_hue} & Arithmetic mean of the hue channel (0--255). & No clear prior & 0.050 & 0.087 \\
+        \texttt{cover\_aspect\_ratio} & Image width divided by image height. & No clear prior & 0.004 & $-0.038$ \\
+        \texttt{cover\_edge\_density} & Mean of the signed values returned by \texttt{numpy.gradient} on brightness. & No clear prior & 0.051 & 0.035 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{What the associations show.}
+The audio features align most clearly with Arousal: zero-crossing rate, centroid, and
+rolloff have positive correlations near 0.51, while spectral flux is positively
+associated with both axes. Spectral contrast has a strong negative Arousal association,
+opposite to a simple ``more contrast, more arousal'' expectation. In the lyrics, the
+simple sentiment measures point in the expected Valence directions but are weak
+($|\rho_V|\leq 0.165$); word count and lexical diversity show larger associations but
+do not have a clear emotional interpretation. No cover feature exceeds
+$|\rho|=0.110$, so this extraction provides little evidence of a monotonic affect
+relationship for covers.
+
+The cover implementations require particular caution: \texttt{cover\_color\_entropy}
+uses a density histogram as though it were probability mass; both tone ``ratios''
+divide hue-pixel counts by the size of the three-channel RGB array; hue is circular
+but \texttt{cover\_dominant\_hue} is an arithmetic mean; and
+\texttt{cover\_edge\_density} averages signed gradients rather than gradient
+magnitudes. Their reported correlations describe the current code's outputs, not
+validated entropy, warm/cool proportions, dominant hue, or edge density.

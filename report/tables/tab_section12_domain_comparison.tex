@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Learned-domain comparison using the best grid treatment (LDA, 3D).}
+    \label{tab:section12_domain_comparison}
+    \begin{tabular}{l r r r l r}
+        \toprule
+        Domain & Input dimensions & Macro-F1 & $k$ & Metric / weights & Time (s) \\
+        \midrule
+        Audio & 2048 & $0.6243\pm0.0200$ & 9 & Euclidean / uniform & 42.3 \\
+        Lyrics & 384 & $0.5550\pm0.0455$ & 19 & Euclidean / distance & 14.3 \\
+        Covers & 2048 & $0.3445\pm0.0147$ & 5 & Manhattan / distance & 42.7 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

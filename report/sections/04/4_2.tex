@@ -1,0 +1,62 @@
+\subsection{Missing Values}\label{subsec:4_2_missing}
+
+\subsubsection{Mechanism and imputation}
+Table~\ref{tab:missing_mechanisms} classifies 27 columns after deduplication
+($N=1\,323$). Relevance is provisional MCAR (median $1.039$), ActualYear is
+MAR (median $1997$), and Duration is MNAR. Missing Duration remains \texttt{NaN}
+with \texttt{Duration\_is\_missing}; the training median ($205$ s) is pipeline
+imputation only. Tags remain empty documents, and columns above $99\%$
+missingness are dropped. Imputers fit only on training.
+
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Missingness classification of the original metadata columns ($N=1\,323$).}
+    \label{tab:missing_mechanisms}
+    \begin{tabular}{p{2.1cm}p{4.4cm}p{1.8cm}p{6.5cm}}
+        \toprule
+        Mechanism & Column(s) & Missing & Evidence / limit \\
+        \midrule
+        None & \texttt{Audio\_Song}, \texttt{Lyric\_Song}, \texttt{Quadrant}, \texttt{AllMusic Id}, \texttt{AllMusic Extraction Date}, \texttt{Artist}, \texttt{Title} & 0 & Complete in this corpus; mechanism is not applicable. \\
+        MCAR (provisional) & \texttt{Relevance} & 244 & No association with \texttt{Quadrant} ($\chi^2=3.02$, $p=0.389$); a weak association with \texttt{Duration} ($p=0.040$) means MCAR is only supported relative to the tested factors. \\
+        MAR & \texttt{ActualYear} & 306 & Missingness is associated with observed \texttt{LowestYear}, but not with \texttt{Quadrant} ($p=0.681$) or \texttt{Duration} ($p=0.873$). \\
+        MAR & \texttt{Genres} & 171 & Missingness differs by observed \texttt{Quadrant} ($\chi^2=44.59$, $p=1.13\times10^{-9}$). \\
+        MNAR & \texttt{Duration} & 271 & The annotated-duration audit and artist-level pattern indicate selective loss of longer tracks; the missing values cannot be explained by observed fields alone. \\
+        Not established & \texttt{Year} (194), \texttt{LowestYear} (498), \texttt{Moods} (124), \texttt{MoodsAll} (22), \texttt{MoodsAllWeights} (25), \texttt{GenreWeights} (21), \texttt{Themes} (185), \texttt{ThemeWeights} (185), \texttt{Styles} (133), \texttt{StyleWeights} (133), \texttt{AppearancesTrackIDs} (186), \texttt{AppearancesAlbumIDs} (186), \texttt{Sample} (124), \texttt{SampleURL} (133), \texttt{num\_Genres} (1\,313), \texttt{num\_MoodsAll} (1\,313) & --- & Missing counts are shown in parentheses. The current audit does not test their dependence on observed or unobserved values, so assigning MCAR, MAR, or MNAR would be unsupported. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\emph{MCAR = Missing Completely At Random; MAR = Missing At Random; MNAR = Missing Not At Random. Counts refer to original metadata columns; derived cleaned features inherit their source-column missingness.}
+
+\subsubsection{Duration audit}
+Mean and median duration imputation underestimate missing values by
+$-67.13$ s and $-75.78$ s; KNN reduces bias to $-58.60$ s but cannot recover
+the MNAR distribution (Table~\ref{tab:duration_imputation_comparison}). The
+median plus missingness indicator preserves the mechanism.
+
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Duration imputation error against the annotated original values ($n=180$; train fold $N=914$, observed pool $n=431$.)}
+    \label{tab:duration_imputation_comparison}
+    \begin{tabular}{l l r r r}
+        \toprule
+        Method & Estimated value & MAE (s) & RMSE (s) & Bias (s) \\
+        \midrule
+        Simple Mean (train fold) & 211.65 s & 79.62 & 134.28 & -67.13 \\
+        Simple Median (train fold) & 203.00 s & 85.01 & 138.80 & -75.78 \\
+        KNN Imputer (k=5, Relevance, ActualYear\_c) & 220.18 s & 75.18 & 125.79 & -58.60 \\
+        Adopted: train-fold median + Duration\_is\_missing & 203.00 s & 85.01 & 138.80 & -75.78 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{2pt}
+    \emph{$n=180$ annotated missing durations; bias is $\overline{\hat d-d}$.
+    The adopted median plus missingness indicator preserves the MNAR signal.}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=7.5cm,keepaspectratio]{figures/histograms_numeric.png}
+    \caption{Distribution of numeric features before (raw) and after cleaning/sanitization on the training set ($N=914$).}
+    \label{fig:histograms_numeric}
+\end{figure}

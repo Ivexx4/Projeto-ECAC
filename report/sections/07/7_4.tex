@@ -1,0 +1,27 @@
+\subsection{Interpreting a Change in the Best $k$}\label{subsec:7_4}
+
+$k$ controls neighbourhood size: smaller values rely locally, while larger
+values average broader regions. A change in selected $k$ does not prove cleaner
+or noisier features, since metric, weights, folds, and objective also vary.
+
+For raw metadata, nested folds select $k=\{3,3,5,1,3\}$. Adding 2048 PANNs
+features selects $\{1,1,1,5,1\}$; four folds prefer one-neighbour decisions.
+This is not alone evidence of improved generalization; conclusions require
+outer-fold scores and stability.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Nested-CV hyperparameters selected per fold for metadata plus audio.}
+    \label{tab:classifier_audio_params}
+    \begin{tabular}{rlll}
+        \toprule
+        Fold & $k$ & Metric & Weights \\
+        \midrule
+        1 & 1 & Manhattan & Uniform \\
+        2 & 1 & Manhattan & Uniform \\
+        3 & 1 & Manhattan & Uniform \\
+        4 & 5 & Manhattan & Distance \\
+        5 & 1 & Manhattan & Uniform \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -1,11 +1,6 @@
 \subsection{Metadata for a Song Outside the Catalogue}
 \label{subsec:16_4_new_song}
 
-The final model uses Relevance and Duration as its metadata inputs.
-Relevance is a catalogue-specific score and will generally be unavailable for
-a song that has not entered the catalogue. Duration is an intrinsic property
-that can be supplied by the user or measured from the uploaded audio, although
-the current form does not estimate it automatically. If Relevance or Duration
-is absent, the model can still predict, but the missing numeric value is
-replaced by the median learned from training data; the model consequently
-loses the song-specific contribution of that feature.
+Relevance is catalogue-specific and usually unavailable for new songs; Duration
+is intrinsic and must be entered or measured. Missing values use the training
+median, preserving prediction while removing the song-specific feature.

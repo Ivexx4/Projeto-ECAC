@@ -1,0 +1,12 @@
+\subsection{The Simplest End-to-End Pipeline}\label{subsec:7_1}
+
+The baseline uses seven metadata features to predict \texttt{Quadrant}: Duration,
+ActualYear, LowestYear, Relevance, Sample, num\_Genres, and num\_MoodsAll.
+No media or engineered features are used.
+
+Fold-fitted medians impute missing values; no scaling or sentinel/unit
+correction is applied. The fixed classifier uses $k=5$, Euclidean distance,
+and uniform weights. Performance uses shuffled five-fold
+\texttt{StratifiedKFold} ($\text{random\_state}=42$); test data are excluded.
+LowestYear extracts a four-digit year. num\_Genres and num\_MoodsAll are missing
+in 904/914 rows and remain almost constant after imputation.

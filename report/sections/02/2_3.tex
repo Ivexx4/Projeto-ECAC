@@ -1,0 +1,14 @@
+\subsection{Prior Suspicion of Target Leakage via Documentation}\label{subsec:2_3}
+\noindent\textbf{Pre-analysis register --- 28 November 2026.} Based on the
+schema and documented affect-annotation construction
+\cite{louro2026,warriner2013}, before feature analysis:
+\begin{itemize}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Critical}: MoodsAll derives from mood annotations mapped to
+    valence/arousal norms, and Moods is its reduced vocabulary. Both may encode
+    the target and must be excluded.
+    \item \textbf{Intermediate}: Genres, Styles, and Themes may relate to affect
+    semantically, but are not target definitions.
+    \item \textbf{Requires testing}: physical/temporal and administrative fields
+    have no identified direct target mechanism. Identifiers are not direct
+    labels but are excluded to prevent identity memorization.
+\end{itemize}

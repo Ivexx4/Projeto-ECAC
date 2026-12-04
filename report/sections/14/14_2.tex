@@ -1,0 +1,14 @@
+\subsection{Final Pipeline and Hyperparameter Selection}
+\label{subsec:14_2_pipeline}
+
+FS2 uses three metadata features, frozen PANNs audio, and frozen MiniLM lyrics
+over 914 training rows. Covers are excluded due to missing coverage and lower
+CV performance. Median imputation, non-centering standardization, adaptive
+PCA-30, LDA-3, and $k$NN fit within five-fold artist GroupKFold. $k$NN follows
+the Section 8 Macro-$F_1$ grid.
+
+\input{tables/tab_section14_final_pipeline}
+
+After selection, GridSearchCV refits the best pipeline on all 914 training
+rows. The serialized model and its frozen configuration are saved before any
+test labels are accessed.

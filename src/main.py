@@ -19,9 +19,13 @@ Runs the complete experimental pipeline in the correct dependency order:
 12. Experiments 2-4: Pre-trained Features      -> results/experiment2_4_cv.csv (Sec 10)
 13. Experiment 5: Selection & Transformation   -> results/experiment5_*.csv (Sec 11)
 14. Tag Encoding Experiment (Section 10.5)     -> results/tag_encoding_*.csv
-15. Generate All Required Results              -> results/required_*.csv, report/tables/
-16. Generate Section 4 Figures                 -> report/figures/elbow_wcss.png, knn_dist_dbscan.png,
+15. Experiments 3-4: Representation vs Treatment -> results/section12_*.csv (Sec 12)
+16. Class Balancing Experiment (Section 13)     -> results/section13_*.csv
+17. Generate All Required Results              -> results/required_*.csv, report/tables/
+18. Generate Section 4 Figures                 -> report/figures/elbow_wcss.png, knn_dist_dbscan.png,
                                                    cover_dimensions.png, dist_audio_duration.png
+19. Final model and one-time test evaluation   -> results/section14_*.json/csv, report/tables/
+20. Model interpretation (Section 15)          -> results/section15_*.csv/json, report figures/tables
 
 All experiments honor the project's methodological constraints:
 - GroupKFold 5-fold CV by normalized artist name
@@ -204,12 +208,28 @@ STEPS = [
         run_module("section_10", "run_tag_encoding"),
     ),
     (
-        "15. Generate All Required Results",
+        "15. Experiments 3-4: Representation vs Treatment (Section 12)",
+        run_module("section_12"),
+    ),
+    (
+        "16. Class Balancing Experiment (Section 13)",
+        run_module("section_13"),
+    ),
+    (
+        "17. Generate All Required Results",
         run_module("section_04", "generate_required_results"),
     ),
     (
-        "16. Generate Section 4 Figures",
+        "18. Generate Section 4 Figures",
         run_module("section_04", "generate_section4_figures"),
+    ),
+    (
+        "19. Final model and test evaluation (Section 14)",
+        run_module("section_14"),
+    ),
+    (
+        "20. Model interpretation (Section 15)",
+        run_module("section_15"),
     ),
 ]
 

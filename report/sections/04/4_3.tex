@@ -1,0 +1,13 @@
+\subsection{Errors}\label{subsec:4_3_erros}
+
+\subsubsection{Impossible values}
+A total of 120 sentinels ($-1$, $0$, $9999$; 88 train, 32 test) were set to
+\texttt{NaN}; 60 durations in milliseconds and 25 in minutes were converted
+to seconds (46/14 and 18/7, respectively); 28 future years were removed
+(18/10). See Table~\ref{tab:cleaning_audit}.
+
+\subsubsection{Values impossible only in relation to another column}
+We identified 55 anachronisms with
+$\texttt{ActualYear}<\texttt{LowestYear}$ (43 train, 12 test). Applying
+$\texttt{ActualYear}\geq\texttt{LowestYear}$ aligned release and oldest-record
+dates, matching Table~\ref{tab:cleaning_audit}.

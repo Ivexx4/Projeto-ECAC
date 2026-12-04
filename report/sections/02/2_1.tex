@@ -1,0 +1,18 @@
+\subsection{Column Content, Role, and Typology}\label{subsec:2_1}
+The joined schema has 29 columns: 27 from \texttt{metadata.csv} and two affect
+annotations from \texttt{av\_values.csv}, which also repeats the track keys.
+Their roles are:
+\begin{itemize}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Identifiers (8)}: track/media, catalogue, artist, title,
+    sample URL, and appearance keys. These are descriptive identifiers, not measurements.
+    \item \textbf{Physical and temporal fields (5)}: Duration, three year/date
+    fields, and Relevance.
+    \item \textbf{Psychometric and taxonomic fields (9)}: genre, mood, theme,
+    and style tags, plus four associated weight fields. Moods is reduced;
+    MoodsAll is the broader vocabulary.
+    \item \textbf{Administrative fields (4)}: extraction date, sample status,
+    and genre/mood tag counts.
+    \item \textbf{Targets}: Quadrant ($Q_1$--$Q_4$) is categorical; Arousal and
+    Valence define the continuous affective axes. Target fields are labels,
+    not predictors.
+\end{itemize}

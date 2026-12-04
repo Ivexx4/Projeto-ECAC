@@ -1,0 +1,15 @@
+\subsection{Class Distribution and Imbalance Ratio}\label{subsec:5_1}
+
+On the 914-track training partition, class counts are $Q_1=366$ (40.04\%),
+$Q_2=112$ (12.25\%), $Q_3=347$ (37.96\%), and $Q_4=89$ (9.74\%). Thus,
+$Q_1$--$Q_4$ has a 4.11:1 majority-to-minority ratio. Test labels remain
+reserved for Section~14.
+
+\input{tables/tab_class_dist.tex}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=2.6cm,keepaspectratio]{figures/class_distribution.png}
+    \caption{Affective quadrant counts in the training partition only ($N=914$). Test labels are excluded.}
+    \label{fig:class_dist_train}
+\end{figure}

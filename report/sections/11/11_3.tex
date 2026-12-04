@@ -1,0 +1,11 @@
+\subsection{Method Carried into Section 12 and Wrapper Cost}
+\label{subsec:11_3_method_carried_forward}
+
+Carry forward \textbf{L1}: it gives the highest Macro-F1 ($0.5451$) and lowest
+31-feature selection time ($0.022$ s/fold, versus $0.085$ for MI and $2.131$
+for RFE). It must be refitted per training fold and is not proven universally
+superior.
+
+One RFE run fits six forests, costing about $2.131$ s and 30 forest fits across
+five folds. Wider representations require separate benchmarking. L1 avoids the
+wrapper cost.

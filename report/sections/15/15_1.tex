@@ -1,0 +1,26 @@
+\subsection{Which Features Does the Model Use?}
+\label{subsec:15_1_importance}
+
+Grouped permutation importance uses five-fold GroupKFold OOF predictions.
+Each metadata field or entire audio/lyrics block is shuffled while the others
+remain fixed; the Macro-$F_1$ decrease is importance.
+
+\input{tables/tab_section15_importance}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/section15_feature_interpretation.png}
+    \caption{Training-only out-of-fold grouped permutation importance (left;
+    positive values indicate a loss after permutation) and the signed
+    Spearman association between each scalar metadata field and each OOF
+    quadrant probability (right). Embedding dimensions have no standalone
+    semantic direction, so their interpretation is magnitude-only at the
+    modality level.}
+    \label{fig:section15_feature_interpretation}
+\end{figure}
+
+Permutation importance is predictive, not causal. Audio gives the largest
+drop ($0.3722$), followed by lyrics ($0.0910$); scalar metadata changes are
+near zero. Relevance correlates positively with OOF Q1 probability
+($\rho=0.40$) and negatively with Q2 ($-0.27$) and Q3 ($-0.20$). Correlation
+and sample size limit interpretation.

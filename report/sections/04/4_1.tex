@@ -1,0 +1,29 @@
+\subsection{Duplicates}\label{subsec:4_1_duplicados}
+
+\subsubsection{Identical rows}
+Comparing all 27 metadata columns found \textbf{25 exact duplicate pairs}
+(50 rows), reducing the corpus from $1\,348$ to $1\,323$ records.
+
+\subsubsection{Evidence}
+Identifiers confirm 25 exact duplicate pairs. Artist/title normalization found
+2 groups (4 tracks), lyrics found 3 (6 tracks), and PANNs saturated at
+$874\,503$ pairs; none is independent evidence for distinct IDs. Only exact
+duplicates are confirmed.
+
+\input{tables/tab_duplicate_evidence.tex}
+
+\subsubsection{Versions and overlap}
+Remixes, edits, and live performances remain distinct; 44 titles contain
+qualifiers (106 including annotations), with no removals based on them.
+No train/test song IDs overlap. Lyrics found 3 shared hashes and PANNs
+scores ranged 0.954--1.000, but neither proves shared recordings.
+
+\subsubsection{Artist grouping}
+There are 111 shared artists; 223/409 test tracks share one with training.
+Normalization found 58 variants, reducing 835 spellings to 777 names.
+Canonicalize before artist-grouped \texttt{GroupKFold}; retain the official split.
+
+\input{tables/tab_artist_overlap_stats.tex}
+
+Remove one row per exact pair; retain all other candidates and version-qualified
+tracks.

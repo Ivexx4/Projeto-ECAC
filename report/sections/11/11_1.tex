@@ -1,0 +1,51 @@
+\subsection{Filter, Wrapper, and Embedded Selection}
+\label{subsec:11_1_selection_methods}
+
+Three selectors were compared on 31 engineered features from 825 complete
+training rows. Selection and tuning were fold-local; inner search varied
+$k=1,3,\ldots,31$, Euclidean/Manhattan distance, and uniform/distance weights.
+
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{Filter:} mutual information with the quadrant label
+    (\texttt{mutual\_info\_classif}, $k=3$ neighbours), retaining the top 10.
+    \item \textbf{Wrapper:} recursive feature elimination (RFE) with a
+    200-tree Random Forest, removing five features per step until 10 remain.
+    RFE requires feature importances or coefficients, which the final $k$NN
+    classifier does not expose; the Random Forest therefore guides selection,
+    while $k$NN scores the selected set.
+    \item \textbf{Embedded:} L1-regularised logistic regression in a
+    one-vs-rest setup ($C=0.5$, \texttt{liblinear}); features are ranked by
+    their largest absolute coefficient across the four classifiers, and the
+    top 10 are retained.
+\end{itemize}
+
+The latest results (Table~\ref{tab:experiment5_selection_cv}) put L1 first by
+mean Macro-F1 at $0.5451\pm0.0277$, followed by mutual information at
+$0.5309\pm0.0552$, RFE at $0.5252\pm0.0311$, and all 31 features at
+$0.5248\pm0.0279$. The L1 gain over all features is $0.0203$ Macro-F1; its
+Accuracy is lower ($0.6606$ versus $0.6824$), so the choice of metric matters
+under class imbalance. MI has the highest mean Q4 recall (0.1307); the full
+feature set has 0.0574.
+
+The selectors agree on six persistent features, defined as features selected
+in at least three of five folds by each method: \texttt{audio\_zcr},
+\texttt{audio\_spectral\_contrast}, \texttt{lyrics\_ttr},
+\texttt{audio\_spectral\_centroid}, \texttt{audio\_spectral\_flux}, and
+\texttt{audio\_spectral\_rolloff\_85}. The remaining selected features vary
+between methods (Table~\ref{tab:experiment5_selection_overlap} and
+Figure~\ref{fig:selection_overlap_bar}), so the common six are more stable
+than any selector's other individual choices.
+The table's MI-score column is a descriptive ranking on the full training
+subset; the reported fold scores use fold-specific selection and do not use
+that full-subset ranking.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figures/selection_overlap_bar.png}
+    \caption{Number of outer folds (out of five) in which each engineered
+    feature was selected by MI, RFE, and L1.}
+    \label{fig:selection_overlap_bar}
+\end{figure}
+
+\input{tables/tab_experiment5_selection_cv}
+\input{tables/tab_experiment5_selection_overlap}

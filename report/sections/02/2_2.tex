@@ -1,0 +1,18 @@
+\subsection{Relational Integrity of the Four Sources}\label{subsec:2_2}
+The catalog metadata, affect annotations, official test list, and media
+collection do not form a complete one-to-one join:
+\begin{itemize}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
+    \item \textbf{Metadata and annotations}: \texttt{metadata.csv} contains
+    1\,348 rows and 1\,323 unique tracks (25 duplicates);
+    \texttt{av\_values.csv} contains 1\,323 rows with unique keys. All composite
+    keys match; deduplicating metadata yields 1\,323 tracks with complete
+    Arousal and Valence values.
+    \item \textbf{Official partition}: \texttt{test\_songs.csv} contains 409
+    catalog tracks, all held out; the remaining 914 form training.
+    \item \textbf{Media coverage}: the folders contain 2\,216 MP3s,
+    2\,216 lyric files, and 2\,019 covers. Relative to the 1\,323 tracks,
+    audio is complete, with 87 missing lyrics and 109 missing covers.
+\end{itemize}
+\noindent Catalog records must be deduplicated before joining labels, while the
+fixed split and modality availability must be preserved. Media experiments must
+report effective sample sizes and missing-modality handling.

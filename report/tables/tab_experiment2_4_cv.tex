@@ -1,28 +1,29 @@
 \begin{table}[htbp]
     \centering
-    \footnotesize
-    \caption{Experiment2 4 Cv}
+    \scriptsize
+    \caption{Experiments 2--4: nested five-fold GroupKFold results on the training partition.}
     \label{tab:experiment2_4_cv}
-    \begin{tabular}{llllllllllllll}
+    \begin{tabular}{llrl lrr}
         \toprule
-        \textbf{feature\_set} & \textbf{treatment} & \textbf{best\_k} & \textbf{best\_metric} & \textbf{best\_weights} & \textbf{macro\_f1\_mean} & \textbf{macro\_f1\_std} & \textbf{accuracy\_mean} & \textbf{accuracy\_std} & \textbf{recall\_Q1} & \textbf{recall\_Q2} & \textbf{recall\_Q3} & \textbf{recall\_Q4} & \textbf{n\_tracks\_used} \\
+        \textbf{Set} & \textbf{Treatment} & \textbf{$n$} & \textbf{$k$} &
+        \textbf{Metric / weights} & \textbf{Macro-F1} & \textbf{Accuracy} \\
         \midrule
-        FS0 metadata & raw & 27 & euclidean & distance & 0.3115 & 0.0373 & 0.4037 & 0.0365 & 0.4669 & 0.1587 & 0.4893 & 0.1722 & 914 \\
-        FS0 metadata & scaled & 3 & manhattan & distance & 0.363 & 0.0351 & 0.4727 & 0.0423 & 0.5715 & 0.2393 & 0.5611 & 0.1139 & 914 \\
-        FS0 metadata & pca & 1 & euclidean & distance & 0.3593 & 0.0238 & 0.4803 & 0.0324 & 0.6004 & 0.202 & 0.5694 & 0.1028 & 914 \\
-        FS0 metadata & lda & 1 & manhattan & distance & 0.3555 & 0.0331 & 0.4682 & 0.0411 & 0.5822 & 0.2281 & 0.5506 & 0.0917 & 914 \\
-        FS1 +audio & raw & 3 & manhattan & uniform & 0.6397 & 0.0313 & 0.7199 & 0.0252 & 0.8597 & 0.7958 & 0.6827 & 0.1927 & 914 \\
-        FS1 +audio & scaled & 5 & manhattan & distance & 0.6479 & 0.0155 & 0.7528 & 0.0235 & 0.855 & 0.7923 & 0.7948 & 0.1466 & 914 \\
-        FS1 +audio & pca & 3 & euclidean & distance & 0.6224 & 0.0455 & 0.7353 & 0.0371 & 0.8337 & 0.7664 & 0.7834 & 0.1102 & 914 \\
-        FS1 +audio & lda & 1 & euclidean & distance & 0.2227 & 0.0501 & 0.2374 & 0.0615 & 0.2432 & 0.4327 & 0.1614 & 0.3106 & 914 \\
-        FS2 +lyrics & raw & 3 & manhattan & uniform & 0.6411 & 0.0308 & 0.7298 & 0.0252 & 0.8656 & 0.7931 & 0.7106 & 0.1705 & 914 \\
-        FS2 +lyrics & scaled & 5 & manhattan & distance & 0.6621 & 0.0142 & 0.7779 & 0.0175 & 0.877 & 0.875 & 0.828 & 0.0891 & 914 \\
-        FS2 +lyrics & pca & 5 & euclidean & distance & 0.6582 & 0.0336 & 0.7724 & 0.0162 & 0.8685 & 0.7959 & 0.8324 & 0.1199 & 914 \\
-        FS2 +lyrics & lda & 3 & manhattan & uniform & 0.6003 & 0.0273 & 0.6521 & 0.0152 & 0.6635 & 0.7247 & 0.6755 & 0.4029 & 914 \\
-        FS3 +covers & raw & 7 & manhattan & distance & 0.5764 & 0.0398 & 0.7091 & 0.0362 & 0.8287 & 0.7105 & 0.7374 & 0.0582 & 825 \\
-        FS3 +covers & scaled & 5 & manhattan & distance & 0.5805 & 0.0529 & 0.6836 & 0.054 & 0.8754 & 0.693 & 0.6059 & 0.1423 & 825 \\
-        FS3 +covers & pca & 1 & euclidean & distance & 0.5732 & 0.0358 & 0.6691 & 0.0244 & 0.8094 & 0.7556 & 0.6315 & 0.1482 & 825 \\
-        FS3 +covers & lda & 5 & manhattan & uniform & 0.657 & 0.0403 & 0.7612 & 0.0219 & 0.8486 & 0.8318 & 0.7866 & 0.1655 & 825 \\
+        FS0 metadata & raw & 914 & 3 & euclidean / uniform & $0.3211\pm0.0286$ & $0.4179\pm0.0218$ \\
+        FS0 metadata & scaled & 914 & 5 & manhattan / distance & $0.3429\pm0.0269$ & $0.4760\pm0.0323$ \\
+        FS0 metadata & PCA & 914 & 3 & euclidean / distance & $0.3384\pm0.0421$ & $0.4574\pm0.0279$ \\
+        FS0 metadata & LDA & 914 & 5 & manhattan / distance & $0.3573\pm0.0313$ & $0.4771\pm0.0360$ \\
+        FS1 + audio & raw & 914 & 3 & manhattan / uniform & $0.6399\pm0.0301$ & $0.7232\pm0.0240$ \\
+        FS1 + audio & scaled & 914 & 5 & manhattan / distance & $0.6563\pm0.0506$ & $0.7648\pm0.0389$ \\
+        FS1 + audio & PCA & 914 & 7 & euclidean / distance & $0.6053\pm0.0337$ & $0.7440\pm0.0338$ \\
+        FS1 + audio & LDA & 914 & 5 & euclidean / uniform & $0.6300\pm0.0161$ & $0.7670\pm0.0400$ \\
+        FS2 + lyrics & raw & 914 & 3 & manhattan / uniform & $0.6668\pm0.0385$ & $0.7429\pm0.0248$ \\
+        FS2 + lyrics & scaled & 914 & 3 & manhattan / distance & $0.6752\pm0.0258$ & $0.7779\pm0.0284$ \\
+        FS2 + lyrics & PCA & 914 & 5 & euclidean / distance & $0.6563\pm0.0471$ & $0.7659\pm0.0415$ \\
+        FS2 + lyrics & LDA & 914 & 3 & manhattan / distance & $0.6831\pm0.0284$ & $0.7845\pm0.0251$ \\
+        FS3 + covers & raw & 825 & 11 & manhattan / distance & $0.5609\pm0.0209$ & $0.7115\pm0.0131$ \\
+        FS3 + covers & scaled & 825 & 5 & manhattan / distance & $0.5999\pm0.0365$ & $0.6788\pm0.0289$ \\
+        FS3 + covers & PCA & 825 & 1 & euclidean / distance & $0.5585\pm0.0319$ & $0.6642\pm0.0377$ \\
+        FS3 + covers & LDA & 825 & 13 & euclidean / distance & $0.6405\pm0.0163$ & $0.7661\pm0.0146$ \\
         \bottomrule
     \end{tabular}
 \end{table}

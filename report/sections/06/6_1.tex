@@ -1,0 +1,31 @@
+\subsection{Evaluating the Detectors Against the Audit Record}\label{subsec:6_1}
+
+Rules are binary detectors over the annotations. Table~\ref{tab:benchmark_defects}
+reports flags, true positives, misses, and unannotated flags.
+
+All annotated B omissions and C value defects except C3 are recovered. C3
+recovers 60/70 (recall $0.857$). C7 finds 44/44 mismatches but 150
+unannotated flags (precision $0.227$); A2 recovers 114/120 variants and B4
+all 120 missing-Relevance cases, with 97 and 124 extra flags. H2 finds its
+target among 36 flags (35 extra), while H1 misses it among 23 unannotated
+alarms. H3--H5 also hit their targets but flag 43, 159, and 27 extra tracks.
+A3 misses 90 title alterations because no title detector exists; F contains
+893 removed rows absent from the corpus. High recall is not therefore
+synonymous with selectivity.
+
+\input{tables/tab_benchmark_defects.tex}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=3.6cm,keepaspectratio]{cleaning_recall_by_defect.png}
+    \caption{Recall of each cleaning rule against the injected-defect record.}
+    \label{fig:recall_by_defect}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=4.2cm,keepaspectratio]{cleaning_pr_curve.png}
+    \caption{Precision--recall operating point per cleaning rule; the gold
+    star marks the ideal \((1,1)\) point.}
+    \label{fig:pr_curve}
+\end{figure}

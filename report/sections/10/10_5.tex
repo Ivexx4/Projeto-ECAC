@@ -1,0 +1,45 @@
+\subsection{Metadata Tag Columns}
+\label{sec:tag_columns}
+
+The metadata contains five comma-separated tag columns: \texttt{Genres},
+\texttt{Themes}, \texttt{Styles}, \texttt{Moods}, and \texttt{MoodsAll}. Each is
+evaluated as a binary multi-label feature for the quadrant target. The experiment
+uses only the 914 training tracks; no official test score is used here.
+
+\subsubsection{Encoding and protocol}
+
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=1pt]
+    \item \textbf{Tokenizer:} comma-separated, whitespace-stripped (\texttt{comma\_tokenizer}).
+    \item \textbf{Vectorizer:} \texttt{CountVectorizer(binary=True, min\_df=2)}
+    inside the pipeline, fitted per fold.
+    \item \textbf{Scaling:} \texttt{StandardScaler(with\_mean=False)} (required for sparse binary matrices).
+    \item \textbf{Classifier:} \texttt{KNeighborsClassifier}, with 64 combinations over $k$, metric, and weights.
+    \item \textbf{Target encoding:} \texttt{LabelEncoder} converts string quadrant labels (``Q1''--``Q4'') to integers $\{0,1,2,3\}$ before CV. \texttt{KNeighborsClassifier.predict\_proba} (used when \texttt{weights='distance'}) internally casts labels to \texttt{np.intp}, which fails on strings; the encoding is invariant for all reported metrics.
+    \item \textbf{Validation:} 5-fold \texttt{GroupKFold} by normalized artist name (outer), 5-fold \texttt{GroupKFold} by normalized artist name (inner), seed 42. Nested CV ensures unbiased hyperparameter selection.
+\end{itemize}
+
+\input{tables/tab_tag_encoding}
+
+\subsubsection{Leakage and admissibility}
+
+There are two distinct leakage questions: whether the fold's vocabulary sees
+validation rows (prevented by putting the vectorizer inside the pipeline), and
+whether a tag is itself part of the target definition.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+    \item \textbf{Genres} (Macro-F1 $0.4888 \pm 0.0596$), \textbf{Themes}
+    ($0.6176 \pm 0.0435$), and \textbf{Styles} ($0.5936 \pm 0.0288$) are
+    admissible candidates: they describe genre, subject, or style and were not
+    identified as inputs to the quadrant construction. Their predictive scores
+    should not be mistaken for proof of availability outside the catalogue.
+    \item \textbf{Moods} (Macro-F1 $0.8048 \pm 0.0118$) and \textbf{MoodsAll}
+    ($0.8035 \pm 0.0242$) are \textbf{not admissible}. The MERGE dataset paper
+    describes deriving Valence and Arousal from AllMusic emotion tags using
+    Warriner norms; these mood columns therefore encode information used in the
+    target construction and make prediction circular \cite{louro2026,warriner2013}.
+\end{enumerate}
+
+Therefore, among these five metadata fields, only \textbf{Genres}, \textbf{Themes},
+and \textbf{Styles} are suitable candidates for a leakage-controlled pipeline.
+\textbf{Moods} and \textbf{MoodsAll} must be excluded because they overlap with the
+target's construction.

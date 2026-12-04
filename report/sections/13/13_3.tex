@@ -1,0 +1,20 @@
+\subsection{SMOTE and the kNN Neighbourhood}
+\label{subsec:13_3_smote_knn}
+
+SMOTE interpolates minority observations, changing kNN neighbourhood density.
+The figure projects real and synthetic fold observations with PCA; it is
+visualization only. Evaluation uses seven baseline features, fold-local median
+imputation, and no scaling.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/section13_smote_samples.png}
+    \caption{Real and SMOTE-generated observations from one training fold.
+    PCA is fitted only on real observations from that fold.}
+    \label{fig:section13_smote}
+\end{figure}
+
+Here SMOTE raises Q4 recall from 0.117 to 0.244 and Q2 recall from 0.222 to
+0.258, but lowers Q1/Q3 recall and Macro-$F_1$ from 0.314 to 0.304. The gain
+is concentrated in Q4; kNN is sensitive to the density and placement of
+synthetic observations.

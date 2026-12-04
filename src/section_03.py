@@ -14,12 +14,13 @@ import seaborn as sns
 from sklearn.feature_selection import mutual_info_classif
 from sklearn.preprocessing import LabelEncoder
 
-from common import IDENTIFIER_COLS, RESULTS_DIR, TEST_SONGS_CSV, ensure_dirs
+from common import IDENTIFIER_COLS, REPORT_DIR, RESULTS_DIR, TEST_SONGS_CSV, ensure_dirs
 from section_02 import load_data, section_2_3_prior_leakage_suspicion
 
 warnings.filterwarnings("ignore")
 
 OUTPUT_DIR = RESULTS_DIR
+FIGURES_DIR = REPORT_DIR / "figures"
 NUMERIC_EDA_COLUMNS = (
     "Duration",
     "ActualYear",
@@ -32,6 +33,7 @@ NUMERIC_EDA_COLUMNS = (
 )
 
 ensure_dirs()
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def normalize_eda_values(df):
@@ -798,7 +800,7 @@ def main():
     print("SECTION 3.1: DESCRIBE EVERY COLUMN")
     print("=" * 80)
     describe_columns(train_clean, "Train Partition (N=914)")
-    generate_histograms(train_clean, OUTPUT_DIR)
+    generate_histograms(train_clean, FIGURES_DIR)
 
     # 3.2 Which columns are nearly empty? Which are constant? Which measure something other than what their name says?
     print("\n" + "=" * 80)
@@ -812,7 +814,7 @@ def main():
     print("SECTION 3.3: MUTUAL INFORMATION WITH QUADRANT (Train Partition, N=914)")
     print("=" * 80)
     mi_df_train, target_entropy_train = compute_mutual_information(train_clean)
-    generate_mi_bar_chart(mi_df_train, OUTPUT_DIR, "Train")
+    generate_mi_bar_chart(mi_df_train, FIGURES_DIR, "Train")
 
     # 3.4 Compare 3.3 with the list of 2.3
     print("\n" + "=" * 80)
@@ -877,7 +879,7 @@ def main():
     artist_stats = analyze_artist_overlap(train_clean, test_df)
 
     # Generate correlation plots
-    generate_correlation_plots(train_clean, OUTPUT_DIR)
+    generate_correlation_plots(train_clean, FIGURES_DIR)
 
     # Save MI results to CSV
     if mi_df_train is not None:
@@ -917,7 +919,8 @@ def main():
     print("\n" + "=" * 80)
     print("ANALYSIS COMPLETE - Section 3")
     print("=" * 80)
-    print(f"Outputs saved to: {OUTPUT_DIR}")
+    print(f"Data outputs saved to: {OUTPUT_DIR}")
+    print(f"Report figures saved to: {FIGURES_DIR}")
     print("  - mutual_information_scores_train.csv")
     print("  - artist_overlap_stats.csv")
     print("  - correlation_matrix.png")

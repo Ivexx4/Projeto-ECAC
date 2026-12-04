@@ -1,0 +1,39 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Training-only validation evidence retained from Experiments 1--5.}
+\label{tab:section14_experiment_summary}
+\begin{tabular}{p{0.12\linewidth}p{0.34\linewidth}p{0.31\linewidth}p{0.16\linewidth}}
+\toprule
+Experiment & Comparison & Macro-$F_1$ (mean $\pm$ SD) & Decision \\
+\midrule
+1 & Stratified vs artist-grouped CV & 0.2900 $\pm$ 0.0312 vs 0.3136 $\pm$ 0.0467 & Use GroupKFold \\
+2 & Raw vs cleaned, imputed, scaled & 0.2924 $\pm$ 0.0452 vs 0.3197 $\pm$ 0.0246 & Keep corrected preprocessing \\
+3 & Representation comparison (row-wise, 825 shared tracks) & Selection: Learned 0.6167; PCA: Learned 0.6540; LDA: Learned 0.6790 & Learned wins each treatment \\
+4 & Treatment comparison (column-wise, 825 shared tracks) & Engineered: LDA 0.5638; Learned: LDA 0.6790; Joined: LDA 0.6435 & LDA wins each representation \\
+5 & No balancing vs SMOTE vs class-weighted & 0.3136 $\pm$ 0.0467; 0.3043 $\pm$ 0.0327; 0.3062 $\pm$ 0.0453 & Do not balance \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Best Section 12 cell for each representation and treatment (825 shared training tracks).}
+\label{tab:section14_representation_treatment}
+\begin{tabular}{llrrl}
+\toprule
+Representation & Treatment & Dimension & Macro-$F_1$ & Best $k$, metric, weights \\
+\midrule
+Engineered & Selection & 30 & 0.5519 $\pm$ 0.0348 & 5, manhattan, distance \\
+Engineered & PCA & 20 & 0.5270 $\pm$ 0.0155 & 7, euclidean, distance \\
+Engineered & LDA & 3 & 0.5638 $\pm$ 0.0309 & 5, manhattan, distance \\
+Learned & Selection & 10 & 0.6167 $\pm$ 0.0285 & 7, manhattan, distance \\
+Learned & PCA & 30 & 0.6540 $\pm$ 0.0480 & 3, euclidean, distance \\
+Learned & LDA & 3 & 0.6790 $\pm$ 0.0407 & 7, euclidean, uniform \\
+Joined & Selection & 30 & 0.5519 $\pm$ 0.0348 & 5, manhattan, distance \\
+Joined & PCA & 30 & 0.5930 $\pm$ 0.0204 & 7, manhattan, distance \\
+Joined & LDA & 3 & 0.6435 $\pm$ 0.0533 & 3, manhattan, distance \\
+\bottomrule
+\end{tabular}
+\end{table}

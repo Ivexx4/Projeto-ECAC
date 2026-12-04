@@ -1,0 +1,14 @@
+\subsection{Four Songs Explained by Their Nearest Neighbours}
+\label{subsec:15_2_neighbors}
+
+Four OOF examples are explained by five nearest training-fold neighbours in
+the transformed Euclidean space: two correct and two erroneous high-confidence
+predictions. Neighbours remain within artist-separated folds.
+
+\input{tables/tab_section15_neighbors}
+
+Correct examples have five matching neighbours. ``Baby, Baby All the Time''
+(true Q4, predicted Q3) has five Q3 neighbours, illustrating low-arousal
+confusion. ``Rocky Mountain Breakdown'' (true Q1, predicted Q2) also has five
+Q2 neighbours at distance 1.849--2.622. These explain local votes, not causal
+labels. Full data are in \texttt{results/section15\_nearest\_neighbors.json}.

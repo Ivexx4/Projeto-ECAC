@@ -651,7 +651,7 @@ def evaluate_imputation(raw_d, tc, test_ids):
         {"method": "Simple Mean (train fold)", "estimate": est_mean, **errs(est_mean)},
         {"method": "Simple Median (train fold)", "estimate": est_med, **errs(est_med)},
         {
-            "method": f"KNN Imputer (k={KNN_K}, {', '.join(KNN_PREDICTORS)})",
+            "method": f"KNN Regressor (k={KNN_K}, {', '.join(KNN_PREDICTORS)})",
             "estimate": r_knn["estimate"],
             "mae": r_knn["mae"],
             "rmse": r_knn["rmse"],
@@ -673,28 +673,30 @@ def make_benchmark_table(fam: pd.DataFrame) -> None:
         "\\begin{table*}[t]",
         "    \\centering",
         "    \\footnotesize",
-        "    \\caption{Precision / recall of the cleaning rules, audited",
-        "    against the defect annotations of the audit record.}",
+        "    \\caption{Detected, missed and unannotated flags for each cleaning",
+        "    rule, measured against the injected-defect record.}",
         "    \\label{tab:benchmark_defects}",
-        "    \\begin{tabular}{l l r r r r}",
+        "    \\begin{tabular}{l p{4.3cm} r r r r r r r}",
         "        \\toprule",
-        "        Family & Mechanism & $n_{\\mathrm{truth}}$ & Flagged &",
-        "        Precision & Recall \\\\",
+        "        Family & Mechanism & $n_{\\mathrm{truth}}$ & Flagged & TP & FN &",
+        "        Outside truth (FP) & Precision & Recall \\\\",
         "        \\midrule",
     ]
     for r in fam.itertuples():
-        prec = f"{r.precision:.3f}" if r.flagged or r.n_truth else "—"
+        prec = f"{r.precision:.3f}" if r.flagged else "--"
+        fn = r.n_truth - r.tp
+        fp = r.flagged - r.tp
         L.append(
-            f"        {r.defect} & {r.desc} & {r.n_truth} & "
-            f"{r.flagged} & {prec} & {r.recall:.3f} \\\\"
+            f"        {r.defect} & {r.desc} & {r.n_truth} & {r.flagged} & "
+            f"{r.tp} & {fn} & {fp} & {prec} & {r.recall:.3f} \\\\"
         )
     L += [
         "        \\bottomrule",
         "    \\end{tabular}",
         "    \\vspace{2pt}",
-        "    \\emph{TP = alarm on a track annotated in the audit record; "
-        "alarms on unannotated tracks count as legitimate catalog "
-        "defects, subpopulations or extremes.}",
+        "    \\emph{TP = annotated defects flagged; FN = annotated defects missed; "
+        "FP = flags outside \\texttt{truth/}. FP is relative to the injected-defect "
+        "record, not proof that the underlying data are correct.}",
         "\\end{table*}",
         "",
     ]
@@ -724,8 +726,9 @@ def make_question_6_2_table(sel: pd.DataFrame) -> None:
         "        \\bottomrule",
         "    \\end{tabular}",
         "    \\vspace{2pt}",
-        "    \\emph{All rows were preserved in",
-        "    \\texttt{clean\\_dataset.csv}; none was removed by the pipeline.}",
+        "    \\emph{All rows are outside the injected-defect record and were",
+        "    preserved in \\texttt{clean\\_dataset.csv}; absence from the record",
+        "    does not establish that an alarm is benign.}",
         "\\end{table*}",
         "",
     ]

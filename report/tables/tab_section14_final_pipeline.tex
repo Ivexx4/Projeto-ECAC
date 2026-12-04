@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Frozen final pipeline and its training-only selection evidence.}
+\label{tab:section14_final_pipeline}
+\begin{tabular}{ll}
+\toprule
+Component & Selected configuration \\
+\midrule
+Feature set & FS2: metadata baseline + PANNs audio + MiniLM lyrics \\
+Training rows & 914; refit the selected model on all rows \\
+Preprocessing & Median imputation; non-centering standardization \\
+Reduction & Adaptive PCA pre-reduction (30 dimensions), then LDA-3 \\
+kNN & $k=15$, euclidean, distance weights \\
+Selection & 5-fold GroupKFold by normalized artist; Macro-$F_1$ grid search \\
+Nested validation & FS2 + LDA-3: $0.6831 \pm 0.0284$ (914 tracks) \\
+\bottomrule
+\end{tabular}
+\end{table}

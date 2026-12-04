@@ -1,27 +1,13 @@
 \begin{table}[htbp]
     \centering
-    \caption{Results from experiment1\_cv\_comparison.csv (nested CV with full hyperparameter grid, metadata features)}
+    \caption{Nested five-fold cross-validation results for the metadata baseline on 914 training tracks}
     \label{tab:experiment1_cv}
-    \begin{tabular}{lllll}
+    \begin{tabular}{lcc}
         \toprule
-        \textbf{Protocol} & \textbf{Accuracy\_Mean\_Pct} & \textbf{Accuracy\_Std\_Pct} & \textbf{MacroF1\_Mean} & \textbf{MacroF1\_Std} \\
+        \textbf{Protocol} & \textbf{Accuracy (mean $\pm$ SD)} & \textbf{Macro-$F_1$ (mean $\pm$ SD)} \\
         \midrule
-        StratifiedKFold (Class-Stratified) & 36.87 & 1.88 & 0.2900 & 0.0312 \\
-        GroupKFold (Artist-Grouped) & 40.15 & 2.90 & 0.3216 & 0.0260 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-    \centering
-    \caption{Audio measurement for the gap claim (nested CV, 2048-dim PANNs CNN14 embeddings stacked with the metadata features; experiment1\_detailed.json, \texttt{metadata\_plus\_audio})}
-    \label{tab:experiment1_cv_audio}
-    \begin{tabular}{lllll}
-        \toprule
-        \textbf{Protocol} & \textbf{Accuracy\_Mean\_Pct} & \textbf{Accuracy\_Std\_Pct} & \textbf{MacroF1\_Mean} & \textbf{MacroF1\_Std} \\
-        \midrule
-        StratifiedKFold (Metadata+Audio) & 64.87 & 3.41 & 0.5632 & 0.0158 \\
-        GroupKFold (Metadata+Audio) & 65.22 & 5.53 & 0.5439 & 0.0310 \\
+        StratifiedKFold & $36.87\% \pm 1.88\%$ & $0.2900 \pm 0.0312$ \\
+        GroupKFold (normalized artist) & $40.15\% \pm 3.30\%$ & $0.3136 \pm 0.0467$ \\
         \bottomrule
     \end{tabular}
 \end{table}

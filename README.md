@@ -96,19 +96,25 @@ python src/main.py
 | 12, 14 | **Pre-trained features and tag encoding (Section 10)**          | `results/experiment2_4_cv.csv`, `results/tag_encoding_*.csv`                                                        |
 | 13   | **Experiment 5: Feature Selection & Transformation (Section 11)** | `results/experiment5_*.csv`                                                                                          |
 | 15–16 | **Generate Section 4 results and figures**                       | `results/required_*.csv`, `report/figures/*.png`                                                                     |
+| 19   | **Final model and one-time test evaluation (Section 14)**        | `results/section14_*.json`, `results/section14_final_model.joblib`, `report/tables/tab_section14_*.tex`                |
+| 20   | **Model interpretation (Section 15)**                             | `results/section15_*.csv/json`, `report/figures/section15_*.png`, `report/tables/tab_section15_*.tex`                    |
+| --   | **Deployment verification (Section 16.3)**                       | `results/section16_test_agreement.csv`, `report/tables/tab_section16_test_agreement.tex`                                |
 
 
 **Key points:**
 
 - Steps 4 and 5 are **skipped if their output files already exist** (to avoid re-running slow extraction).
 - Test targets and evaluation metrics remain untouched until Section 14. The prescribed Section 3.5 audit uses only test track IDs and artist names to measure artist overlap.
+- Section 14 records a completion marker and refuses to access the official test partition again once evaluation has started or completed.
+- Section 15 uses GroupKFold out-of-fold predictions on training data only; it does not reload the official test partition.
+- Section 16 deploys the frozen Section 14 estimator. Its ten-song check reads only test IDs and model inputs, never quadrant labels, and computes no test metrics. Run it separately with `python src\section_16.py`.
 - All cross-validation uses **GroupKFold by normalized artist name** (seed 42).
 
 ---
 
 ## Compiling the Report
 
-To optionally compile the LaTeX report (12 pages), install a TeX distribution that provides `latexmk`:
+To optionally compile the LaTeX report, install a TeX distribution that provides `latexmk`:
 
 ```bash
 cd report
@@ -154,8 +160,10 @@ The compiled PDF will be at `report/main.pdf`.
 │   ├── section_09.py          # Preprocessing impact experiment
 │   ├── section_10.py          # Engineered/pre-trained features and tag encoding
 │   ├── section_11.py          # Feature selection and transformation
+│   ├── section_16.py          # Deployment contract and ten-song prediction agreement
 │   ├── common.py              # Shared configuration, data, media and experiment helpers
 │   ├── evaluation.py          # Shared nested CV and pipeline utilities
+│   ├── base_app/              # Streamlit app loading the frozen Section 14 model
 │   └── ecac_extractors/       # Pre-trained feature extractors (PANNs, SBERT, ResNet)
 │       ├── cli.py
 │       ├── audio.py

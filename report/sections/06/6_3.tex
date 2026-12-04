@@ -1,0 +1,11 @@
+\subsection{Comparing Duration Imputation Methods}\label{subsec:6_3}
+
+For 180 B1 records, imputed durations are compared with originals.
+Mean/median use observed training-fold durations (431 usable); KNN uses
+$k=5$, \texttt{Relevance}, and cleaned \texttt{ActualYear}.
+
+\input{tables/tab_imputation_duration.tex}
+
+KNN is best: MAE 75.18 s, RMSE 125.79 s, bias $-58.60$ s, versus mean
+79.62 s MAE and median 85.01 s. All underpredict. The adopted median plus
+missingness indicator has median error and adds no imputation accuracy.

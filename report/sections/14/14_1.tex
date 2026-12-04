@@ -1,0 +1,20 @@
+\subsection{Summary of the Five Experiments}
+\label{subsec:14_1_experiments}
+
+\input{tables/tab_section14_experiments}
+
+Experiments 3--4 show learned features strongest under selection, PCA, and
+LDA, and LDA strongest for every representation. These 825-track results
+motivate complete-coverage FS2. On all 914 tracks, metadata plus audio and
+lyrics attains nested-CV Macro-$F_1=0.6831\pm0.0284$, slightly above the best
+Section 12 cell.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\linewidth]{figures/section14_k_curve.png}
+    \caption{Training-only GroupKFold Macro-$F_1$ against $k$ for the Section 7
+    metadata baseline and the final pipeline. For each $k$, metric and voting
+    weights are selected by the same five training folds; the curve is
+    descriptive and is not an independent performance estimate.}
+    \label{fig:section14_k_curve}
+\end{figure}

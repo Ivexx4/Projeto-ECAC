@@ -12,7 +12,7 @@ from sklearn.base import BaseEstimator, TransformerMixin, clone
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import accuracy_score, f1_score, recall_score
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
@@ -209,6 +209,7 @@ def nested_cv_evaluation(
     fold_f1 = []
     fold_acc = []
     fold_recall = []  # list of arrays (n_classes,)
+    fold_confusion = []
     fold_best_params = []
 
     for i, (train_idx, val_idx) in enumerate(outer_cv.split(X, y, groups), 1):
@@ -247,6 +248,7 @@ def nested_cv_evaluation(
             y_va, pred, labels=np.unique(y), average=None, zero_division=0
         )
         fold_recall.append(recall)
+        fold_confusion.append(confusion_matrix(y_va, pred, labels=np.unique(y)))
 
         print(f"done in {time.time() - t_fold:.1f}s (macro-F1={f1:.4f})")
 
@@ -259,6 +261,8 @@ def nested_cv_evaluation(
         "best_params_per_fold": pd.DataFrame(fold_best_params),
         "fold_f1": np.array(fold_f1),
         "fold_acc": np.array(fold_acc),
+        "fold_recall": np.array(fold_recall),
+        "fold_confusion": np.array(fold_confusion),
     }
 
 

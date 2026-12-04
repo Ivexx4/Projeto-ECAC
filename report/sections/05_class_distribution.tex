@@ -1,23 +1,5 @@
 \section{Class Distribution}\label{sec:class_distribution}
 
-\subsection{Class Distribution and Imbalance Ratio}\label{subsec:5_1}
-Table~\ref{tab:class_dist} and Figure~\ref{fig:class_dist} compare the 914-track training partition with the full clean corpus ($N=1\,323$, including training and test tracks). In the training partition, $Q_1$ and $Q_3$ account for 78.00\% of tracks together, whereas $Q_4$ is the smallest class at 9.74\%.
-\begin{enumerate}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
-    \item \textbf{Training Partition ($N=914$)}: $Q_1$ comprises 366 tracks ($40.04\%$), $Q_3$ 347 ($37.96\%$), $Q_2$ 112 ($12.25\%$), and $Q_4$ 89 ($9.74\%$);
-    \item \textbf{Imbalance Ratio}: The majority-to-minority ratio ($Q_1:Q_4$) is $\mathbf{4.11:1}$ in the training set and $\mathbf{4.04:1}$ in the full clean corpus ($Q_1=525$, $Q_4=130$). These counts describe the observed distribution; they do not by themselves establish its cause.
-\end{enumerate}
-
-\input{tables/tab_class_dist.tex}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[height=2.6cm,keepaspectratio]{figures/class_distribution.png}
-    \caption{Distribution of affective quadrants in the training partition (N=914) and the global clean corpus (N=1323).}
-    \label{fig:class_dist}
-\end{figure}
-
-\subsection{Limitations of Accuracy and Weighted Metrics}\label{subsec:5_2}
-Accuracy alone can be misleading: a classifier that always predicts $Q_1$ reaches $40.04\%$ training accuracy while having zero recall for $Q_2$, $Q_3$, and $Q_4$. Support-weighted $F_1$ can also be dominated by frequent classes; $Q_1$ and $Q_3$ represent 78.00\% of the training tracks. We therefore report \textbf{Macro-$F_1$}, the unweighted mean of the per-class $F_1$ scores, and \textbf{Balanced Accuracy}, the mean per-class recall, alongside accuracy.
-
-\subsection{Majority-Class Baseline}\label{subsec:5_3}
-On the training partition, the majority-class baseline ($y=Q_1$ for every track) obtains $\mathbf{40.04\%}$ accuracy and $\text{Macro-}F_1=\mathbf{0.1430}$. For $Q_1$, precision is $0.4004$ and recall is $1.0000$; for $Q_2$--$Q_4$, both are zero. The macro-averaged precision is $0.1001$, and the macro-averaged recall (therefore Balanced Accuracy) is $0.2500$. This is a naive reference, not a cross-validation estimate; model performance should be compared under the same evaluation protocol (Section~\ref{sec:the_classifier}).
+\input{sections/05/5_1}
+\input{sections/05/5_2}
+\input{sections/05/5_3}

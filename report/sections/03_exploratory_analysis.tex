@@ -1,62 +1,12 @@
 \section{Exploratory Analysis}\label{sec:exploratory_analysis}
+\label{sec:3}
+\input{sections/03/3_1}
+\input{sections/03/3_2}
+\input{sections/03/3_3}
+\input{sections/03/3_4}
+\input{sections/03/3_5}
 
-\subsection{Column Distributions, Ranges, and Missingness}\label{subsec:3_1}
-The exploratory profile covers all 29 source columns plus the two derived EDA columns, using only the training partition ($N=914$). Blank strings are counted as missing; the official test targets are not used. Table~\ref{tab:column_summary} reports each column's type, missing rate, number of distinct non-missing values, a compact distribution summary, and its association with the target. For numeric fields the summary gives the range, median, and IQR; for categorical fields it gives the mode. The full category frequencies are too high-cardinality to print compactly, so the mode and distinct-value count are used.
 
-\input{tables/tab_column_summary.tex}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/histograms_numeric.png}
-    \caption{Histograms for every numeric field in the training partition, including the continuous target axes and derived EDA values.}
-    \label{fig:numeric_histograms}
-\end{figure}
 
-\begin{figure*}[htbp]
-    \centering
-    \begin{subfigure}[b]{0.38\textwidth}
-        \centering
-        \includegraphics[height=3.2cm,keepaspectratio]{figures/correlation_matrix.png}
-        \caption{Pearson correlation matrix.}
-        \label{fig:corr_matrix}
-    \end{subfigure}\hfill
-    \begin{subfigure}[b]{0.60\textwidth}
-        \centering
-        \includegraphics[height=3.2cm,keepaspectratio]{figures/pairwise_scatter_matrix.png}
-        \caption{Pairwise scatter matrix with marginal densities by quadrant.}
-        \label{fig:pairwise_scatter}
-    \end{subfigure}
-    \caption{Relationships among the continuous columns in the training partition.}
-    \label{fig:correlations_and_scatter}
-\end{figure*}
 
-\subsection{Near-Empty, Constant, and Misleading Columns}\label{subsec:3_2}
-There are no fully empty or single-valued columns. \texttt{num\_Genres} and \texttt{num\_MoodsAll} are nearly empty: each is missing on 904/914 tracks ($98.9\%$), so both should be discarded. \texttt{Sample} has only two values and is 1 for $99.4\%$ of its non-missing rows; its corrected MI is only $0.001$ nats ($0.1\%$ of target entropy). \texttt{AllMusic Extraction Date} has two values but zero corrected MI.
-
-Several names or representations are misleading. \texttt{Duration} contains 21 negative values and 53 values above 1,000 seconds ($7.3\%$ of non-missing entries), consistent with a $-1$ sentinel and mixed seconds/milliseconds. The exploratory \texttt{Duration\_Clean} conversion removes $-1$ and divides values above 1,000 by 1,000; its median is 193 s and IQR is 80 s, but zero values remain for the stricter cleaning stage. \texttt{Year} and \texttt{LowestYear} mix \texttt{DD/MM/YYYY} and \texttt{YYYY-??-??} strings, so neither is a consistently parsed numeric year. \texttt{ActualYear} contains seven 9999 placeholders; after removing those, \texttt{ActualYear\_Clean} has median 2000 and IQR 21 years, while zero values remain. There are also 43 cases where \texttt{ActualYear} precedes \texttt{LowestYear}; \texttt{Moods} and \texttt{MoodsAll} are identical in 276 rows, and the tag/weight pairs have 6--8 count mismatches each.
-
-\paragraph{Columns to exclude from predictors.}
-\begin{itemize}[leftmargin=*,itemsep=1.2pt,topsep=1pt]
-    \item \textbf{Targets}: \texttt{Quadrant}, \texttt{Arousal}, and \texttt{Valence}; the two continuous axes define the quadrant and are not predictors.
-    \item \textbf{Documented mood-provenance risk}: \texttt{Moods} and \texttt{MoodsAll} remain excluded despite modest corrected MI; their construction makes them unsafe without additional provenance evidence. \texttt{MoodsAllWeights} is also excluded pending provenance review because it is the paired weighting field and has $10.9\%$ of target entropy in corrected MI.
-    \item \textbf{Identifiers}: \texttt{Audio\_Song}, \texttt{Lyric\_Song}, \texttt{AllMusic Id}, \texttt{Artist}, \texttt{Title}, \texttt{SampleURL}, \texttt{AppearancesTrackIDs}, and \texttt{AppearancesAlbumIDs}. Keep \texttt{Artist} only for grouping and overlap audits, not as a predictor.
-    \item \textbf{Low-utility fields}: discard \texttt{num\_Genres} and \texttt{num\_MoodsAll} for near-total missingness, and \texttt{Sample} and \texttt{AllMusic Extraction Date} for negligible corrected association and administrative meaning. Prefer \texttt{Duration\_Clean} and \texttt{ActualYear\_Clean} over their raw counterparts, subject to the formal Section 4 cleaning rules.
-\end{itemize}
-
-\subsection{Individual Association with the Target}\label{subsec:3_3}
-Association is measured as univariate mutual information with \texttt{Quadrant} on training only ($H(Y)=1.218$ nats). Numeric missing values are median-imputed for this calculation; blank categorical values form a missing category. To reduce estimator bias, the observed MI for every column is corrected by subtracting its mean over 100 target-label permutations, floored at zero. This is a ranking diagnostic, not cross-validated predictive performance.
-
-\texttt{Arousal} ($0.924$ nats; $75.9\%$ of $H(Y)$) and \texttt{Valence} ($0.905$; $74.3\%$) are the strongest columns, as expected: \texttt{Quadrant} is obtained by thresholding these axes. They are target components and must not enter the predictor matrix. Among non-target metadata, \texttt{Genres} ranks highest ($0.274$; $22.5\%$), followed by \texttt{Relevance} ($0.209$; $17.2\%$), \texttt{Artist} ($0.203$; $16.7\%$), and \texttt{Styles} ($0.194$; $15.9\%$). The documentary leakage mechanism for the mood fields is their projection from mood tags onto valence/arousal norms, with \texttt{Moods} reduced from that vocabulary~\cite{louro2026,warriner2013}. Empirically, they are not near-deterministic under this corrected univariate measure: \texttt{MoodsAll} has $0.093$ nats ($7.6\%$) and \texttt{Moods} $0.131$ ($10.7\%$). Their provenance risk still warrants exclusion. \texttt{Duration\_Clean} ($2.6\%$) and \texttt{ActualYear\_Clean} ($3.4\%$) have weak association.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[height=5.0cm,keepaspectratio]{figures/mi_bar_chart_train.png}
-    \caption{Sorted, permutation-corrected univariate MI with \texttt{Quadrant} on the training set ($N=914$).}
-    \label{fig:mi_bar_chart}
-\end{figure}
-
-\subsection{Comparison with the Pre-Analysis Register}\label{subsec:3_4}
-Documentation reading identified both critical candidates, \texttt{MoodsAll} and \texttt{Moods}, before empirical analysis: $2/2$ ($100\%$) of the pre-registered critical candidates were obtainable from reading alone. The result qualifies the earlier risk assessment: neither reaches the pre-defined strong-association threshold of $50\%$ of $H(Y)$ after permutation correction ($0/2$ confirmed at that threshold). This does not establish safety; both remain excluded on provenance grounds. The two strongest measured associations, \texttt{Arousal} and \texttt{Valence}, are direct target axes already described in Section~\ref{subsec:2_1}, not candidate predictors. \texttt{Genres} is the only pre-registered intermediate field above $20\%$ of target entropy.
-
-\subsection{Artist Concentration and Train/Test Overlap}\label{subsec:3_5}
-The catalog contains 835 unique artists: 637 have one track ($76.3\%$), while 198 have at least two. The most represented are Billie Holiday (22 tracks), Ella Fitzgerald (14), and The Beatles (13). The training partition has 655 artists and the test partition 284; 104 artist names are shared exactly, increasing to 109 after orthographic normalization. Thus 200/409 test tracks ($48.90\%$) share an artist with training, or 219/409 ($53.55\%$) after normalization. This overlap can inflate random-split validation through artist-specific timbre; cross-validation must therefore group by normalized artist. Only test IDs and artist metadata are used for this audit; test target fields are excluded.

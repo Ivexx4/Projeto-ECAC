@@ -1,0 +1,11 @@
+\subsection{Joining Representations Without Dimension Dominance}
+\label{subsec:12_4_joining_blocks}
+
+Learned features concatenate audio, lyrics, and cover blocks; joined features
+add engineered features. Each block is fold-imputed, feature-scaled, and
+L2-normalized per song, preventing coordinate count or scale from dominating
+distances. Learned blocks receive $1/\sqrt{3}$; combined learned weight matches
+engineered weight in joined features.
+
+All comparisons use the 825-track intersection. Imputation, scaling,
+normalization, selection, and transformations fit inside CV training splits.

@@ -1,0 +1,9 @@
+\subsection{Why Reusing the Reported Folds Is Optimistic}\label{subsec:7_3}
+
+Selecting hyperparameters and scoring them on the same folds reuses validation
+labels. Across all 914 tracks, the global search selects $k=3$, Manhattan,
+and uniform weights, scoring $40.92\%\pm2.15\%$ accuracy and
+$0.3239\pm0.0437$ Macro-$F_1$. Nested CV gives $36.87\%\pm1.88\%$ and
+$0.2900\pm0.0312$, respectively. Reuse therefore inflates estimates by 4.05
+points and $0.0338$. The global score is selection bias, not independent
+validation. Test labels remain reserved for Section~14.

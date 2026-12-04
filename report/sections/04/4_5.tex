@@ -1,0 +1,36 @@
+\subsection{Media}\label{subsec:4_5_media}
+
+\subsubsection{Media and evaluation risk}
+\paragraph{Covers.}
+There are 2\,019 covers; 109 tracks lack one (89 train, 20 test). MD5 found
+182 groups (427 identical files) and dHash 20 similar pairs. The remaining
+1\,561 files were not paired. Exact song clones have distinct covers; visual
+similarity does not prove duplicate audio.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/cover_dimensions.png}
+    \caption{Width versus height for all 2\,019 covers. The diagonal is square; the shaded band is the $\pm5\%$ aspect-ratio tolerance.}
+    \label{fig:cover_dimensions}
+\end{figure}
+
+There are 104 non-square covers (5.15\%, ratios 0.50--2.00), center-cropped
+before encoding. Missing and repeated covers require explicit handling.
+
+\paragraph{Audio.}
+Mutagen parsed all 2\,216 MP3s; common properties are 32\,000 Hz, stereo, and
+96 kbps CBR. Previews vary from 4.78--30.82 s
+($29.9\pm0.7$ s); \texttt{Duration\_Clean} is full-track duration.
+No folder-label mismatch was found.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/dist_audio_duration.png}
+    \caption{MP3 metadata duration for 2\,216 files ($\mu=29.9$\,s, $\sigma=0.7$\,s; range 4.78--30.82\,s).}
+    \label{fig:audio_duration_dist}
+\end{figure}
+
+\paragraph{Conclusion.}
+Short previews and missing covers limit media experiments. Cover duplicates
+require cross-boundary auditing; metadata checks do not prove successful
+decoding of every MP3.

@@ -1,4 +1,4 @@
-\documentclass[9pt,a4paper]{extarticle}
+\documentclass[8pt,a4paper,twocolumn]{extarticle}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -6,7 +6,7 @@
 \usepackage{lmodern}
 
 % Optimized geometry: tight margins while preserving footskip for page numbers
-\usepackage[top=0.8cm,bottom=0.9cm,left=0.8cm,right=0.8cm,columnsep=0.35cm,footskip=0.4cm]{geometry}
+\usepackage[top=0.45cm,bottom=0.55cm,left=0.55cm,right=0.55cm,columnsep=0.28cm,footskip=0.25cm]{geometry}
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
@@ -45,6 +45,10 @@
 \setcounter{bottomnumber}{3}
 \setcounter{totalnumber}{6}
 \setcounter{dbltopnumber}{3}
+\makeatletter
+\renewenvironment{table}[1][htbp]{\begin{table*}[#1]}{\end{table*}}
+\renewenvironment{figure}[1][htbp]{\begin{figure*}[#1]}{\end{figure*}}
+\makeatother
 
 % Compact float spacing parameters
 \setlength{\textfloatsep}{3pt plus 1pt minus 1pt}

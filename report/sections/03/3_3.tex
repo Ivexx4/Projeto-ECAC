@@ -1,0 +1,23 @@
+\subsection{Individual Association with the Target}\label{subsec:3_3}
+Association uses permutation-corrected univariate MI with
+\texttt{Quadrant} ($H(Y)=1.218$ nats). Numeric missing values are
+median-imputed and categorical blanks become a missing category; 100
+permutations estimate and remove bias. This is a ranking diagnostic, not
+predictive performance.
+
+\texttt{Arousal} ($0.924$ nats; $75.9\%$ of $H(Y)$) and \texttt{Valence}
+($0.905$; $74.3\%$) are strongest because they define the quadrant and are
+excluded as predictors. Among metadata, \texttt{Genres} ranks highest
+($0.274$; $22.5\%$), followed by \texttt{Relevance} ($0.209$; $17.2\%$),
+\texttt{Artist} ($0.203$; $16.7\%$), and \texttt{Styles} ($0.194$; $15.9\%$).
+Mood fields have weaker associations: MoodsAll $0.093$ ($7.6\%$) and Moods
+$0.131$ ($10.7\%$). They remain excluded because of their documented projection
+onto valence/arousal norms~\cite{louro2026,warriner2013}.
+Duration\_Clean ($2.6\%$) and ActualYear\_Clean ($3.4\%$) have weak association.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=7.0cm,keepaspectratio]{figures/mi_bar_chart_train.png}
+    \caption{Sorted, permutation-corrected univariate MI with \texttt{Quadrant} on the training set ($N=914$).}
+    \label{fig:mi_bar_chart}
+\end{figure}

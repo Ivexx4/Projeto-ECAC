@@ -1,0 +1,9 @@
+\subsection{Artist Concentration and Train/Test Overlap}\label{subsec:3_5}
+The catalog contains 835 artists: 637 have one track ($76.3\%$), while 198 have
+multiple tracks. Training and test contain 655 and 284 artists, respectively;
+104 names overlap exactly, increasing to 109 after normalization. Consequently,
+200/409 test tracks ($48.90\%$) share an artist with training, or 223/409
+($54.52\%$) after normalization. Artist grouping is therefore required for
+cross-validation to avoid performance inflation from artist-specific
+characteristics. Only test IDs and artist metadata are used; test targets are
+excluded.

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Section 3 leakage audit against the final model input schema.}
+\label{tab:section15_leakage}
+\begin{tabular}{lll}
+\toprule
+Section 3 field & Why excluded & Present in final inputs? \\
+\midrule
+Arousal, Valence, Quadrant & Target/target axes & No \\
+Moods, MoodsAll & Mood-tag target provenance & No \\
+MoodsAllWeights & Paired weighting field, provenance unresolved & No \\
+Relevance & Permitted metadata predictor & Yes \\
+Audio and lyrics embeddings & Frozen content representations & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}

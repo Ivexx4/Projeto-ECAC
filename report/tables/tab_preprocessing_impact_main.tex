@@ -1,16 +1,16 @@
 \begin{table}[htbp]
     \centering
     \footnotesize
-    \caption{Preprocessing impact --- cumulative conditions (diff vs previous step, paired fold-by-fold)}
+    \caption{Nested cross-validation results for the cumulative preprocessing conditions; $k$ is shown for each outer fold}
     \label{tab:preprocessing_impact_main}
-    \begin{tabular}{lllll}
+    \begin{tabular}{p{4.0cm}ccc p{3.1cm}}
         \toprule
-        \textbf{Condition} & \textbf{macro-F1} & \textbf{Acc. (\%)} & \textbf{k/metric/weights} & \textbf{F1 diff (paired)} \\
+        \textbf{Condition} & \textbf{Macro-$F_1$} & \textbf{Accuracy (\%)} & \textbf{$k$ by outer fold} & \textbf{Paired $\Delta$ Macro-$F_1$} \\
         \midrule
-        (a) Raw & 0.3037 ± 0.0184 & 38.52 ± 2.14 & 3 manhattan dist. & — \\
-        (b) Cleaned & 0.2955 ± 0.0330 & 40.80 ± 2.53 & 3 manhattan unif. & -0.0082 ± 0.0456 \\
-        (c) Cleaned + Imputed & 0.2963 ± 0.0337 & 40.37 ± 3.59 & 3 manhattan unif. & +0.0008 ± 0.0059 \\
-        (d) Cleaned + Imputed + Scaled & 0.3301 ± 0.0271 & 44.75 ± 4.08 & 5 manhattan dist. & +0.0338 ± 0.0320 (real) \\
+        (a) Raw + fold imputation & $0.2924 \pm 0.0452$ & $39.49 \pm 3.33$ & 5, 1, 1, 5, 5 & --- \\
+        (b) Cleaned + fold imputation & $0.2993 \pm 0.0180$ & $38.84 \pm 3.51$ & 3, 5, 5, 3, 1 & $+0.0069 \pm 0.0556$ (noise) \\
+        (c) Cleaned + 4 missingness indicators & $0.3032 \pm 0.0238$ & $40.04 \pm 4.67$ & 3, 5, 5, 3, 1 & $+0.0039 \pm 0.0150$ (noise) \\
+        (d) Cleaned + indicators + scaled & $0.3197 \pm 0.0246$ & $43.00 \pm 2.87$ & 1, 5, 1, 5, 7 & $+0.0165 \pm 0.0171$ (noise) \\
         \bottomrule
     \end{tabular}
 \end{table}

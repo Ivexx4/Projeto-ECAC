@@ -1,0 +1,15 @@
+\subsection{Original Training Tasks and Distance from Emotion}
+\label{subsec:10_training_task}
+
+The representations address other tasks, making emotion transfer indirect.
+\begin{itemize}
+    \item \textbf{PANNs}: 527-class AudioSet event recognition; encodes acoustic
+    timbre and texture \cite{kong2020panns,gemmeke2017audioset,panda2023}.
+    \item \textbf{MiniLM}: contrastive semantic text embeddings; excludes vocal
+    delivery and rhythm \cite{reimers2019sentencebert,malheiro2018,liu2019roberta}.
+    \item \textbf{ResNet-50}: 1000-class ImageNet object recognition; encodes visual
+    structure through an indirect affective mapping \cite{he2016resnet,machajdik2010}.
+\end{itemize}
+The audio and lyric objectives therefore provide plausible but indirect affective
+cues; the ImageNet object-classification objective is the least directly related to
+the target.

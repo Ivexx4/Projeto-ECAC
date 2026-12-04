@@ -1,0 +1,22 @@
+\subsection{How Much of the Gap to the Ceiling Is Recovered?}
+\label{subsec:13_1_gap}
+
+The ceiling restores rows marked \texttt{F} while preserving the official split.
+Gap recovery is
+\[
+    100\frac{\text{Macro-}F_{1,\text{method}}-
+    \text{Macro-}F_{1,\text{untreated}}}
+    {\text{Macro-}F_{1,\text{ceiling}}-
+    \text{Macro-}F_{1,\text{untreated}}}.
+\]
+The table reports Q2/Q4 gap recovery. Negative values indicate regression;
+values above 100\% exceed the ceiling. Changed sample composition and folds make
+these ratios descriptive rather than paired effects.
+
+\input{tables/tab_section13_gap}
+
+The ceiling improves Macro-$F_1$ from 0.314 to 0.369. Neither intervention
+recovers a positive share of that overall gap: SMOTE reaches $-16.9\%$ and
+class-weighted voting $-13.4\%$, as gains on Q2/Q4 are offset by lower Q1/Q3
+recall. SMOTE recovers 55.3\% of the Q4 recall gap and 8.3\% of Q2; weighted
+voting recovers 7.3\% for Q4 and none for Q2.

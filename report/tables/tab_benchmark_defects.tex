@@ -1,35 +1,35 @@
 \begin{table*}[t]
     \centering
     \footnotesize
-    \caption{Precision / recall of the cleaning rules, audited
-    against the defect annotations of the audit record.}
+    \caption{Detected, missed and unannotated flags for each cleaning
+    rule, measured against the injected-defect record.}
     \label{tab:benchmark_defects}
-    \begin{tabular}{l l r r r r}
+    \begin{tabular}{l p{4.3cm} r r r r r r r}
         \toprule
-        Family & Mechanism & $n_{\mathrm{truth}}$ & Flagged &
-        Precision & Recall \\
+        Family & Mechanism & $n_{\mathrm{truth}}$ & Flagged & TP & FN &
+        Outside truth (FP) & Precision & Recall \\
         \midrule
-        A1 & Exact duplicate rows (clone removed) & 25 & 25 & 1.000 & 1.000 \\
-        A2 & Artist spelling-variant groups (audit) & 120 & 211 & 0.540 & 0.950 \\
-        A3 & Title alteration (no detector) & 90 & 0 & 0.000 & 0.000 \\
-        B1 & duration missing (MNAR) & 180 & 271 & 0.664 & 1.000 \\
-        B2 & release year missing (MAR) & 220 & 306 & 0.719 & 1.000 \\
-        B3 & genre tags missing (MAR) & 150 & 171 & 0.877 & 1.000 \\
-        B4 & relevance missing (MCAR) & 120 & 244 & 0.492 & 1.000 \\
-        C1 & Duration in milliseconds & 60 & 71 & 0.845 & 1.000 \\
-        C2 & Duration in minutes & 25 & 25 & 1.000 & 1.000 \\
-        C3 & Sentinel codes (-1 / 0 / 9999) & 70 & 144 & 0.417 & 0.857 \\
-        C4 & Future (not-yet-valid) years & 15 & 28 & 0.536 & 1.000 \\
-        C6 & Anachronism (year < LowestYear) & 40 & 55 & 0.727 & 1.000 \\
-        C7 & Tag/weight list mismatch & 44 & 194 & 0.227 & 1.000 \\
-        F & Rows removed from catalog (out of reach) & 893 & 0 & 0.000 & 0.000 \\
-        H1 & 4D Multivariant shift (DBSCAN noise, train-fitted) & 1 & 23 & 0.000 & 0.000 \\
-        H2 & Relational discrepancy (Isolation Forest 4D, train-fitted) & 1 & 36 & 0.028 & 1.000 \\
-        H3 & Record beyond duration range (univariate, train-fitted) & 1 & 44 & 0.023 & 1.000 \\
-        H4 & Relevance beyond scale (univariate, train-fitted) & 1 & 160 & 0.006 & 1.000 \\
-        H5 & Year before catalog start (univariate, train-fitted) & 1 & 28 & 0.036 & 1.000 \\
+        A1 & Exact duplicate rows (clone removed) & 25 & 25 & 25 & 0 & 0 & 1.000 & 1.000 \\
+        A2 & Artist spelling-variant groups (audit) & 120 & 211 & 114 & 6 & 97 & 0.540 & 0.950 \\
+        A3 & Title alteration (no detector) & 90 & 0 & 0 & 90 & 0 & -- & 0.000 \\
+        B1 & duration missing (MNAR) & 180 & 271 & 180 & 0 & 91 & 0.664 & 1.000 \\
+        B2 & release year missing (MAR) & 220 & 306 & 220 & 0 & 86 & 0.719 & 1.000 \\
+        B3 & genre tags missing (MAR) & 150 & 171 & 150 & 0 & 21 & 0.877 & 1.000 \\
+        B4 & relevance missing (MCAR) & 120 & 244 & 120 & 0 & 124 & 0.492 & 1.000 \\
+        C1 & Duration in milliseconds & 60 & 71 & 60 & 0 & 11 & 0.845 & 1.000 \\
+        C2 & Duration in minutes & 25 & 25 & 25 & 0 & 0 & 1.000 & 1.000 \\
+        C3 & Sentinel codes (-1 / 0 / 9999) & 70 & 144 & 60 & 10 & 84 & 0.417 & 0.857 \\
+        C4 & Future (not-yet-valid) years & 15 & 28 & 15 & 0 & 13 & 0.536 & 1.000 \\
+        C6 & Anachronism (year < LowestYear) & 40 & 55 & 40 & 0 & 15 & 0.727 & 1.000 \\
+        C7 & Tag/weight list mismatch & 44 & 194 & 44 & 0 & 150 & 0.227 & 1.000 \\
+        F & Rows removed from catalog (out of reach) & 893 & 0 & 0 & 893 & 0 & -- & 0.000 \\
+        H1 & 4D Multivariant shift (DBSCAN noise, train-fitted) & 1 & 23 & 0 & 1 & 23 & 0.000 & 0.000 \\
+        H2 & Relational discrepancy (Isolation Forest 4D, train-fitted) & 1 & 36 & 1 & 0 & 35 & 0.028 & 1.000 \\
+        H3 & Record beyond duration range (univariate, train-fitted) & 1 & 44 & 1 & 0 & 43 & 0.023 & 1.000 \\
+        H4 & Relevance beyond scale (univariate, train-fitted) & 1 & 160 & 1 & 0 & 159 & 0.006 & 1.000 \\
+        H5 & Year before catalog start (univariate, train-fitted) & 1 & 28 & 1 & 0 & 27 & 0.036 & 1.000 \\
         \bottomrule
     \end{tabular}
     \vspace{2pt}
-    \emph{TP = alarm on a track annotated in the audit record; alarms on unannotated tracks count as legitimate catalog defects, subpopulations or extremes.}
+    \emph{TP = annotated defects flagged; FN = annotated defects missed; FP = flags outside \texttt{truth/}. FP is relative to the injected-defect record, not proof that the underlying data are correct.}
 \end{table*}
